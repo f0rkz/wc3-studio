@@ -1,0 +1,201 @@
+{
+  "id": "stormwind-siege",
+  "title": "Stormwind Siege",
+  "version": "0.11",
+  "fileName": "StormwindSiege",
+  "players": "1-4 (co-op)",
+  "description": "Co-op defence of Stormwind against ten waves of undead. Pick a hero, hold three walled levels, guard homes and citizens, retake overrun districts. Stand still on a portal or gate lever to use it. Type -ready to start the next wave.",
+  "base": "base/base.w3m",
+  "scriptMarker": "-- Stormwind Siege",
+  "script": [
+    "00-setup.lua",
+    "01-gates.lua",
+    "02-portals.lua",
+    "03-buildings.lua",
+    "04-militia.lua",
+    "05-the-town.lua",
+    "06-the-undead.lua",
+    "07-raiders.lua",
+    "08-loot.lua",
+    "09-vendors.lua",
+    "10-class-choice.lua"
+  ],
+  "bridges": [
+    [
+      -2176,
+      -608,
+      "ew"
+    ],
+    [
+      2176,
+      -608,
+      "ew"
+    ],
+    [
+      -2176,
+      -3808,
+      "ew"
+    ],
+    [
+      2176,
+      -3808,
+      "ew"
+    ],
+    [
+      0,
+      -6208,
+      "ns"
+    ]
+  ],
+  "routes": {
+    "start": [
+      0,
+      -3900
+    ],
+    "gates": {
+      "south": [
+        64,
+        -5440,
+        320,
+        96
+      ],
+      "harbour": [
+        -6080,
+        -1856,
+        96,
+        320
+      ],
+      "east": [
+        6080,
+        -576,
+        96,
+        320
+      ],
+      "upper": [
+        1856,
+        704,
+        320,
+        96
+      ],
+      "citadel": [
+        -960,
+        3136,
+        320,
+        96
+      ]
+    },
+    "places": {
+      "southSpawn": [
+        0,
+        -8200
+      ],
+      "harbourSpawn": [
+        -6700,
+        -6100
+      ],
+      "eastSpawn": [
+        7700,
+        -576
+      ],
+      "westBarracks": [
+        -960,
+        -4804
+      ],
+      "vendors": [
+        -480,
+        -1250
+      ],
+      "harbourPad": [
+        -5300,
+        -2208
+      ],
+      "eastPad": [
+        5300,
+        -928
+      ],
+      "harbourLever": [
+        -5630,
+        -1206
+      ],
+      "eastLever": [
+        5630,
+        554
+      ],
+      "southLever": [
+        -872,
+        -4990
+      ],
+      "upperStreet": [
+        0,
+        2304
+      ],
+      "church": [
+        -2688,
+        2040
+      ],
+      "smith": [
+        2688,
+        2350
+      ],
+      "upperBarracks": [
+        -192,
+        1276
+      ],
+      "citadel": [
+        -960,
+        3900
+      ],
+      "keep": [
+        0,
+        4200
+      ],
+      "royal": [
+        768,
+        3452
+      ]
+    },
+    "expect": [
+      {
+        "shut": [],
+        "unreachable": []
+      },
+      {
+        "shut": [
+          "south",
+          "harbour",
+          "east"
+        ],
+        "unreachable": [
+          "southSpawn",
+          "harbourSpawn",
+          "eastSpawn"
+        ]
+      },
+      {
+        "shut": [
+          "upper",
+          "citadel"
+        ],
+        "unreachable": [
+          "upperStreet",
+          "church",
+          "smith",
+          "upperBarracks",
+          "citadel",
+          "keep",
+          "royal"
+        ]
+      },
+      {
+        "shut": [
+          "citadel"
+        ],
+        "unreachable": [
+          "citadel",
+          "keep",
+          "royal"
+        ]
+      }
+    ]
+  }
+}
