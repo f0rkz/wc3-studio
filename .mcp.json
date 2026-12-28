@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "wc3-studio": { "command": "node", "args": ["toolkit/mcp-server.js"] }
+  }
+}

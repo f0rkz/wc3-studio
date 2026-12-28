@@ -1,6 +1,6 @@
 # WC3 Studio
 
-- Build and check with `node toolkit/build.js <project>`. Never patch a built map; change the project's sources.
+- Build and check with `node toolkit/build.js <project>`. The `wc3-studio` MCP server offers the same. Never patch a built map; change the project's sources.
 - `projects/<id>/src/*.lua` are joined in the order given in `project.json` into one script, so locals are shared
   across files. `{VERSION}` is replaced at build time.
 - Never put `%` in map Lua (the World Editor crashes on save). There is no Lua interpreter: the build checks
