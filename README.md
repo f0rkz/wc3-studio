@@ -28,6 +28,7 @@ After a fresh clone, run `npm install` once.
 | `projects/<id>/` | One map: `project.json`, `src/` (Lua), `map/` (terrain, doodads, pathing), `base/` (template map), `notes/` |
 | `library/` | Reusable catalogs (and, later, game systems) |
 | `docs/` | What we have learned about the file formats and in-game testing |
+| `guide/` | The published site: the studio first, then a section for each campaign (`guide/docs/<project>/`) |
 | `archive/` | The prototype's one-off scripts |
 
 ## Roadmap
