@@ -4,6 +4,8 @@
 Walking up to a village's **waystone** lets you travel between the villages you have reached.
 Traders stand in each village and sell supplies and gear. Inns offer a full rest that leaves you Well Rested for 10 minutes; you cannot rest again until it wears off.
 
+![The village of Greyfold](images/greyfold.jpg)
+
 ## Hirelings
 Soldiers you hire follow and fight beside you.
 

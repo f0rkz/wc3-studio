@@ -2,6 +2,8 @@
 
 The Journal tracks each step. A quest taken by one hero is taken for the whole party. Pick a storyline below.
 
+![A villager offering a quest](images/quest-offer.jpg)
+
 | Scenario | Where it starts |
 |---|---|
 | [The dark road](scenarios/main-story.md) (main story) | Emberwatch |

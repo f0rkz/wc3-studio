@@ -1,5 +1,12 @@
 # Patch notes
 
+## v0.88
+
+### Jewellery
+- Two ring places and two trinket places in the bag and gear window.
+- Rings (attributes and weapon damage) and trinkets (health and mana) drop with the same five qualities and bonuses
+  as other gear. Any class can wear them.
+
 ## v0.87
 
 ### Wickmere

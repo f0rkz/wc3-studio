@@ -8,8 +8,13 @@ To hand something to a friend, select it in your bag and press **Drop**. Anyone 
 gear only fits its class. Loot still lying there when the game ends is lost. If loot shows a
 name but no model, type `-loot` to use the classic models.
 
-Everything you own is in your bag. There are seven places to wear things: head, chest, legs, gloves, cloak,
-weapon and offhand. A weapon can only be used by its own class.
+Everything you own is in your bag. There are eleven places to wear things: head, chest, legs, gloves, cloak,
+two rings, two trinkets, weapon and offhand. A weapon can only be used by its own class.
+
+**Rings** give attributes and weapon damage; **trinkets** give health and mana. Any class can wear them. A new one
+goes into an empty place. If both are taken, click the one you want to replace first, then equip from the bag.
+
+![The bag and gear window](images/bag.jpg)
 
 Gear comes in five qualities: **Common**, **Uncommon**, **Rare**, **Epic** and **Legendary**. It drops from creatures and
 bosses, and comes from quests and chests. Gear you do not want can be sold.

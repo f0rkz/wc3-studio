@@ -1,5 +1,7 @@
 # Cairn Cross and the Barrow Downs
 
+![A fight on the Barrow Downs](../images/barrow-fight.jpg)
+
 | Quest | Who asks | What to do |
 |---|---|---|
 | The Unburied | Maren | Open the three crypts, put down what walks between them, light the Downs beacon |
