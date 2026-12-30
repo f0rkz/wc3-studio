@@ -1,7 +1,7 @@
 {
   "id": "stormwind-siege",
   "title": "Stormwind Siege",
-  "version": "0.11",
+  "version": "0.11.0",
   "fileName": "StormwindSiege",
   "players": "1-4 (co-op)",
   "description": "Co-op defence of Stormwind against ten waves of undead. Pick a hero, hold three walled levels, guard homes and citizens, retake overrun districts. Stand still on a portal or gate lever to use it. Type -ready to start the next wave.",

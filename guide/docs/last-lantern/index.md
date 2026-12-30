@@ -12,4 +12,4 @@ You carry the Spirit Flame, the last light that holds it back.
 New here? Start with [Getting started](getting-started.md).
 
 !!! note
-    This guide describes version 0.89. The game is in playtesting, so details will change.
+    This guide describes version 0.89.0. The game is in playtesting, so details will change.

@@ -10,4 +10,6 @@
 - A map saved from the World Editor does not flow back into the sources by itself. To keep editor work, extract
   the changed files into `map/` (or replace `base/base.w3m`) before the next build.
 - The build replaces files that already exist in the base map; it cannot add new ones yet.
+- `main` takes pull requests only. Titles are Conventional Commits, and a changed map needs a higher
+  MAJOR.MINOR.PATCH `version` (see `CONTRIBUTING.md`).
 - Read `docs/` before changing map file code or launching the game, and the project's `notes/` before design changes.

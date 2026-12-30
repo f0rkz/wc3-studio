@@ -2,13 +2,16 @@
 
 Projects, tools and AI workflows for building Warcraft III Reforged maps, scenarios and campaigns.
 
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [GPL-3.0](LICENSE); [NOTICE.md](NOTICE.md)
+says what that does not cover.
+
 ## Build a map
 
     node toolkit/build.js stormwind-siege            # checks, then writes projects/<id>/builds/
     node toolkit/build.js stormwind-siege --install  # also copies it to the Warcraft III Maps folder
     node toolkit/build.js stormwind-siege --check    # checks only
 
-Change `version` in the project's `project.json` for every build that leaves your machine.
+Raise `version` in the project's `project.json` (MAJOR.MINOR.PATCH) for every build that leaves your machine.
 
 ## AI toolset
 
