@@ -1,5 +1,27 @@
 # Patch notes
 
+## v0.88
+
+### Jewellery
+- Two ring places and two trinket places in the bag and gear window.
+- Rings (attributes and weapon damage) and trinkets (health and mana) drop with the same five qualities and bonuses
+  as other gear. Any class can wear them.
+
+## v0.87
+
+### Wickmere
+- A new, larger town south of Cairn Cross, struck by fever, with a waystone, traders, hirelings and an inn.
+- **Fever in Wickmere:** gather three kinds of herbs from the meadows around the town.
+- **Rats Below:** clear the rat nests out of three cellars.
+- **The Source:** once both are done, end the Rat King in the old cistern and cure the town.
+
+## v0.86
+
+### Defence quests
+- **The Sealed Tomb** (Barrow Downs): guard Sister Ansa through five waves while she sings the seal open.
+- **Cairn Cross Holds** (Cairn Cross): defend the village hall from waves on three roads.
+- A defence fails if what you guard is destroyed, or the whole party falls. It can be tried again shortly after.
+
 ## v0.85
 
 Everything since v0.60, built from the first group playtest. **Not yet tested in game**, so please report what

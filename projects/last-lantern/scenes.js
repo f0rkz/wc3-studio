@@ -80,6 +80,12 @@ module.exports = layout => {
   }
   row('LOgr', [640, -26364], [1408, -26364], 4);
 
+  // ---- Wickmere: the well over the cistern, carts and stores, and the fever's new graves
+  put('LSwl', 9000, -13200); put('LOsp', 8640, -12992);
+  stack(9600, -13568, 'LTbr', 'LTbr', 'LTcr'); stack(8000, -12544, 'LTcr', 'LTbr');
+  graveyard(10240, -12288, 2, 2);
+  for (const y of [-12160, -11776]) pair('LOlp', 9024, y, 704);
+
   // ---- Ferry Landing
   row('LTbr', [-7488, -4160], [-7232, -4160], 3);
   row('LTcr', [-8512, -4928], [-8256, -4928], 3);

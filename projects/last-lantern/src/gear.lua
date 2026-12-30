@@ -1,12 +1,17 @@
--- Equipment and the bag (I): seven slots, a grid of 24, five rarities with random bonuses, and drops. Everything a hero owns
+-- Equipment and the bag (I): eleven slots, a grid of 24, five rarities with random bonuses, and drops. Everything a hero owns
 -- is in the bag. The game's six item slots are a hot bar: supplies are put there from the bag to be
 -- used quickly. Only the Spirit Flame is an item in its own right.
 Gear = {}
 do
     local CELLS, COLUMNS = 24, 6
-    local SLOTS = { "head", "chest", "gloves", "legs", "cloak", "weapon", "offhand" }
+    -- the places to wear things, and the kinds of gear: two places each take a ring or a trinket
+    local SLOTS = { "head", "chest", "gloves", "legs", "cloak", "ring1", "ring2", "trinket1", "trinket2",
+        "weapon", "offhand" }
+    local GEAR_KINDS = { "head", "chest", "gloves", "legs", "cloak", "weapon", "offhand", "ring", "trinket" }
+    local WORN_AS = { ring1 = "ring", ring2 = "ring", trinket1 = "trinket", trinket2 = "trinket" }
+    local PAIRS = { ring = { "ring1", "ring2" }, trinket = { "trinket1", "trinket2" } }
     local SLOT_NAMES = { head = "Head", chest = "Chest", gloves = "Gloves", legs = "Legs and boots",
-        cloak = "Cloak", weapon = "Weapon", offhand = "Offhand" }
+        cloak = "Cloak", weapon = "Weapon", offhand = "Offhand", ring = "Ring", trinket = "Trinket" }
     local CLASSES = { "Hmkg", "Hpal", "Hjai", "Hvwd" }
     local CLASS_NAMES = { Hmkg = "Protector", Hpal = "Paladin", Hjai = "Mage", Hvwd = "Scout" }
     local RARITY = {
@@ -45,6 +50,8 @@ do
         gloves = { "Work Gloves", "Studded Grips", "Keeper's Gauntlets", "Hands of the Flame", "Wickbinder's Grasp" },
         legs = { "Worn Boots", "Marching Greaves", "Fogwalker Boots", "Stride of the Dawn", "Treads of the Last Road" },
         cloak = { "Wool Cloak", "Oiled Mantle", "Mistweave Cloak", "Mantle of the Last Light", "Shroud of the Sleeper" },
+        ring = { "Copper Band", "Iron Signet", "Keeper's Ring", "Ember Loop", "Ring of the First Flame" },
+        trinket = { "Lucky Tooth", "Bone Charm", "Wardstone", "Lantern Shard", "Eye of the Sleeper" },
     }
     local CLASS_ITEMS = {
         weapon = {
@@ -67,7 +74,7 @@ do
         offhand = { Hmkg = "BTNDefend", Hpal = "BTNManual", Hjai = "BTNOrbOfFrost", Hvwd = "BTNMarksmanship" },
     }
     local ICONS = { head = "BTNHelmutPurple", chest = "BTNHumanArmorUpOne", gloves = "BTNGlove",
-        legs = "BTNBootsOfSpeed", cloak = "BTNCloak" }
+        legs = "BTNBootsOfSpeed", cloak = "BTNCloak", ring = "BTNRingGreen", trinket = "BTNTalisman" }
     local ATTR = { "Strength", "Agility", "Intelligence" }
     local GRADE = { "Crude", "Fine", "Keeper's", "Dawnforged", "Beaconwrought" }
     -- item is what stands for the supply on the hot bar
@@ -151,6 +158,10 @@ do
                 s.arrow, s.power, s.damage, s.kind = e.attr, r, r, 2
                 s.attr = r
             end
+        elseif e.slot == "ring" then
+            s.attr, s.damage = points, r
+        elseif e.slot == "trinket" then
+            s.hp, s.mana = 20 * r + 2 * l, 15 * r
         else
             s.attr = points
             s.hp = (e.slot == "chest" and 60 or 25) * r + 3 * l
@@ -248,9 +259,10 @@ do
         BlzFrameSetText(w.title, "|cffffcc00Bag and gear|r  -  " .. GetUnitName(h.unit))
         for _, slot in ipairs(SLOTS) do
             local e = h.gear[slot]
-            local worn = e and (RARITY[e.rarity].color .. name(e) .. "|r") or "|cff606060empty|r"
+            local worn = e and (RARITY[e.rarity].color .. name(e) .. "|r")
+                or "|cff606060" .. SLOT_NAMES[WORN_AS[slot] or slot] .. ": empty|r"
             if slot == "offhand" and h.lantern then worn = "|cffff9030The Last Lantern|r" end
-            BlzFrameSetText(w.slotText[slot], "|cffa0a0a0" .. SLOT_NAMES[slot] .. "|r|n" .. worn)
+            BlzFrameSetText(w.slotText[slot], worn)
         end
         for i = 1, CELLS do
             local e = h.bag[i]
@@ -357,7 +369,7 @@ do
         local roll = GetRandomInt(1, 100)
         local rarity = roll <= 57 and 1 or roll <= 85 and 2 or roll <= 96 and 3 or roll <= 99 and 4 or 5
         rarity = math.max(rarity, floor or 1)
-        local slot = SLOTS[GetRandomInt(1, #SLOTS)]
+        local slot = GEAR_KINDS[GetRandomInt(1, #GEAR_KINDS)]
         local e = { slot = slot, rarity = rarity, level = Scale.level(), attr = GetRandomInt(1, 3) }
         if CLASS_ITEMS[slot] then e.class = classOf(h.unit)
         elseif FOCUS_SLOTS[slot] and GetRandomInt(1, 100) <= 45 then
@@ -441,6 +453,15 @@ do
         return true
     end
 
+    -- where a piece goes: a ring or trinket takes an empty place, else the one last chosen
+    local function placeFor(h, e, aim)
+        local two = PAIRS[e.slot]
+        if not two then return e.slot end
+        if not h.gear[two[1]] then return two[1] end
+        if not h.gear[two[2]] then return two[2] end
+        return WORN_AS[aim] == e.slot and aim or two[1]
+    end
+
     local function use(w)
         local h = current(w)
         if not h then return end
@@ -465,7 +486,8 @@ do
                     Notice.tell(w.owner, "Only a " .. CLASS_NAMES[e.class] .. " can use that.")
                     return
                 end
-                h.bag[w.cell], h.gear[e.slot] = h.gear[e.slot], e
+                local slot = placeFor(h, e, w.aim)
+                h.bag[w.cell], h.gear[slot] = h.gear[slot], e
                 apply(h)
             end
         end
@@ -520,20 +542,20 @@ do
         end)
         BlzFrameSetAbsPoint(w.down, FRAMEPOINT_TOPLEFT, 0.0, 0.30)
         BlzFrameSetVisible(w.down, false)
-        w.panel = Sheet.panel(0.56, 0.41)
+        w.panel = Sheet.panel(0.56, 0.42)
         w.title = Sheet.text(w.panel, 0.03, 0.025, 0.5, "")
         local function place(f, x, y)
             BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, w.panel, FRAMEPOINT_TOPLEFT, x, -y)
         end
         for i, slot in ipairs(SLOTS) do
-            local y = 0.052 + (i - 1) * 0.038
-            local b = Sheet.button(w.panel, 0.05, 0.034, ">", function(who)
+            local y = 0.050 + (i - 1) * 0.0285
+            local b = Sheet.button(w.panel, 0.032, 0.028, ">", function(who)
                 if who ~= p then return end
-                w.slot, w.cell = slot, nil
+                w.slot, w.cell, w.aim = slot, nil, slot
                 refresh(w)
             end)
             place(b, 0.03, y)
-            w.slotText[slot] = Sheet.text(w.panel, 0.088, y + 0.003, 0.17, "")
+            w.slotText[slot] = Sheet.text(w.panel, 0.066, y + 0.008, 0.21, "")
         end
         for i = 1, CELLS do
             local x = 0.28 + math.fmod(i - 1, COLUMNS) * 0.042
@@ -555,9 +577,9 @@ do
         end
         w.detail = Sheet.text(w.panel, 0.28, 0.228, 0.25, "")
         w.use = Sheet.button(w.panel, 0.09, 0.03, "Equip", function(who) if who == p then use(w) end end)
-        place(w.use, 0.28, 0.358)
+        place(w.use, 0.28, 0.372)
         w.sell = Sheet.button(w.panel, 0.09, 0.03, "Sell", function(who) if who == p then sell(w) end end)
-        place(w.sell, 0.375, 0.358)
+        place(w.sell, 0.375, 0.372)
         w.drop = Sheet.button(w.panel, 0.08, 0.03, "Drop", function(who)
             local h = who == p and current(w)
             if not h or not w.cell or not h.bag[w.cell] then return end
@@ -565,7 +587,7 @@ do
             w.cell = nil
             refresh(w)
         end)
-        place(w.drop, 0.18, 0.358)
+        place(w.drop, 0.18, 0.372)
         local function clearBar(who)
             local h = who == p and current(w)
             if not h or h.dead then return end
@@ -573,9 +595,9 @@ do
             refresh(w)
         end
         local clear = Sheet.button(w.panel, 0.13, 0.03, "Clear hot bar", clearBar)
-        place(clear, 0.03, 0.362)
+        place(clear, 0.03, 0.372)
         local close = Sheet.button(w.panel, 0.08, 0.03, "Close", toggle)
-        place(close, 0.47, 0.358)
+        place(close, 0.47, 0.372)
         BlzFrameSetVisible(w.open, false)
         BlzFrameSetVisible(w.panel, false)
         windows[GetPlayerId(p)] = w
@@ -712,7 +734,7 @@ do
         h.gear, h.bag = {}, {}
         for text in string.gmatch(worn, "[^,]+") do
             local e = read(h, text)
-            if e and not e.supply then h.gear[e.slot] = e end
+            if e and not e.supply then h.gear[placeFor(h, e)] = e end
         end
         for text in string.gmatch(bag, "[^,]+") do
             local e = read(h, text)
@@ -733,7 +755,8 @@ do
     -- What falls from a creature is one player's: only they see it or can take it. What a player puts down
     -- from their bag is anyone's.
     local GEAR_MODELS = { head = "ItemHelmet", chest = "ItemChest", gloves = "ItemGloves", legs = "ItemBoots",
-        cloak = "ItemTrinket", weapon = "ItemWeapon", offhand = "ItemOffhand" }
+        cloak = "ItemTrinket", weapon = "ItemWeapon", offhand = "ItemOffhand", ring = "ItemRing",
+        trinket = "ItemTrinket" }
     local ITEMS = "Objects\\InventoryItems\\"
     local CHEST_MODEL = ITEMS .. "TreasureChest\\treasurechest.mdl"
     local ARMS_MODEL = "Doodads\\LordaeronSummer\\Props\\Weapons\\Weapons.mdl"

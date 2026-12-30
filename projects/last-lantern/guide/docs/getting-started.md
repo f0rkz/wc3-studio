@@ -11,6 +11,8 @@ Everyone in the game should use the same version.
 4. Pick up the Spirit Flame. It goes into your offhand.
 5. Follow the road north. The **Journal** button lists what to do next.
 
+![The title card](images/title-card.jpg)
+
 ## Controls
 | Key or action | What it does |
 |---|---|

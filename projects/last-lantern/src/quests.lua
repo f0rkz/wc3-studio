@@ -204,6 +204,58 @@ do
                 { text = "Satisfy the First Keeper", spot = "archiveThrone", test = function() return Dungeons.done("archive") end },
             },
         },
+        -- defences: accepting starts the waves, holding out completes them there and then
+        {
+            name = "The Sealed Tomb", giver = "Sister Ansa", town = "the Barrow Downs", at = { 15100, 1900 }, defend = "tomb",
+            about = "I can sing this seal open, but not while I fight. Stand around me until the song is done. If I fall, it stays shut.",
+            gold = 500, xp = 900,
+            steps = {
+                { text = "Keep Sister Ansa alive while she opens the tomb", test = function() return Defend.won("tomb") end,
+                  progress = function() return "wave " .. Defend.wave("tomb") end },
+            },
+        },
+        {
+            name = "Cairn Cross Holds", giver = "Elder Wynn", town = "Cairn Cross", at = { 9950, -2500 }, defend = "village",
+            about = "The dark means to take us tonight. Say the word when you are ready, and do not let the hall fall.",
+            gold = 600, xp = 1000,
+            steps = {
+                { text = "Defend Cairn Cross Hall from the waves", test = function() return Defend.won("village") end,
+                  progress = function() return "wave " .. Defend.wave("village") end },
+            },
+        },
+        -- Wickmere: herbs and cellars first, then the cistern under it all
+        {
+            name = "Fever in Wickmere", giver = "Healer Mirela", town = "Wickmere", at = { 8650, -13150 }, plague = "herbs",
+            about = "Half the town burns with it. I can brew against it, if someone braves the meadows for what I need.",
+            gold = 300, xp = 600, item = "pman", itemName = "Mana Draught",
+            steps = {
+                { text = "Gather Marsh Sage, south-west of town", spot = "herbMarsh", test = function() return Plague.herbs(1) >= 3 end,
+                  progress = function() return Plague.herbs(1) .. " of 3" end },
+                { text = "Gather Bitter Root, north-east of town", spot = "herbThicket", test = function() return Plague.herbs(2) >= 3 end,
+                  progress = function() return Plague.herbs(2) .. " of 3" end },
+                { text = "Gather Grave Moss, south-east of town", spot = "herbMeadow", test = function() return Plague.herbs(3) >= 3 end,
+                  progress = function() return Plague.herbs(3) .. " of 3" end },
+            },
+        },
+        {
+            name = "Rats Below", giver = "Reeve Odile", town = "Wickmere", at = { 9380, -12770 }, plague = "rats",
+            about = "Rats in every cellar, fat and bold. Break their nests. The doors are by the cooper's, the chandler's and the miller's.",
+            gold = 400, xp = 700, item = "rst1", itemName = "Studded Grips",
+            steps = {
+                { text = "Clear the cooper's cellar", spot = "cellar1", test = function() return Plague.cleared(1) end },
+                { text = "Clear the chandler's cellar", spot = "cellar2", test = function() return Plague.cleared(2) end },
+                { text = "Clear the miller's cellar", spot = "cellar3", test = function() return Plague.cleared(3) end },
+            },
+        },
+        {
+            name = "The Source", giver = "Healer Mirela", town = "Wickmere", at = { 8650, -13150 }, plague = "cure",
+            after = { "Fever in Wickmere", "Rats Below" },
+            about = "The brew holds it off, and still they sicken. It is the water. Something is living in the cistern.",
+            gold = 800, xp = 1500, item = "rin1", itemName = "Oiled Mantle",
+            steps = {
+                { text = "Go down the cistern by the well and end the Rat King", spot = "cistern", test = function() return Plague.cleared(4) end },
+            },
+        },
     }
 
     local function where(spot)
@@ -235,8 +287,19 @@ do
         return line
     end
 
+    -- a quest may wait on others
+    local function unlocked(q)
+        for _, name in ipairs(q.after or {}) do
+            for _, other in ipairs(QUESTS) do
+                if other.name == name and other.state ~= "done" then return false end
+            end
+        end
+        return true
+    end
+
     local function finish(q)
         q.state = "done"
+        if q.plague then Plague.finished(q.plague) end
         game.say("|cffffcc00Quest complete: " .. q.name .. "|r")
         for _, p in ipairs(game.players) do
             if q.helpers[p] then
@@ -252,10 +315,27 @@ do
         end
     end
 
+    -- a defence was decided: holding out completes its quest there and then
+    local function decided(q, won)
+        if not won then
+            q.state, q.helpers = "new", {}
+            game.say("Quest failed: " .. q.name .. ". " .. q.giver .. " will ask again shortly.")
+            return
+        end
+        for _, s in ipairs(q.steps) do s.met = true end
+        local x, y = Defend.site(q.defend)
+        for _, h in ipairs(game.party) do
+            if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, NEAR_STEP) then q.helpers[h.owner] = true end
+        end
+        finish(q)
+    end
+
     local function accept(q, p)
         if q.state ~= "new" then return end
+        if q.defend and not Defend.begin(q.defend, function(won) decided(q, won) end) then return end
         q.state = "active"
         q.helpers[p] = true
+        if q.plague then Plague.begin(q.plague) end
         for _, h in ipairs(game.party) do
             if game.near(GetUnitX(h.unit), GetUnitY(h.unit), q.wx, q.wy, NEAR_STEP) then q.helpers[h.owner] = true end
         end
@@ -300,7 +380,7 @@ do
     -- the mark over a giver: ! has a quest, ? is waiting to pay out
     local function flag(q)
         local mark_ = ""
-        if q.state == "new" then mark_ = "|cffffcc00!|r"
+        if q.state == "new" and unlocked(q) then mark_ = "|cffffcc00!|r"
         elseif q.state == "active" and ready(q) then mark_ = "|cffffcc00?|r" end
         if q.shown ~= mark_ then
             q.shown = mark_
@@ -320,8 +400,10 @@ do
                             close_ = true
                         end
                     end
-                    if close_ and q.state == "new" and not w.quest and not w.passed[q] then offer(w, p, q) end
-                    if close_ and q.state == "active" and ready(q) then
+                    if close_ and q.state == "new" and not w.quest and not w.passed[q]
+                        and unlocked(q)
+                        and (not q.defend or Defend.ready(q.defend)) then offer(w, p, q) end
+                    if close_ and q.state == "active" and ready(q) and not q.defend then
                         q.helpers[p] = true
                         finish(q)
                     end
@@ -336,6 +418,8 @@ do
     end
 
     function Tasks.tick()
+        Defend.tick()
+        Plague.tick()
         if not horseFound then
             for _, h in ipairs(game.party) do
                 if not h.dead and game.near(GetUnitX(h.unit), GetUnitY(h.unit), HORSE.x, HORSE.y, 220) then
@@ -368,7 +452,7 @@ do
         local list = {}
         for i, q in ipairs(QUESTS) do
             if q.state == "done" then list[#list + 1] = "q_" .. i
-            elseif q.state == "active" and not q.main then list[#list + 1] = "qa_" .. i end
+            elseif q.state == "active" and not q.main and not q.defend then list[#list + 1] = "qa_" .. i end
         end
         return list
     end
@@ -378,10 +462,13 @@ do
         for i, q in ipairs(QUESTS) do
             if set["q_" .. i] then
                 q.state = "done"
+                if q.defend then Defend.restore(q.defend) end
+                if q.plague then Plague.finished(q.plague, true) end
                 for _, s in ipairs(q.steps) do s.met = true end
             elseif set["qa_" .. i] then
                 q.state = "active"
                 for _, p in ipairs(game.players) do q.helpers[p] = true end
+                if q.plague then Plague.begin(q.plague) end
             end
         end
     end
@@ -422,6 +509,23 @@ do
 
     function Tasks.start(context)
         game = context
+        Defend.start(context)
+        -- for testing: "-defend tomb" or "-defend village" goes there and begins
+        local trial = CreateTrigger()
+        for _, p in ipairs(game.players) do TriggerRegisterPlayerChatEvent(trial, p, "-defend ", false) end
+        TriggerAddAction(trial, function()
+            local key = string.sub(GetEventPlayerChatString(), 9)
+            for _, q in ipairs(QUESTS) do
+                if q.defend == key and q.state == "new" then
+                    local x, y = Defend.site(key)
+                    for i, h in ipairs(game.party) do
+                        if not h.dead then SetUnitPosition(h.unit, x - 200 + 100 * i, y - 350) end
+                    end
+                    PanCameraToTimedForPlayer(GetTriggerPlayer(), x, y, 0)
+                    accept(q, GetTriggerPlayer())
+                end
+            end
+        end)
         local cx, cy = game.places.camp[1], game.places.camp[2]
         for _, q in ipairs(QUESTS) do
             q.state, q.helpers = "new", {}

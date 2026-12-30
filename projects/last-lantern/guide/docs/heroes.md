@@ -2,6 +2,8 @@
 
 The last spell of each hero opens at level 6. Area heals and protections also reach hired soldiers.
 
+![Choosing a hero](images/choose-hero.jpg)
+
 ## Protector: holds the front
 | Spell | Effect |
 |---|---|

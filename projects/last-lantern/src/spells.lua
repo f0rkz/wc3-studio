@@ -169,7 +169,8 @@ do
     local function allies(caster, x, y, radius, action)
         around(x, y, radius, function(u)
             return IsUnitAlly(u, GetOwningPlayer(caster))
-                and (IsUnitType(u, UNIT_TYPE_HERO) or GetOwningPlayer(u) == Player(10))     -- hired soldiers too
+                and (IsUnitType(u, UNIT_TYPE_HERO) or GetOwningPlayer(u) == Player(10)     -- hired soldiers too
+                    or Defend.isPoint(u))
         end, action)
     end
 
