@@ -73,6 +73,10 @@ for (let j = 0; j < points; j++) for (let i = 0; i < points; i++) {
 // built walls: ramparts two cliff levels high along each line
 for (const w of layout.walls || []) for (let j = 0; j < points; j++) for (let i = 0; i < points; i++)
   if (toPath(pointX(i), pointY(j), w) <= w.width / 2) layers[j * points + i] = 4;
+// dungeons: sealed levels away from the region, solid rock except the rooms and halls listed as open
+const buried = (x, y) => (layout.dungeons || []).some(([w, s, e, n]) => x >= w && x <= e && y >= s && y <= n);
+for (let j = 0; j < points; j++) for (let i = 0; i < points; i++)
+  if (buried(pointX(i), pointY(j))) layers[j * points + i] = openness(pointX(i), pointY(j)) > 16 ? 4 : 2;
 // the game has cliff pieces only for neighbours at most two layers apart
 for (let changed = true; changed;) {
   changed = false;
@@ -179,6 +183,7 @@ for (let j = 0; j < points; j++) for (let i = 0; i < points; i++) {
   if (road < 140) t = smooth(x, y, 200, 12) > 0.6 ? 'Adrd' : 'Adrt';
   if (riverEdge(x, y) < 130 && pathEdge(x, y) > 40) t = 'Adrt';            // muddy banks
   if (onCliff(x, y) || (layers[n] > 2 && patch > 0.4)) t = 'Arck';
+  if (buried(x, y)) t = layers[n] > 2 ? 'Arck' : patch > 0.5 ? 'Adrd' : 'Arck';
   terrain.groundTexture[n] = tile(t);
   if (layers[n] > 2 || onCliff(x, y)) terrain.cliffTexture[n] = 16;       // rocky cliffs
 }

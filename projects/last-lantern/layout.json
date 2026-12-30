@@ -265,6 +265,238 @@
         19200
       ],
       "radius": 1400
+    },
+    {
+      "name": "cryptIn",
+      "at": [
+        9344,
+        -27648
+      ],
+      "radius": 600
+    },
+    {
+      "name": "cryptHall",
+      "at": [
+        12800,
+        -27648
+      ],
+      "radius": 900
+    },
+    {
+      "name": "cryptLeverA",
+      "at": [
+        15872,
+        -27648
+      ],
+      "radius": 460
+    },
+    {
+      "name": "cryptLeverB",
+      "at": [
+        10624,
+        -25344
+      ],
+      "radius": 460
+    },
+    {
+      "name": "cryptThrone",
+      "at": [
+        12800,
+        -24320
+      ],
+      "radius": 900
+    },
+    {
+      "name": "vaultIn",
+      "at": [
+        -26880,
+        -16384
+      ],
+      "radius": 600
+    },
+    {
+      "name": "vaultHall",
+      "at": [
+        -23424,
+        -16384
+      ],
+      "radius": 900
+    },
+    {
+      "name": "vaultA",
+      "at": [
+        -20352,
+        -16384
+      ],
+      "radius": 460
+    },
+    {
+      "name": "vaultB",
+      "at": [
+        -25600,
+        -14080
+      ],
+      "radius": 460
+    },
+    {
+      "name": "vaultCache",
+      "at": [
+        -20352,
+        -14080
+      ],
+      "radius": 460
+    },
+    {
+      "name": "vaultThrone",
+      "at": [
+        -23424,
+        -13056
+      ],
+      "radius": 900
+    },
+    {
+      "name": "rootsIn",
+      "at": [
+        -20352,
+        9728
+      ],
+      "radius": 600
+    },
+    {
+      "name": "rootsHall",
+      "at": [
+        -23808,
+        9728
+      ],
+      "radius": 900
+    },
+    {
+      "name": "rootsA",
+      "at": [
+        -26880,
+        9728
+      ],
+      "radius": 460
+    },
+    {
+      "name": "rootsB",
+      "at": [
+        -21632,
+        12032
+      ],
+      "radius": 460
+    },
+    {
+      "name": "rootsCache",
+      "at": [
+        -26880,
+        12032
+      ],
+      "radius": 460
+    },
+    {
+      "name": "rootsThrone",
+      "at": [
+        -23808,
+        13056
+      ],
+      "radius": 900
+    },
+    {
+      "name": "underIn",
+      "at": [
+        -6272,
+        -28416
+      ],
+      "radius": 600
+    },
+    {
+      "name": "underHall",
+      "at": [
+        -9728,
+        -28416
+      ],
+      "radius": 900
+    },
+    {
+      "name": "underA",
+      "at": [
+        -12800,
+        -28416
+      ],
+      "radius": 460
+    },
+    {
+      "name": "underB",
+      "at": [
+        -7552,
+        -26112
+      ],
+      "radius": 460
+    },
+    {
+      "name": "underCache",
+      "at": [
+        -12800,
+        -26112
+      ],
+      "radius": 460
+    },
+    {
+      "name": "underThrone",
+      "at": [
+        -9728,
+        -25088
+      ],
+      "radius": 900
+    },
+    {
+      "name": "archiveIn",
+      "at": [
+        -3456,
+        24576
+      ],
+      "radius": 600
+    },
+    {
+      "name": "archiveHall",
+      "at": [
+        0,
+        24576
+      ],
+      "radius": 900
+    },
+    {
+      "name": "archiveA",
+      "at": [
+        3072,
+        24576
+      ],
+      "radius": 460
+    },
+    {
+      "name": "archiveB",
+      "at": [
+        -2176,
+        26880
+      ],
+      "radius": 460
+    },
+    {
+      "name": "archiveCache",
+      "at": [
+        3072,
+        26880
+      ],
+      "radius": 460
+    },
+    {
+      "name": "archiveThrone",
+      "at": [
+        0,
+        27904
+      ],
+      "radius": 900
     }
   ],
   "paths": [
@@ -889,6 +1121,362 @@
           19200
         ]
       ]
+    },
+    {
+      "name": "cryptEntry",
+      "width": 620,
+      "points": [
+        [
+          9344,
+          -27648
+        ],
+        [
+          12800,
+          -27648
+        ]
+      ]
+    },
+    {
+      "name": "cryptEast",
+      "width": 620,
+      "points": [
+        [
+          12800,
+          -27648
+        ],
+        [
+          15872,
+          -27648
+        ]
+      ]
+    },
+    {
+      "name": "cryptWest",
+      "width": 620,
+      "points": [
+        [
+          12800,
+          -27648
+        ],
+        [
+          10624,
+          -27648
+        ],
+        [
+          10624,
+          -25344
+        ]
+      ]
+    },
+    {
+      "name": "cryptNave",
+      "width": 540,
+      "points": [
+        [
+          12800,
+          -27648
+        ],
+        [
+          12800,
+          -24320
+        ]
+      ]
+    },
+    {
+      "name": "vaultEntry",
+      "width": 620,
+      "points": [
+        [
+          -26880,
+          -16384
+        ],
+        [
+          -23424,
+          -16384
+        ]
+      ]
+    },
+    {
+      "name": "vaultEast",
+      "width": 620,
+      "points": [
+        [
+          -23424,
+          -16384
+        ],
+        [
+          -20352,
+          -16384
+        ]
+      ]
+    },
+    {
+      "name": "vaultWest",
+      "width": 620,
+      "points": [
+        [
+          -23424,
+          -16384
+        ],
+        [
+          -25600,
+          -16384
+        ],
+        [
+          -25600,
+          -14080
+        ]
+      ]
+    },
+    {
+      "name": "vaultFar",
+      "width": 560,
+      "points": [
+        [
+          -20352,
+          -16384
+        ],
+        [
+          -20352,
+          -14080
+        ]
+      ]
+    },
+    {
+      "name": "vaultNave",
+      "width": 540,
+      "points": [
+        [
+          -23424,
+          -16384
+        ],
+        [
+          -23424,
+          -13056
+        ]
+      ]
+    },
+    {
+      "name": "rootsEntry",
+      "width": 620,
+      "points": [
+        [
+          -20352,
+          9728
+        ],
+        [
+          -23808,
+          9728
+        ]
+      ]
+    },
+    {
+      "name": "rootsEast",
+      "width": 620,
+      "points": [
+        [
+          -23808,
+          9728
+        ],
+        [
+          -26880,
+          9728
+        ]
+      ]
+    },
+    {
+      "name": "rootsWest",
+      "width": 620,
+      "points": [
+        [
+          -23808,
+          9728
+        ],
+        [
+          -21632,
+          9728
+        ],
+        [
+          -21632,
+          12032
+        ]
+      ]
+    },
+    {
+      "name": "rootsFar",
+      "width": 560,
+      "points": [
+        [
+          -26880,
+          9728
+        ],
+        [
+          -26880,
+          12032
+        ]
+      ]
+    },
+    {
+      "name": "rootsNave",
+      "width": 540,
+      "points": [
+        [
+          -23808,
+          9728
+        ],
+        [
+          -23808,
+          13056
+        ]
+      ]
+    },
+    {
+      "name": "underEntry",
+      "width": 620,
+      "points": [
+        [
+          -6272,
+          -28416
+        ],
+        [
+          -9728,
+          -28416
+        ]
+      ]
+    },
+    {
+      "name": "underEast",
+      "width": 620,
+      "points": [
+        [
+          -9728,
+          -28416
+        ],
+        [
+          -12800,
+          -28416
+        ]
+      ]
+    },
+    {
+      "name": "underWest",
+      "width": 620,
+      "points": [
+        [
+          -9728,
+          -28416
+        ],
+        [
+          -7552,
+          -28416
+        ],
+        [
+          -7552,
+          -26112
+        ]
+      ]
+    },
+    {
+      "name": "underFar",
+      "width": 560,
+      "points": [
+        [
+          -12800,
+          -28416
+        ],
+        [
+          -12800,
+          -26112
+        ]
+      ]
+    },
+    {
+      "name": "underNave",
+      "width": 540,
+      "points": [
+        [
+          -9728,
+          -28416
+        ],
+        [
+          -9728,
+          -25088
+        ]
+      ]
+    },
+    {
+      "name": "archiveEntry",
+      "width": 620,
+      "points": [
+        [
+          -3456,
+          24576
+        ],
+        [
+          0,
+          24576
+        ]
+      ]
+    },
+    {
+      "name": "archiveEast",
+      "width": 620,
+      "points": [
+        [
+          0,
+          24576
+        ],
+        [
+          3072,
+          24576
+        ]
+      ]
+    },
+    {
+      "name": "archiveWest",
+      "width": 620,
+      "points": [
+        [
+          0,
+          24576
+        ],
+        [
+          -2176,
+          24576
+        ],
+        [
+          -2176,
+          26880
+        ]
+      ]
+    },
+    {
+      "name": "archiveFar",
+      "width": 560,
+      "points": [
+        [
+          3072,
+          24576
+        ],
+        [
+          3072,
+          26880
+        ]
+      ]
+    },
+    {
+      "name": "archiveNave",
+      "width": 540,
+      "points": [
+        [
+          0,
+          24576
+        ],
+        [
+          0,
+          27904
+        ]
+      ]
     }
   ],
   "gates": [
@@ -930,6 +1518,46 @@
       "at": [
         512,
         15040
+      ]
+    },
+    {
+      "name": "crypt",
+      "id": "LTg1",
+      "at": [
+        12800,
+        -25984
+      ]
+    },
+    {
+      "name": "vault",
+      "id": "LTg1",
+      "at": [
+        -23424,
+        -14720
+      ]
+    },
+    {
+      "name": "roots",
+      "id": "LTg1",
+      "at": [
+        -23808,
+        11392
+      ]
+    },
+    {
+      "name": "under",
+      "id": "LTg1",
+      "at": [
+        -9728,
+        -26752
+      ]
+    },
+    {
+      "name": "archive",
+      "id": "LTg1",
+      "at": [
+        0,
+        26240
       ]
     }
   ],
@@ -1308,6 +1936,318 @@
         20200
       ],
       "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        9344,
+        -27200
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        13440,
+        -27200
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        12160,
+        -28096
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        15872,
+        -27360
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        10624,
+        -25056
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        12224,
+        -23936
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        13376,
+        -23936
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -26880,
+        -15936
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -22784,
+        -15936
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -24064,
+        -16832
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -20352,
+        -16128
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -25600,
+        -13824
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -20352,
+        -13824
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -24000,
+        -12672
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -22848,
+        -12672
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -20352,
+        10176
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -24448,
+        10176
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -23168,
+        9280
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -26880,
+        9984
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -21632,
+        12288
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -26880,
+        12288
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -23232,
+        13440
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -24384,
+        13440
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -6272,
+        -27968
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -10368,
+        -27968
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -9088,
+        -28864
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -12800,
+        -28160
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -7552,
+        -25856
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -12800,
+        -25856
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -9152,
+        -24704
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -10304,
+        -24704
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -3456,
+        25024
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        640,
+        25024
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -640,
+        24128
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        3072,
+        24832
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -2176,
+        27136
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        3072,
+        27136
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        -576,
+        28288
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "LObr",
+      "at": [
+        576,
+        28288
+      ],
+      "scale": 1.6
     }
   ],
   "scatter": [
@@ -1427,6 +2367,26 @@
     "Keeper's Tower": [
       512,
       21200
+    ],
+    "The Barrow Crypt": [
+      12800,
+      -29500
+    ],
+    "The Sunken Vault": [
+      -23680,
+      -17284
+    ],
+    "The Hollow Roots": [
+      -23552,
+      8828
+    ],
+    "The Undercroft": [
+      -9472,
+      -29316
+    ],
+    "Keeper's Archive": [
+      -256,
+      23676
     ]
   },
   "routes": {
@@ -1462,6 +2422,36 @@
       "tower": [
         512,
         15040,
+        448,
+        96
+      ],
+      "crypt": [
+        12800,
+        -25984,
+        448,
+        96
+      ],
+      "vault": [
+        -23424,
+        -14720,
+        448,
+        96
+      ],
+      "roots": [
+        -23808,
+        11392,
+        448,
+        96
+      ],
+      "under": [
+        -9728,
+        -26752,
+        448,
+        96
+      ],
+      "archive": [
+        0,
+        26240,
         448,
         96
       ]
@@ -1602,6 +2592,122 @@
       "tower": [
         512,
         19200
+      ],
+      "cryptIn": [
+        9344,
+        -27648
+      ],
+      "cryptHall": [
+        12800,
+        -27648
+      ],
+      "cryptLeverA": [
+        15872,
+        -27648
+      ],
+      "cryptLeverB": [
+        10624,
+        -25344
+      ],
+      "cryptThrone": [
+        12800,
+        -24320
+      ],
+      "vaultIn": [
+        -26880,
+        -16384
+      ],
+      "vaultHall": [
+        -23424,
+        -16384
+      ],
+      "vaultA": [
+        -20352,
+        -16384
+      ],
+      "vaultB": [
+        -25600,
+        -14080
+      ],
+      "vaultCache": [
+        -20352,
+        -14080
+      ],
+      "vaultThrone": [
+        -23424,
+        -13056
+      ],
+      "rootsIn": [
+        -20352,
+        9728
+      ],
+      "rootsHall": [
+        -23808,
+        9728
+      ],
+      "rootsA": [
+        -26880,
+        9728
+      ],
+      "rootsB": [
+        -21632,
+        12032
+      ],
+      "rootsCache": [
+        -26880,
+        12032
+      ],
+      "rootsThrone": [
+        -23808,
+        13056
+      ],
+      "underIn": [
+        -6272,
+        -28416
+      ],
+      "underHall": [
+        -9728,
+        -28416
+      ],
+      "underA": [
+        -12800,
+        -28416
+      ],
+      "underB": [
+        -7552,
+        -26112
+      ],
+      "underCache": [
+        -12800,
+        -26112
+      ],
+      "underThrone": [
+        -9728,
+        -25088
+      ],
+      "archiveIn": [
+        -3456,
+        24576
+      ],
+      "archiveHall": [
+        0,
+        24576
+      ],
+      "archiveA": [
+        3072,
+        24576
+      ],
+      "archiveB": [
+        -2176,
+        26880
+      ],
+      "archiveCache": [
+        3072,
+        26880
+      ],
+      "archiveThrone": [
+        0,
+        27904
       ]
     },
     "expect": [
@@ -1609,7 +2715,36 @@
         "shut": [],
         "unreachable": [
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
         ]
       },
       {
@@ -1620,7 +2755,36 @@
           "arena",
           "beacon",
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
         ]
       },
       {
@@ -1634,7 +2798,36 @@
           "arena",
           "beacon",
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
         ]
       },
       {
@@ -1643,7 +2836,36 @@
         ],
         "unreachable": [
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
         ]
       },
       {
@@ -1653,7 +2875,36 @@
         "unreachable": [
           "chapel",
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
         ]
       },
       {
@@ -1663,7 +2914,713 @@
         "unreachable": [
           "tower",
           "barrow",
-          "wilds"
+          "wilds",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [],
+        "start": [
+          9344,
+          -27648
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [
+          "crypt"
+        ],
+        "start": [
+          9344,
+          -27648
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [],
+        "start": [
+          -26880,
+          -16384
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [
+          "vault"
+        ],
+        "start": [
+          -26880,
+          -16384
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone",
+          "vaultThrone"
+        ]
+      },
+      {
+        "shut": [],
+        "start": [
+          -20352,
+          9728
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [
+          "roots"
+        ],
+        "start": [
+          -20352,
+          9728
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone",
+          "rootsThrone"
+        ]
+      },
+      {
+        "shut": [],
+        "start": [
+          -6272,
+          -28416
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone"
+        ]
+      },
+      {
+        "shut": [
+          "under"
+        ],
+        "start": [
+          -6272,
+          -28416
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "archiveIn",
+          "archiveHall",
+          "archiveA",
+          "archiveB",
+          "archiveCache",
+          "archiveThrone",
+          "underThrone"
+        ]
+      },
+      {
+        "shut": [],
+        "start": [
+          -3456,
+          24576
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone"
+        ]
+      },
+      {
+        "shut": [
+          "archive"
+        ],
+        "start": [
+          -3456,
+          24576
+        ],
+        "unreachable": [
+          "camp",
+          "glade",
+          "crossroads",
+          "cache",
+          "hall",
+          "westPlate",
+          "eastPlate",
+          "arena",
+          "beacon",
+          "mill",
+          "grave",
+          "barrow",
+          "wilds",
+          "landing",
+          "drowned",
+          "winchNorth",
+          "winchSouth",
+          "bell",
+          "chapel",
+          "castle",
+          "field",
+          "pit",
+          "cairncross",
+          "downs",
+          "cryptNorth",
+          "cryptEast",
+          "cryptSouth",
+          "witherwood",
+          "print1",
+          "print2",
+          "hunter",
+          "greyfold",
+          "gatecourt",
+          "tower",
+          "cryptIn",
+          "cryptHall",
+          "cryptLeverA",
+          "cryptLeverB",
+          "cryptThrone",
+          "vaultIn",
+          "vaultHall",
+          "vaultA",
+          "vaultB",
+          "vaultCache",
+          "vaultThrone",
+          "rootsIn",
+          "rootsHall",
+          "rootsA",
+          "rootsB",
+          "rootsCache",
+          "rootsThrone",
+          "underIn",
+          "underHall",
+          "underA",
+          "underB",
+          "underCache",
+          "underThrone",
+          "archiveThrone"
         ]
       }
     ]
@@ -1934,5 +3891,37 @@
         ]
       ]
     }
+  ],
+  "dungeons": [
+    [
+      8000,
+      -29824,
+      17920,
+      -22912
+    ],
+    [
+      -27776,
+      -17536,
+      -19456,
+      -11776
+    ],
+    [
+      -27776,
+      8576,
+      -19456,
+      14336
+    ],
+    [
+      -13696,
+      -29568,
+      -5376,
+      -23808
+    ],
+    [
+      -4352,
+      23424,
+      3968,
+      29184
+    ]
   ]
 }

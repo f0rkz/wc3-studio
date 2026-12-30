@@ -23,6 +23,7 @@ do
         unec = { ac = 14, bonus = 6, fort = 3, ref = 3, will = 7, count = 5, sides = 8, plus = 20 },
         uban = { ac = 16, bonus = 7, fort = 3, ref = 7, will = 6, count = 5, sides = 8, plus = 24 },
         ninf = { ac = 17, bonus = 8, fort = 8, ref = 3, will = 6, count = 6, sides = 10, plus = 30 },
+        nskg = { ac = 16, bonus = 7, fort = 7, ref = 3, will = 4, count = 5, sides = 8, plus = 24 },
     }
     local heroes = {}      -- unit -> the party entry
     local kinds = {}       -- unit type number -> class or foe table

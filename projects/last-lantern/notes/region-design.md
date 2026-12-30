@@ -108,3 +108,15 @@ Emberfast castle in the south (`src/castle.lua`): guards, waves of lesser undead
 Barrow Downs, Witherwood, Greyfold and the Tower (`src/region.lua`). Fog only in afflicted circles
 (`AFFLICTED` in `00-main.lua`), lifting when each area is dealt with (user asked, 2026-12-29).
 Testing: `-go castle|pit|downs|witherwood|greyfold|tower`, `-pit`, `-beacons`.
+
+## The Barrow Crypt (v0.54), built, not yet played
+
+Level changes stay inside the one map (user asked, no new lobby): `layout.json` "dungeons" rectangles are solid
+rock except their listed rooms, and the whole party is moved there by a stair (`src/crypt.lua`, `-crypt` to jump).
+
+## Five dungeons (v0.55), built, not yet played
+
+User: fill the world with dungeons, lore, quests and things to level with. All in `src/dungeons.lua` (replaces
+crypt.lua): crypt, vault (chapel), roots (Witherwood), under (Emberfast), archive (Tower). Each boss gives a
+relic and a boon (2 attribute + 1 spell point); hero cap raised to 20 (`gameplay.txt`). Story thread: Tamsin
+lost an apprentice, Lise, to the fog; the lamps keep the Sleeper asleep. Jump with `-vault`, `-roots`, etc.

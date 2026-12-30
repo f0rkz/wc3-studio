@@ -13,6 +13,11 @@ do
         downs = { { 15900, 800, 3600 } },
         wood = { { -13100, 5400, 4300 } },
         tower = { { 512, 18200, 4400 } },
+        crypt = { { 13000, -26700, 4800 } },
+        vault = { { -23616, -14720, 4900 } },
+        roots = { { -23616, 11392, 4900 } },
+        under = { { -9536, -26752, 4900 } },
+        archive = { { -192, 26240, 4900 } },
     }
     local function afflicted(x, y)
         for _, circles in pairs(AFFLICTED) do
@@ -545,7 +550,7 @@ do
 
         Interact.add(BEACON.x, BEACON.y, useBeacon)
 
-        -- gates are numbered as layout.json lists them: 1 runes, 2 keepers, 3 back road, 4 flood, 5 tower
+        -- gates are numbered as layout.json lists them: 1 runes, 2 keepers, 3 back road, 4 flood, 5 tower, 6 crypt, 7 vault, 8 roots, 9 undercroft, 10 archive
         function openGate(i)
             local g = LAYOUT.gates[i]
             local area = Rect(g[1] - 256, g[2] - 256, g[1] + 256, g[2] + 256)

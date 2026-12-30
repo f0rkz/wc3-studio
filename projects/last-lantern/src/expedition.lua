@@ -321,6 +321,7 @@ do
         Drowned.reset()
         Castle.reset()
         Region.reset()
+        Dungeons.reset()
         Chapter.reset(game.checkpoint())
     end
 
@@ -336,6 +337,7 @@ do
         Drowned.tick()
         Castle.tick()
         Region.tick()
+        Dungeons.tick()
         Tasks.tick()
         Inn.tick()
         Interact.tick()
@@ -365,6 +367,7 @@ do
         Drowned.start(context, helpers)
         Castle.start(context, helpers)
         Region.start(context, helpers)
+        Dungeons.start(context, helpers)
 
         encounter(-700, -3200, 420, function(n) return group(-900, -3050, n, 0) end)
         local gx, gy = at("glade")

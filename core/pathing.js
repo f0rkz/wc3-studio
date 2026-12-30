@@ -27,7 +27,7 @@ function blockCliffs(w3e, wpm, bridges = []) {
 function checkRoutes(wpm, routes, origin = -10240) {
   const W = wpm.readUInt32LE(8), H = wpm.readUInt32LE(12), problems = [];
   const cell = (x, y) => [Math.floor((x - origin) / 32), Math.floor((y - origin) / 32)];
-  for (const { shut, unreachable } of routes.expect) {
+  for (const { shut, unreachable, start } of routes.expect) {
     const g = Buffer.from(wpm.subarray(16));
     for (const name of shut) {
       const [x, y, hw, hh] = routes.gates[name];
@@ -36,7 +36,7 @@ function checkRoutes(wpm, routes, origin = -10240) {
       }
     }
     const open = (i, j) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) if (g[(j + c) * W + i + a] & 2) return false; return true; };
-    const s = cell(...routes.start), seen = new Uint8Array(W * H), q = [s[1] * W + s[0]];
+    const s = cell(...(start || routes.start)), seen = new Uint8Array(W * H), q = [s[1] * W + s[0]];
     seen[q[0]] = 1;
     for (let k = 0; k < q.length; k++) {
       const i = q[k] % W, j = q[k] / W | 0;

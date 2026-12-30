@@ -1,0 +1,41 @@
+# Builds the maps and puts them on the releases page: one release per project version.
+name: Release maps
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/**', 'toolkit/**', 'core/**', 'library/**', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [last-lantern, stormwind-siege]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the map
+        run: node toolkit/build.js ${{ matrix.project }}
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./projects/${{ matrix.project }}/project.json').version")
+          tag="${{ matrix.project }}-v$version"
+          files=(projects/${{ matrix.project }}/builds/*.w3m)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "${{ matrix.project }} v$version" \
+              --notes "Download the .w3m into Documents/Warcraft III/Maps. Built from $GITHUB_SHA; not tested in game."
+          fi

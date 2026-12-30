@@ -154,6 +154,56 @@ do
                 { text = "Light everything, or seal the dark", spot = "tower", test = function() return Region.ending() ~= nil end },
             },
         },
+        {
+            name = "The Barrow King", giver = "Maren", town = "Cairn Cross", at = { 9600, -2820 },
+            about = "Open a crypt and you will find a stair under it. What sleeps at the bottom woke the others.",
+            gold = 600, xp = 1000, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            steps = {
+                { text = "Take the party down into the Barrow Crypt", spot = "cryptNorth", test = function() return Dungeons.entered("crypt") end },
+                { text = "Pull both bone levers", spot = "cryptHall", test = function() return Dungeons.open("crypt") end },
+                { text = "End the Barrow King", spot = "cryptThrone", test = function() return Dungeons.done("crypt") end },
+            },
+        },
+        {
+            name = "The Abbot's Keys", giver = "Brother Aldo", town = "Ferry Landing", at = { -7950, -4850 },
+            about = "My order kept its records under the chapel. The water took the abbot with them. Bring me the truth, whatever it is.",
+            gold = 600, xp = 1100, item = "rde1", itemName = "Ring of Protection",
+            steps = {
+                { text = "Take the party down into the Sunken Vault by the chapel", spot = "chapel", test = function() return Dungeons.entered("vault") end },
+                { text = "Work the chains in the right order", spot = "vaultHall", test = function() return Dungeons.open("vault") end },
+                { text = "Put the Drowned Abbot to rest", spot = "vaultThrone", test = function() return Dungeons.done("vault") end },
+            },
+        },
+        {
+            name = "What the Child Carried", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            about = "The prints do not end in the wood. They go under it.",
+            gold = 700, xp = 1300, item = "rag1", itemName = "Slippers of Agility",
+            steps = {
+                { text = "Take the party down into the Hollow Roots in Witherwood", spot = "witherwood", test = function() return Dungeons.entered("roots") end },
+                { text = "Light the three root braziers with the lantern", spot = "rootsHall", test = function() return Dungeons.open("roots") end },
+                { text = "End the Rootmother", spot = "rootsThrone", test = function() return Dungeons.done("roots") end },
+            },
+        },
+        {
+            name = "Under the Walls", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
+            about = "My sentries hear digging beneath the keep. Go and look, and take the whole party.",
+            gold = 800, xp = 1400, item = "rin1", itemName = "Mantle of Intelligence",
+            steps = {
+                { text = "Take the party down into the Undercroft inside Emberfast", spot = "castle", test = function() return Dungeons.entered("under") end },
+                { text = "Hold both winches together", spot = "underHall", test = function() return Dungeons.open("under") end },
+                { text = "Kill the Tunnel Warden", spot = "underThrone", test = function() return Dungeons.done("under") end },
+            },
+        },
+        {
+            name = "The Oath", giver = "Warden Isolde", town = "Greyfold", at = { 1020, 10970 },
+            about = "Once the Tower is open, its archive will be too. Read what I was never brave enough to.",
+            gold = 1000, xp = 2000, item = "rin1", itemName = "Mantle of Intelligence",
+            steps = {
+                { text = "Take the party down into the Keeper's Archive at the Tower", spot = "tower", test = function() return Dungeons.entered("archive") end },
+                { text = "Speak the oath in its order", spot = "archiveHall", test = function() return Dungeons.open("archive") end },
+                { text = "Satisfy the First Keeper", spot = "archiveThrone", test = function() return Dungeons.done("archive") end },
+            },
+        },
     }
 
     local function where(spot)
