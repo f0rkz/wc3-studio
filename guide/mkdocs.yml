@@ -1,0 +1,39 @@
+site_name: WC3 Studio
+site_description: Maps and campaigns for Warcraft III Reforged, and the tools that build them.
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: black
+    accent: amber
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+nav:
+  - WC3 Studio:
+      - Home: index.md
+      - Playing our maps: studio/playing.md
+      - Building maps: studio/building.md
+      - Working with Claude: studio/ai-tools.md
+  - The Last Lantern:
+      - Overview: last-lantern/index.md
+      - Getting started: last-lantern/getting-started.md
+      - Heroes and spells: last-lantern/heroes.md
+      - Gear and supplies: last-lantern/gear.md
+      - The valley: last-lantern/valley.md
+      - Scenarios:
+          - All quests: last-lantern/quests.md
+          - The dark road: last-lantern/scenarios/main-story.md
+          - The drowned village: last-lantern/scenarios/drowned-village.md
+          - The siege of Emberfast: last-lantern/scenarios/emberfast.md
+          - Cairn Cross and the Barrow Downs: last-lantern/scenarios/barrow-downs.md
+          - Witherwood: last-lantern/scenarios/witherwood.md
+          - Greyfold and the Tower: last-lantern/scenarios/greyfold.md
+          - The Wickmere fever: last-lantern/scenarios/wickmere.md
+          - Defences: last-lantern/scenarios/defences.md
+          - Dungeons: last-lantern/scenarios/dungeons.md
+      - Patch notes: last-lantern/patch-notes.md
+  - Stormwind Siege:
+      - Overview: stormwind-siege/index.md

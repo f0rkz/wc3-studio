@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.89
+
+- Picking up a draught or scroll you already carry now says so, with how many you have.
+
 ## v0.88
 
 ### Jewellery
