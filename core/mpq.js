@@ -88,19 +88,44 @@ function find(name) {
   }
   return -1;
 }
-// files: { archiveName: Buffer }. Existing names only; data is appended uncompressed.
+// files: { archiveName: Buffer }. Data is appended uncompressed. A new name takes a free slot in the
+// hash table, and the block table moves to the end of the file when it has to grow.
 function replace(files) {
-  const t = Buffer.from(blocks), parts = [buf];
+  const fresh = Object.keys(files).filter(name => find(name) < 0);
+  const list = fresh.length && read('(listfile)');
+  if (list) {
+    files = { ...files, '(listfile)': Buffer.from(list.toString().trimEnd() + '\r\n' + fresh.join('\r\n') + '\r\n') };
+  }
+  const h = Buffer.from(hashes), n = u(24);
+  let t = Buffer.from(blocks), count = u(28);
+  const parts = [buf];
   let end = buf.length;
   for (const [name, data] of Object.entries(files)) {
-    const idx = find(name);
-    if (idx < 0) throw new Error(name + ' not in archive');
+    let idx = find(name);
+    if (idx < 0) {
+      const start = hash(name, 0) % n;
+      let slot = -1;
+      for (let i = 0; i < n && slot < 0; i++) {
+        const e = ((start + i) % n) * 16;
+        if (h.readUInt32LE(e + 12) >= 0xFFFFFFFE) slot = e;
+      }
+      if (slot < 0) throw new Error('no free slot in the archive for ' + name);
+      idx = count++;
+      t = Buffer.concat([t, Buffer.alloc(16)]);
+      [hash(name, 1), hash(name, 2), 0, idx].forEach((v, i) => h.writeUInt32LE(v >>> 0, slot + i * 4));
+    }
     [end - base, data.length, data.length, 0x81000000]
       .forEach((v, i) => t.writeUInt32LE(v >>> 0, idx * 16 + i * 4));
     parts.push(data); end += data.length;
   }
+  const grown = count !== u(28);
+  if (grown) parts.push(encrypt(t, hash('(block table)', 3)));
   const res = Buffer.concat(parts);
-  encrypt(t, hash('(block table)', 3)).copy(res, base + u(20));
+  if (grown) {
+    res.writeUInt32LE(end - base, base + 20);
+    res.writeUInt32LE(count, base + 28);
+    encrypt(h, hash('(hash table)', 3)).copy(res, base + u(16));
+  } else encrypt(t, hash('(block table)', 3)).copy(res, base + u(20));
   res.writeUInt32LE(res.length - base, base + 8);
   return res;
 }

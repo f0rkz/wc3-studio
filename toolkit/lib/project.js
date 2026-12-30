@@ -3,6 +3,8 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const { openMap } = require('../../core/mpq');
 const { balance, analyse } = require('../../core/luacheck');
 const { blockCliffs, checkRoutes } = require('../../core/pathing');
+const { abilityFiles } = require('./abilities');
+const { unitFiles } = require('./units');
 
 const studio = path.join(__dirname, '..', '..');
 
@@ -45,11 +47,12 @@ function assemble(id) {
   // ---- map files
   const baseBytes = file(project.base), base = openMap(baseBytes);
   const out = {};
-  const w3e = file('map/war3map.w3e');
+  const mapDir = project.mapDir || 'map';       // chapters may share another project's terrain
+  const w3e = file(mapDir + '/war3map.w3e');
   out['war3map.w3e'] = w3e;
-  out['war3map.doo'] = file('map/war3map.doo');
-  out['war3map.wpm'] = blockCliffs(w3e, file('map/war3map.wpm'), project.bridges);
-  problems.push(...checkRoutes(out['war3map.wpm'], project.routes).map(p => 'Pathing: ' + p));
+  out['war3map.doo'] = file(mapDir + '/war3map.doo');
+  out['war3map.wpm'] = blockCliffs(w3e, file(mapDir + '/war3map.wpm'), project.bridges);
+  if (project.routes) problems.push(...checkRoutes(out['war3map.wpm'], project.routes).map(p => 'Pathing: ' + p));
 
   // ---- name and description
   const title = `${project.title} v${project.version}`;
@@ -59,10 +62,23 @@ function assemble(id) {
     if (!re.test(wts)) return problems.push('Name: string ' + n + ' missing from base map');
     wts = wts.replace(re, (_, a, b) => a + text + b);
   };
-  setString(3, title);
-  setString(4, project.players);
-  setString(5, `v${project.version} playtest. ${project.description}`);
+  // which strings hold the map's name, players and description depends on how the base map was made
+  const [nameId, playersId, descId] = project.strings || [3, 4, 5];
+  setString(nameId, title);
+  setString(playersId, project.players);
+  setString(descId, `v${project.version} playtest. ${project.description}`);
   out['war3map.wts'] = Buffer.from(wts);
+
+  // ---- custom abilities, written as object data files (added to the map if the base has none)
+  if (project.abilities) Object.assign(out, abilityFiles(JSON.parse(file(project.abilities))));
+
+  if (project.units) Object.assign(out, unitFiles(project.units));
+
+  // ---- interface overrides (command button places and the like), added to the map if the base has none
+  if (project.skin) out['war3mapSkin.txt'] = file(project.skin);
+
+  // ---- any other files to carry inside the map, by the name the game looks for
+  for (const [name, source] of Object.entries(project.files || {})) out[name] = file(source);
 
   // ---- put the script into the trigger data and the compiled Lua
   const wct = base.read('war3map.wct');

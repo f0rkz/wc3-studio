@@ -1,0 +1,367 @@
+-- Quests: villagers offer them to a hero who walks up, the journal tracks them, and every player who
+-- helped is rewarded. A quest is shared: one acceptance takes it for the whole party.
+-- An objective is met when its test says so. A player has helped if one of their heroes was close by when
+-- the quest was taken or a step was met (steps with no place count for everyone).
+Tasks = {}
+do
+    local NEAR_GIVER, NEAR_STEP = 170, 1500
+    local HORSE = { x = 1900, y = -900 }
+    local game, offers = nil, {}       -- offers: per player id, the offer window
+    local horseFound, horseTag = false, nil
+    local beaconLit = false
+
+    local function stageAtLeast(wanted)
+        local order = { mill = 1, escort = 2, camp = 3, barrow = 4, done = 5 }
+        return order[Chapter.stage()] >= order[wanted]
+    end
+
+    -- x, y are offsets from the village centre
+    local QUESTS = {
+        {
+            name = "The Dark Road", giver = "Old Tamsin", main = true,
+            about = "The north beacon is dark. Bring Bram home if he lives, and light it again.",
+            gold = 300, xp = 500,
+            steps = {
+                { text = "Open the sluices at the drowned mill", spot = "mill",
+                  test = function() return stageAtLeast("escort") end },
+                { text = "Walk Bram home to Emberwatch", spot = "camp",
+                  test = function() return stageAtLeast("camp") end },
+                { text = "Take the Keeper's Flame from the barrow", test = function() return stageAtLeast("done") end },
+                { text = "Light the north beacon", test = function() return beaconLit end },
+            },
+        },
+        {
+            name = "Quiet Graves", giver = "Oren", x = -330, y = 160,
+            about = "My father lies with the keepers, and the road past them crawls. Clear it, will you?",
+            gold = 150, xp = 250, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            steps = {
+                { text = "Clear the shapes from the glade by the graves", spot = "glade",
+                  test = function() return Quest.cleared(2) end },
+                { text = "Clear the crossroads", spot = "crossroads",
+                  test = function() return Quest.cleared(3) end },
+            },
+        },
+        {
+            name = "Cut Wicks", giver = "Elsbet", x = -420, y = -330,
+            about = "Lamps don't put themselves out. Look closely along the road and tell me what you find.",
+            gold = 150, xp = 250, item = "phea", itemName = "Potion of Healing",
+            steps = {
+                { text = "Find 3 clues along the road", test = function() return Lore.count() >= 3 end,
+                  progress = function() return math.min(3, Lore.count()) .. " of 3" end },
+            },
+        },
+        {
+            name = "Pip's Wooden Horse", giver = "Pip", x = 480, y = -360,
+            about = "I dropped my horse on the hidden path, east of the crossroads. I'm not allowed there.",
+            gold = 100, xp = 200, item = "rde1", itemName = "Ring of Protection",
+            steps = {
+                { text = "Find the wooden horse on the hidden path", spot = HORSE,
+                  test = function() return horseFound end },
+            },
+        },
+        {
+            name = "The Drowned Beacon", giver = "Hesta", town = "Ferry Landing", at = { -7680, -4520 },
+            about = "The chapel lamp went under with the village. Open the flood gate and light it, if the Ferryman lets you.",
+            gold = 400, xp = 700, item = "rin1", itemName = "Mantle of Intelligence",
+            steps = {
+                { text = "Turn both sluice winches", spot = "drowned", test = function() return Drowned.drained() end },
+                { text = "Put down the Ferryman", spot = "chapel", test = function() return Drowned.bossDead() end },
+                { text = "Light the chapel beacon", spot = "chapel", test = function() return Drowned.lit() end },
+            },
+        },
+        {
+            name = "Still Out There", giver = "Hesta", town = "Ferry Landing", at = { -7680, -4520 },
+            about = "Three of ours never made the boats. If you hear them calling, send them to me.",
+            gold = 200, xp = 350, item = "phea", itemName = "Potion of Healing",
+            steps = {
+                { text = "Find the three survivors", spot = "drowned", test = function() return Drowned.found() >= 3 end,
+                  progress = function() return Drowned.found() .. " of 3" end },
+            },
+        },
+        {
+            name = "The Sunken Bell", giver = "Brother Aldo", town = "Ferry Landing", at = { -7950, -4850 },
+            about = "Our bell lies in the water south-west of the houses. Raise it, so the drowned know the hour.",
+            gold = 200, xp = 350, item = "rag1", itemName = "Slippers of Agility",
+            steps = {
+                { text = "Raise the sunken bell", spot = "bell", test = function() return Drowned.bell() end },
+            },
+        },
+        {
+            name = "The Bone Tide", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
+            about = "The dead walk at my gate every hour. My soldiers can hold them, not end them. Find where they rise.",
+            gold = 500, xp = 900, item = "rin1", itemName = "Mantle of Intelligence",
+            steps = {
+                { text = "Find the source of the dead, south-west of the field", spot = "pit", test = function() return Castle.broken() > 0 or Castle.callerDead() end },
+                { text = "Break the three bone totems", spot = "pit", test = function() return Castle.broken() >= 3 end,
+                  progress = function() return Castle.broken() .. " of 3" end },
+                { text = "Destroy the Bonecaller", spot = "pit", test = function() return Castle.callerDead() end },
+            },
+        },
+        {
+            name = "Hold the Gate", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
+            about = "While you are here, stand with my soldiers at the south gate and thin them out.",
+            gold = 200, xp = 350, item = "phea", itemName = "Potion of Healing",
+            steps = {
+                { text = "Put down 30 of the risen dead", spot = "field", test = function() return Castle.kills() >= 30 end,
+                  progress = function() return math.min(30, Castle.kills()) .. " of 30" end },
+            },
+        },
+        {
+            name = "The Unburied", giver = "Maren", town = "Cairn Cross", at = { 9600, -2820 },
+            about = "Three crypts are sealed on the Downs and something walks between them. Open them, end it, light our lamp.",
+            gold = 400, xp = 800, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            steps = {
+                { text = "Open the three crypts", spot = "downs", test = function() return Region.crypts() >= 3 end,
+                  progress = function() return Region.crypts() .. " of 3" end },
+                { text = "Put down the Unburied", spot = "downs", test = function() return Region.felled("downs") end },
+                { text = "Light the Downs beacon", spot = "downs", test = function() return Region.lit("downs") end },
+            },
+        },
+        {
+            name = "The Lost Digger", giver = "Tobin", town = "Cairn Cross", at = { 9340, -3140 },
+            about = "My brother dug at the eastern crypt and has not come back.",
+            gold = 150, xp = 300, item = "rde1", itemName = "Ring of Protection",
+            steps = {
+                { text = "Find the digger by the eastern crypt", spot = "cryptEast", test = function() return Region.digger() end },
+            },
+        },
+        {
+            name = "Bare Footprints", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            about = "Small bare feet, in frost, going north into Witherwood. Nobody follows them. Will you?",
+            gold = 400, xp = 800, item = "rag1", itemName = "Slippers of Agility",
+            steps = {
+                { text = "Follow the three footprints, in order", spot = "witherwood", test = function() return Region.prints() >= 3 end,
+                  progress = function() return Region.prints() .. " of 3" end },
+                { text = "End the Hollow Child", spot = "witherwood", test = function() return Region.felled("wood") end },
+                { text = "Light the Witherwood beacon", spot = "witherwood", test = function() return Region.lit("wood") end },
+            },
+        },
+        {
+            name = "The Hunter's Trail", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            about = "A hunter made camp west of the wood road. I have his dog but not him.",
+            gold = 150, xp = 300, item = "pman", itemName = "Potion of Mana",
+            steps = {
+                { text = "Find the hunter's camp", spot = "hunter", test = function() return Region.camp() end },
+            },
+        },
+        {
+            name = "The Sleeper", giver = "Warden Isolde", town = "Greyfold", at = { 1020, 10970 },
+            about = "Light the three outer beacons and the Tower will open. Then finish what the keepers could not.",
+            gold = 1000, xp = 1500, item = "rin1", itemName = "Mantle of Intelligence",
+            steps = {
+                { text = "Light three beacons to open the Tower", spot = "gatecourt", test = function() return Region.towerOpen() end },
+                { text = "Put down the Sleeper", spot = "tower", test = function() return Region.felled("sleeper") end },
+                { text = "Light everything, or seal the dark", spot = "tower", test = function() return Region.ending() ~= nil end },
+            },
+        },
+    }
+
+    local function where(spot)
+        if type(spot) == "table" then return spot.x, spot.y end
+        local p = game.places[spot]
+        return p[1], p[2]
+    end
+
+    local function mark(q, spot)
+        for _, h in ipairs(game.party) do
+            if not spot then q.helpers[h.owner] = true
+            else
+                local x, y = where(spot)
+                if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, NEAR_STEP) then q.helpers[h.owner] = true end
+            end
+        end
+    end
+
+    local function ready(q)
+        for _, s in ipairs(q.steps) do
+            if not s.met then return false end
+        end
+        return true
+    end
+
+    local function rewardLine(q)
+        local line = q.gold .. " gold and " .. q.xp .. " experience"
+        if q.itemName then line = line .. ", " .. q.itemName end
+        return line
+    end
+
+    local function finish(q)
+        q.state = "done"
+        game.say("|cffffcc00Quest complete: " .. q.name .. "|r")
+        for _, p in ipairs(game.players) do
+            if q.helpers[p] then
+                SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + q.gold)
+                for _, h in ipairs(game.party) do
+                    if h.owner == p then
+                        AddHeroXP(h.unit, q.xp, true)
+                        if q.item then UnitAddItem(h.unit, CreateItem(FourCC(q.item), GetUnitX(h.unit), GetUnitY(h.unit))) end
+                    end
+                end
+                DisplayTimedTextToPlayer(p, 0, 0, 12, "You receive " .. rewardLine(q) .. ".")
+            end
+        end
+    end
+
+    local function accept(q, p)
+        if q.state ~= "new" then return end
+        q.state = "active"
+        q.helpers[p] = true
+        for _, h in ipairs(game.party) do
+            if game.near(GetUnitX(h.unit), GetUnitY(h.unit), q.wx, q.wy, NEAR_STEP) then q.helpers[h.owner] = true end
+        end
+        game.say("|cffffcc00New quest: " .. q.name .. "|r  (J to read it)")
+    end
+
+    local function close(w)
+        w.quest = nil
+        BlzFrameSetVisible(w.panel, false)
+    end
+
+    local function makeOffer(p)
+        local w = { quest = nil, passed = {} }
+        w.panel = Sheet.panel(0.40, 0.26)
+        w.title = Sheet.text(w.panel, 0.035, 0.035, 0.33, "")
+        w.body = Sheet.text(w.panel, 0.035, 0.068, 0.33, "")
+        w.reward = Sheet.text(w.panel, 0.035, 0.150, 0.33, "")
+        local yes = Sheet.button(w.panel, 0.13, 0.035, "Accept", function(who)
+            if who ~= p or not w.quest then return end
+            accept(w.quest, p)
+            close(w)
+        end)
+        BlzFrameSetPoint(yes, FRAMEPOINT_BOTTOMLEFT, w.panel, FRAMEPOINT_BOTTOMLEFT, 0.05, 0.025)
+        local no = Sheet.button(w.panel, 0.13, 0.035, "Not now", function(who)
+            if who ~= p or not w.quest then return end
+            w.passed[w.quest] = true
+            close(w)
+        end)
+        BlzFrameSetPoint(no, FRAMEPOINT_BOTTOMRIGHT, w.panel, FRAMEPOINT_BOTTOMRIGHT, -0.05, 0.025)
+        BlzFrameSetVisible(w.panel, false)
+        offers[GetPlayerId(p)] = w
+    end
+
+    local function offer(w, p, q)
+        w.quest = q
+        BlzFrameSetText(w.title, "|cffffcc00" .. q.giver .. "|r  -  " .. q.name)
+        BlzFrameSetText(w.body, q.about)
+        BlzFrameSetText(w.reward, "Reward: " .. rewardLine(q))
+        BlzFrameSetVisible(w.panel, GetLocalPlayer() == p)
+    end
+
+    -- the mark over a giver: ! has a quest, ? is waiting to pay out
+    local function flag(q)
+        local mark_ = ""
+        if q.state == "new" then mark_ = "|cffffcc00!|r"
+        elseif q.state == "active" and ready(q) then mark_ = "|cffffcc00?|r" end
+        if q.shown ~= mark_ then
+            q.shown = mark_
+            SetTextTagText(q.tag, mark_, 0.045)
+        end
+    end
+
+    local function tickGivers()
+        for _, p in ipairs(game.players) do
+            local w = offers[GetPlayerId(p)]
+            for _, q in ipairs(QUESTS) do
+                if not q.main then
+                    local close_ = false
+                    for _, h in ipairs(game.party) do
+                        if h.owner == p and not h.dead
+                            and game.near(GetUnitX(h.unit), GetUnitY(h.unit), q.wx, q.wy, NEAR_GIVER) then
+                            close_ = true
+                        end
+                    end
+                    if close_ and q.state == "new" and not w.quest and not w.passed[q] then offer(w, p, q) end
+                    if close_ and q.state == "active" and ready(q) then
+                        q.helpers[p] = true
+                        finish(q)
+                    end
+                    if not close_ then
+                        w.passed[q] = nil
+                        if w.quest == q then close(w) end
+                    end
+                    if w.quest == q and q.state ~= "new" then close(w) end
+                end
+            end
+        end
+    end
+
+    function Tasks.tick()
+        if not horseFound then
+            for _, h in ipairs(game.party) do
+                if not h.dead and game.near(GetUnitX(h.unit), GetUnitY(h.unit), HORSE.x, HORSE.y, 220) then
+                    horseFound = true
+                    SetTextTagText(horseTag, "", 0.024)
+                    game.say("A small wooden horse lies in the grass, one leg chipped. You pocket it.")
+                    break
+                end
+            end
+        end
+        for _, q in ipairs(QUESTS) do
+            for _, s in ipairs(q.steps) do
+                if not s.met and s.test() then
+                    s.met = true
+                    mark(q, s.spot)
+                    if q.state == "active" then
+                        game.say("|cffffcc00" .. q.name .. "|r: " .. s.text .. " - done.")
+                        if ready(q) and not q.main then game.say("Return to " .. q.giver .. " at " .. (q.town or "Emberwatch") .. ".") end
+                    end
+                end
+            end
+        end
+        tickGivers()
+        for _, q in ipairs(QUESTS) do
+            if not q.main then flag(q) end
+        end
+    end
+
+    -- called once the beacon scene is over
+    function Tasks.beacon()
+        beaconLit = true
+        Tasks.tick()
+        local main = QUESTS[1]
+        if main.state == "active" then
+            mark(main, nil)
+            finish(main)
+        end
+    end
+
+    -- ---- what the journal shows: quests taken or finished, in order
+    function Tasks.list()
+        local list, finished = {}, {}
+        for _, q in ipairs(QUESTS) do
+            if q.state ~= "new" then
+                local body = "|cffffcc00" .. q.name .. "|r|n" .. q.giver .. (q.state == "done" and "  (complete)" or "")
+                    .. "|n|n" .. q.about .. "|n"
+                for _, s in ipairs(q.steps) do
+                    body = body .. "|n" .. (s.met and "|cff80ff80[done]|r " or "[  ] ") .. s.text
+                    if s.progress and not s.met then body = body .. " (" .. s.progress() .. ")" end
+                end
+                if q.state == "active" and ready(q) and not q.main then
+                    body = body .. "|n|nReturn to " .. q.giver .. "."
+                end
+                body = body .. "|n|nReward: " .. rewardLine(q)
+                local into = q.state == "done" and finished or list
+                into[#into + 1] = { label = (q.state == "done" and "|cff909090" .. q.name .. "|r" or q.name), body = body }
+            end
+        end
+        for _, entry in ipairs(finished) do list[#list + 1] = entry end
+        return list
+    end
+
+    function Tasks.start(context)
+        game = context
+        local cx, cy = game.places.camp[1], game.places.camp[2]
+        for _, q in ipairs(QUESTS) do
+            q.state, q.helpers = "new", {}
+            if q.main then
+                q.state = "active"
+            else
+                if q.at then q.wx, q.wy = q.at[1], q.at[2]
+                else q.wx, q.wy = cx + q.x, cy + q.y end
+                q.tag = game.label(q.wx + 40, q.wy + 60, "")
+            end
+        end
+        horseTag = game.label(HORSE.x, HORSE.y + 60, "Something in the grass")
+        for _, p in ipairs(game.players) do makeOffer(p) end
+    end
+end

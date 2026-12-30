@@ -1,0 +1,16 @@
+{
+  "id": "last-lantern",
+  "title": "The Last Lantern",
+  "version": "0.53",
+  "fileName": "LastLantern",
+  "players": "1-4 (co-op)",
+  "description": "A co-op adventure into the fog.",
+  "base": "base/region.w3m",
+  "scriptMarker": "-- Last Lantern",
+  "strings": [1, 2, 3],
+  "mapDir": "map-expedition",
+  "script": ["layout.lua", "dice.lua", "sheet.lua", "spells.lua", "spells-more.lua", "cinema.lua", "camera.lua", "lore.lua", "inn.lua", "interact.lua", "quests.lua", "drowned.lua", "castle.lua", "region.lua", "chapter.lua", "expedition.lua", "00-main.lua"],
+  "abilities": "abilities.json",
+  "files": { "Units\\CommandFunc.txt": "commandfunc.txt" },
+  "units": { "noHeroAbilities": ["Hmkg", "Hpal", "Hjai", "Hvwd"] }
+}

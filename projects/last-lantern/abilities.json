@@ -1,0 +1,794 @@
+[
+  {
+    "id": "A0M1",
+    "name": "Mend",
+    "icon": "BTNHeal",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      6,
+      6,
+      6
+    ],
+    "tips": [
+      "Heals one ally, or yourself, for 150.",
+      "Heals one ally, or yourself, for 250.",
+      "Heals one ally, or yourself, for 350."
+    ]
+  },
+  {
+    "id": "A0M2",
+    "name": "Vigil",
+    "icon": "BTNHealingSpray",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic",
+    "range": 700,
+    "area": 300,
+    "mana": [
+      50,
+      55,
+      60
+    ],
+    "cooldown": [
+      15,
+      15,
+      15
+    ],
+    "tips": [
+      "Allies in the circle regain 25 health a second for 8 seconds.",
+      "Allies in the circle regain 40 health a second for 8 seconds.",
+      "Allies in the circle regain 55 health a second for 8 seconds."
+    ]
+  },
+  {
+    "id": "A0M3",
+    "name": "Rebuke",
+    "icon": "BTNStormBolt",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 600,
+    "mana": [
+      35,
+      40,
+      45
+    ],
+    "cooldown": [
+      8,
+      8,
+      8
+    ],
+    "tips": [
+      "100 damage to a creature and stuns it for 1.5 seconds.",
+      "175 damage to a creature and stuns it for 2 seconds.",
+      "250 damage to a creature and stuns it for 2.5 seconds."
+    ]
+  },
+  {
+    "id": "A0M4",
+    "name": "Daybreak",
+    "icon": "BTNResurrection",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "resurrection",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic",
+    "range": 900,
+    "area": 450,
+    "mana": [
+      100
+    ],
+    "cooldown": [
+      90
+    ],
+    "tips": [
+      "Allies in the circle regain 500 health, and fallen heroes there get back up."
+    ]
+  },
+  {
+    "id": "A0K1",
+    "name": "Challenge",
+    "icon": "BTNTaunt",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "taunt",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      14,
+      14,
+      14
+    ],
+    "tips": [
+      "Nearby creatures must attack you for 4 seconds.",
+      "Nearby creatures must attack you for 5 seconds.",
+      "Nearby creatures must attack you for 6 seconds."
+    ]
+  },
+  {
+    "id": "A0K2",
+    "name": "Shield Slam",
+    "icon": "BTNStormBolt",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "thunderbolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 200,
+    "mana": [
+      35,
+      40,
+      45
+    ],
+    "cooldown": [
+      10,
+      10,
+      10
+    ],
+    "tips": [
+      "60 damage and a 2 second stun.",
+      "100 damage and a 2.5 second stun.",
+      "140 damage and a 3 second stun."
+    ]
+  },
+  {
+    "id": "A0K3",
+    "name": "Hearth Ale",
+    "icon": "BTNStrongDrink",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "roar",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      40,
+      45,
+      50
+    ],
+    "cooldown": [
+      16,
+      16,
+      16
+    ],
+    "tips": [
+      "You and allies beside you regain 120 health.",
+      "You and allies beside you regain 200 health.",
+      "You and allies beside you regain 280 health."
+    ]
+  },
+  {
+    "id": "A0K4",
+    "name": "Unbroken",
+    "icon": "BTNAvatar",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "avatar",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      100
+    ],
+    "cooldown": [
+      90
+    ],
+    "tips": [
+      "For 10 seconds, nearby allies take 60 less of every 100 damage from blows and spells."
+    ]
+  },
+  {
+    "id": "A0J1",
+    "name": "Firebolt",
+    "icon": "BTNFireBolt",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "firebolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 700,
+    "mana": [
+      35,
+      40,
+      45
+    ],
+    "cooldown": [
+      6,
+      6,
+      6
+    ],
+    "tips": [
+      "150 damage to one creature.",
+      "250 damage to one creature.",
+      "350 damage to one creature."
+    ]
+  },
+  {
+    "id": "A0J2",
+    "name": "Frost Ring",
+    "icon": "BTNGlacier",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "frostnova",
+    "target": "point",
+    "targets": "ground,air,organic",
+    "range": 700,
+    "area": 250,
+    "mana": [
+      50,
+      55,
+      60
+    ],
+    "cooldown": [
+      12,
+      12,
+      12
+    ],
+    "tips": [
+      "60 damage and half speed for 4 seconds.",
+      "100 damage and half speed for 5 seconds.",
+      "140 damage and half speed for 6 seconds."
+    ]
+  },
+  {
+    "id": "A0J3",
+    "name": "Flare",
+    "icon": "BTNFlare",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "flare",
+    "target": "point",
+    "targets": "ground,air,organic",
+    "range": 900,
+    "area": 450,
+    "mana": [
+      40,
+      40,
+      40
+    ],
+    "cooldown": [
+      25,
+      25,
+      25
+    ],
+    "tips": [
+      "A light that reveals creatures and holds back the fog for 6 seconds.",
+      "A light that reveals creatures and holds back the fog for 8 seconds.",
+      "A light that reveals creatures and holds back the fog for 10 seconds."
+    ]
+  },
+  {
+    "id": "A0J4",
+    "name": "Firestorm",
+    "icon": "BTNFire",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "ground,air,organic",
+    "range": 800,
+    "area": 350,
+    "mana": [
+      100
+    ],
+    "cooldown": [
+      80
+    ],
+    "tips": [
+      "90 damage a second to creatures in the circle for 6 seconds."
+    ]
+  },
+  {
+    "id": "A0B1",
+    "name": "Shadow Step",
+    "icon": "BTNBlink",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "blink",
+    "target": "point",
+    "targets": "ground,air,organic",
+    "range": 600,
+    "mana": [
+      30,
+      30,
+      30
+    ],
+    "cooldown": [
+      14,
+      11,
+      8
+    ],
+    "tips": [
+      "Leap to a spot and go unseen for 3 seconds.",
+      "Leap to a spot and go unseen for 3 seconds.",
+      "Leap to a spot and go unseen for 3 seconds."
+    ]
+  },
+  {
+    "id": "A0B2",
+    "name": "Marked Prey",
+    "icon": "BTNCurse",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "curse",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 600,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      12,
+      12,
+      12
+    ],
+    "tips": [
+      "For 10 seconds the creature takes 30 more of every 100 damage.",
+      "For 10 seconds the creature takes 50 more of every 100 damage.",
+      "For 10 seconds the creature takes 70 more of every 100 damage."
+    ]
+  },
+  {
+    "id": "A0B3",
+    "name": "Snare",
+    "icon": "BTNEnsnare",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "ensnare",
+    "target": "point",
+    "targets": "ground,air,organic",
+    "range": 500,
+    "area": 150,
+    "mana": [
+      35,
+      35,
+      35
+    ],
+    "cooldown": [
+      15,
+      15,
+      15
+    ],
+    "tips": [
+      "A trap that roots the first creature to cross it for 3 seconds.",
+      "A trap that roots the first creature to cross it for 4 seconds.",
+      "A trap that roots the first creature to cross it for 5 seconds."
+    ]
+  },
+  {
+    "id": "A0B4",
+    "name": "Arrow Storm",
+    "icon": "BTNMarksmanship",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "whirlwind",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      100
+    ],
+    "cooldown": [
+      80
+    ],
+    "tips": [
+      "Eight arrows of 150 damage each, loosed among the creatures around you."
+    ]
+  },
+  {
+    "id": "A0K5",
+    "name": "Shove",
+    "icon": "BTNBash",
+    "hotkey": "Z",
+    "slot": 4,
+    "order": "manaburn",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 200,
+    "mana": [
+      25,
+      30,
+      35
+    ],
+    "cooldown": [
+      10,
+      10,
+      10
+    ],
+    "tips": [
+      "Knocks a creature back and prone for 2 seconds. Fortitude save.",
+      "Knocks a creature back and prone for 2.5 seconds. Fortitude save.",
+      "Knocks a creature back and prone for 3 seconds. Fortitude save."
+    ]
+  },
+  {
+    "id": "A0K6",
+    "name": "Guard",
+    "icon": "BTNDefend",
+    "hotkey": "X",
+    "slot": 5,
+    "order": "innerfire",
+    "target": "unit",
+    "targets": "friend,notself,ground,air,organic,vuln,invu",
+    "range": 600,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      20,
+      20,
+      20
+    ],
+    "tips": [
+      "Blows meant for an ally land on you for 8 seconds.",
+      "Blows meant for an ally land on you for 10 seconds.",
+      "Blows meant for an ally land on you for 12 seconds."
+    ]
+  },
+  {
+    "id": "A0K7",
+    "name": "War Cry",
+    "icon": "BTNBattleRoar",
+    "hotkey": "C",
+    "slot": 6,
+    "order": "stomp",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      40,
+      45,
+      50
+    ],
+    "cooldown": [
+      30,
+      30,
+      30
+    ],
+    "tips": [
+      "Allies nearby attack with advantage for 6 seconds.",
+      "Allies nearby attack with advantage for 8 seconds.",
+      "Allies nearby attack with advantage for 10 seconds."
+    ]
+  },
+  {
+    "id": "A0K8",
+    "name": "Last Stand",
+    "icon": "BTNInvulnerable",
+    "hotkey": "V",
+    "slot": 7,
+    "order": "windwalk",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      90
+    ],
+    "tips": [
+      "For 8 seconds no blow can take you below 1 health."
+    ]
+  },
+  {
+    "id": "A0M5",
+    "name": "Cleanse",
+    "icon": "BTNDispelMagic",
+    "hotkey": "Z",
+    "slot": 4,
+    "order": "heal",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 600,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      18,
+      18,
+      18
+    ],
+    "tips": [
+      "Restores 80 health and holds the fog off an ally for 6 seconds.",
+      "Restores 120 health and holds the fog off an ally for 8 seconds.",
+      "Restores 160 health and holds the fog off an ally for 10 seconds."
+    ]
+  },
+  {
+    "id": "A0M6",
+    "name": "Blessing",
+    "icon": "BTNInnerFire",
+    "hotkey": "X",
+    "slot": 5,
+    "order": "innerfire",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 600,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      12,
+      12,
+      12
+    ],
+    "tips": [
+      "An ally adds 1d4 to attack rolls for 15 seconds.",
+      "An ally adds 1d4 to attack rolls for 20 seconds.",
+      "An ally adds 1d4 to attack rolls for 25 seconds."
+    ]
+  },
+  {
+    "id": "A0M7",
+    "name": "Turn the Restless",
+    "icon": "BTNHolyBolt",
+    "hotkey": "C",
+    "slot": 6,
+    "order": "howlofterror",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 0,
+    "mana": [
+      45,
+      50,
+      55
+    ],
+    "cooldown": [
+      25,
+      25,
+      25
+    ],
+    "tips": [
+      "Creatures nearby flee for 4 seconds. Will save.",
+      "Creatures nearby flee for 5 seconds. Will save.",
+      "Creatures nearby flee for 6 seconds. Will save."
+    ]
+  },
+  {
+    "id": "A0M8",
+    "name": "Dawnward",
+    "icon": "BTNDivineIntervention",
+    "hotkey": "V",
+    "slot": 7,
+    "order": "blizzard",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 600,
+    "mana": [
+      90
+    ],
+    "cooldown": [
+      90
+    ],
+    "tips": [
+      "A circle no fog creature can enter, for 12 seconds."
+    ],
+    "area": 300
+  },
+  {
+    "id": "A0J5",
+    "name": "Misty Step",
+    "icon": "BTNBlink",
+    "hotkey": "Z",
+    "slot": 4,
+    "order": "blink",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 500,
+    "mana": [
+      25,
+      30,
+      35
+    ],
+    "cooldown": [
+      12,
+      10,
+      8
+    ],
+    "tips": [
+      "Step through the mist to a spot nearby.",
+      "Step through the mist to a spot nearby. Ready sooner.",
+      "Step through the mist to a spot nearby. Ready sooner still."
+    ]
+  },
+  {
+    "id": "A0J6",
+    "name": "Slumber",
+    "icon": "BTNSleep",
+    "hotkey": "X",
+    "slot": 5,
+    "order": "silence",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 600,
+    "mana": [
+      40,
+      45,
+      50
+    ],
+    "cooldown": [
+      20,
+      20,
+      20
+    ],
+    "tips": [
+      "Creatures in an area sleep for 6 seconds or until struck. Will save.",
+      "Creatures in an area sleep for 8 seconds or until struck. Will save.",
+      "Creatures in an area sleep for 10 seconds or until struck. Will save."
+    ],
+    "area": 250
+  },
+  {
+    "id": "A0J7",
+    "name": "Ward",
+    "icon": "BTNAntiMagicShell",
+    "hotkey": "C",
+    "slot": 6,
+    "order": "frostarmor",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 600,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      15,
+      15,
+      15
+    ],
+    "tips": [
+      "An ally gains 4 armor class for 15 seconds.",
+      "An ally gains 4 armor class for 20 seconds.",
+      "An ally gains 4 armor class for 25 seconds."
+    ]
+  },
+  {
+    "id": "A0J8",
+    "name": "Chain Lightning",
+    "icon": "BTNChainLightning",
+    "hotkey": "V",
+    "slot": 7,
+    "order": "chainlightning",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 700,
+    "mana": [
+      100
+    ],
+    "cooldown": [
+      60
+    ],
+    "tips": [
+      "Lightning leaps between five creatures for 220 damage each. Reflex save halves."
+    ]
+  },
+  {
+    "id": "A0B5",
+    "name": "Aimed Shot",
+    "icon": "BTNSearingArrows",
+    "hotkey": "Z",
+    "slot": 4,
+    "order": "thunderbolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 800,
+    "mana": [
+      30,
+      35,
+      40
+    ],
+    "cooldown": [
+      12,
+      10,
+      8
+    ],
+    "tips": [
+      "One shot with advantage and double weapon dice.",
+      "One shot with advantage and double weapon dice. Ready sooner.",
+      "One shot with advantage and double weapon dice. Ready sooner still."
+    ]
+  },
+  {
+    "id": "A0B6",
+    "name": "Volley",
+    "icon": "BTNImpalingBolt",
+    "hotkey": "X",
+    "slot": 5,
+    "order": "carrionswarm",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic",
+    "range": 600,
+    "mana": [
+      40,
+      45,
+      50
+    ],
+    "cooldown": [
+      14,
+      14,
+      14
+    ],
+    "tips": [
+      "Arrows fan out for 80 damage. Reflex save halves.",
+      "Arrows fan out for 130 damage. Reflex save halves.",
+      "Arrows fan out for 180 damage. Reflex save halves."
+    ]
+  },
+  {
+    "id": "A0B7",
+    "name": "Raven",
+    "icon": "BTNRavenForm",
+    "hotkey": "C",
+    "slot": 6,
+    "order": "shockwave",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 2000,
+    "mana": [
+      20,
+      25,
+      30
+    ],
+    "cooldown": [
+      20,
+      20,
+      20
+    ],
+    "tips": [
+      "A raven lights a distant spot for 8 seconds.",
+      "A raven lights a distant spot for 11 seconds.",
+      "A raven lights a distant spot for 14 seconds."
+    ]
+  },
+  {
+    "id": "A0B8",
+    "name": "Moonlit Hunt",
+    "icon": "BTNStarFall",
+    "hotkey": "V",
+    "slot": 7,
+    "order": "windwalk",
+    "target": "none",
+    "targets": "ground,air,organic",
+    "range": 0,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      75
+    ],
+    "tips": [
+      "For 12 seconds your hits on marked foes always crit."
+    ]
+  }
+]

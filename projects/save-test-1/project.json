@@ -1,0 +1,42 @@
+{
+  "id": "save-test-1",
+  "title": "Save Test Chapter 1",
+  "version": "0.2",
+  "fileName": "SaveTestChapter1",
+  "players": "1-4 (co-op)",
+  "description": "Type -boost, then -save. Then host chapter 2.",
+  "base": "../stormwind-siege/base/base.w3m",
+  "mapDir": "../stormwind-siege/map",
+  "scriptMarker": "-- Stormwind Siege",
+  "script": [
+    "00-chapter.lua",
+    "../../../library/save/hero-save.lua"
+  ],
+  "bridges": [
+    [
+      -2176,
+      -608,
+      "ew"
+    ],
+    [
+      2176,
+      -608,
+      "ew"
+    ],
+    [
+      -2176,
+      -3808,
+      "ew"
+    ],
+    [
+      2176,
+      -3808,
+      "ew"
+    ],
+    [
+      0,
+      -6208,
+      "ns"
+    ]
+  ]
+}

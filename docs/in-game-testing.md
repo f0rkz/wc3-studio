@@ -14,3 +14,10 @@ metadata:
 - Before writing a map run `wc3-tools/luacheck.js` (block balance) and compare `wc3-tools/luaglobals.js` output with the last working script: a new non-native name means a missing function (this happened with `raiseTowers`).
 
 Related: [[wc3-map-file-tooling]]
+
+## Saving heroes between maps (tested 2026-12-28, game 3.0.1, one player)
+
+`library/save/hero-save.lua` writes with PreloadGenEnd to `Documents\Warcraft III\CustomMapData` and reads with
+Preloader. Chapter 1 to chapter 2 in one game session restored level, experience, gold, items, charges and skills.
+A file read twice in one map returns the first contents even after being overwritten; leaving the map clears that.
+Not yet tested: more than one player (sync and possible desync), and the v0.2 read-once guard.
