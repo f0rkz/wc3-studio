@@ -9,11 +9,11 @@ do
     local EVERY = 1                       -- seconds between looks
     local FOE_REACH, BOSS_REACH, LINGER = 800, 1600, 8
     local TOWN_IN, TOWN_OUT = 1600, 2100
-    local TOWNS = { "camp", "landing", "cairncross", "greyfold" }
+    local TOWNS = { "camp", "landing", "cairncross", "greyfold", "wickmere" }
     local SIEGE_REACH, KEEP_REACH = 5500, 2300
     local DEPTH = 4900                    -- the dungeons lie far apart, each in a circle this wide
     local DUNGEONS = {
-        { x = 13000, y = -26700, track = "dungeon" }, { x = 1024, y = -27264, track = "dungeon" }, { x = -9536, y = -26752, track = "dungeon" },
+        { x = 13000, y = -26700, track = "dungeon" }, { x = 25856, y = -512, track = "dungeon" }, { x = 1024, y = -27264, track = "dungeon" }, { x = -9536, y = -26752, track = "dungeon" },
         { x = -23616, y = -14720, track = "vault" }, { x = -23616, y = 11392, track = "roots" },
         { x = -192, y = 26240, track = "archive" },
     }

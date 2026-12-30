@@ -10,6 +10,10 @@
   "forestDepth": 1100,
   "raggedness": 260,
   "clearings": [
+    {"name":"wickmere","at":[9000,-13000],"radius":1850},
+    {"name":"herbMarsh","at":[6200,-15500],"radius":620},
+    {"name":"herbThicket","at":[12600,-11200],"radius":620},
+    {"name":"herbMeadow","at":[11800,-16200],"radius":620},
     {
       "name": "camp",
       "at": [
@@ -508,6 +512,14 @@
     }
   ],
   "paths": [
+    {"name":"plagueroad","width":440,"points":[[9500,-3000],[10400,-5600],[9600,-8600],[9000,-11400],[9000,-13000]]},
+    {"name":"toMarsh","width":320,"points":[[9000,-13000],[7600,-14200],[6200,-15500]]},
+    {"name":"toThicket","width":320,"points":[[9000,-13000],[10800,-12400],[12600,-11200]]},
+    {"name":"toMeadow","width":320,"points":[[9000,-13000],[10400,-14800],[11800,-16200]]},
+    {"name":"cellar1Room","width":1000,"points":[[25400,-6656],[26350,-6656]]},
+    {"name":"cellar2Room","width":1000,"points":[[25400,-2560],[26350,-2560]]},
+    {"name":"cellar3Room","width":1000,"points":[[25400,1536],[26350,1536]]},
+    {"name":"cisternRoom","width":1300,"points":[[25250,5632],[26500,5632]]},
     {
       "name": "trail",
       "width": 420,
@@ -2195,6 +2207,8 @@
     "ZPfw"
   ],
   "labels": {
+    "Wickmere": [9000, -15300],
+    "Cellars": [25856, -8800],
     "First fight": [
       -2100,
       -1700
@@ -2392,6 +2406,14 @@
       ]
     },
     "places": {
+      "wickmere": [9000,-13000],
+      "herbMarsh": [6200,-15500],
+      "herbThicket": [12600,-11200],
+      "herbMeadow": [11800,-16200],
+      "cellar1": [25856,-6656],
+      "cellar2": [25856,-2560],
+      "cellar3": [25856,1536],
+      "cistern": [25856,5632],
       "camp": [
         0,
         -4600
@@ -2649,6 +2671,10 @@
       {
         "shut": [],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "barrow",
           "wilds",
           "cryptIn",
@@ -2687,6 +2713,10 @@
           "puzzle"
         ],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "arena",
           "beacon",
           "barrow",
@@ -2727,6 +2757,10 @@
           "keepers"
         ],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "hall",
           "westPlate",
           "eastPlate",
@@ -2770,6 +2804,10 @@
           "backroad"
         ],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "barrow",
           "wilds",
           "cryptIn",
@@ -2808,6 +2846,10 @@
           "flood"
         ],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "chapel",
           "barrow",
           "wilds",
@@ -2847,6 +2889,10 @@
           "tower"
         ],
         "unreachable": [
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "tower",
           "barrow",
           "wilds",
@@ -2888,6 +2934,14 @@
           -27648
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -2957,6 +3011,14 @@
           -27648
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3025,6 +3087,14 @@
           -16384
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3093,6 +3163,14 @@
           -16384
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3160,6 +3238,14 @@
           9728
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3228,6 +3314,14 @@
           9728
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3295,6 +3389,14 @@
           -28416
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3363,6 +3465,14 @@
           -28416
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3430,6 +3540,14 @@
           24576
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3498,6 +3616,14 @@
           24576
         ],
         "unreachable": [
+          "wickmere",
+          "herbMarsh",
+          "herbThicket",
+          "herbMeadow",
+          "cellar1",
+          "cellar2",
+          "cellar3",
+          "cistern",
           "camp",
           "glade",
           "crossroads",
@@ -3752,6 +3878,7 @@
     "bats": 0.05
   },
   "tidy": [
+    {"at":[9000,-13000],"radius":1750},
     {
       "at": [
         0,
@@ -3861,6 +3988,7 @@
     }
   ],
   "dungeons": [
+    {"rect":[23808,-8448,27904,7424],"floor":["Adrd","Arck"],"top":"Arck"},
     {
       "rect": [
         -2048,

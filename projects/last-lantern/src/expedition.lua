@@ -340,6 +340,7 @@ do
 
     -- after a wipe the unwon fights start over
     function Quest.reset()
+        Plague.reset()
         for _, e in ipairs(encounters) do
             if not e.done then e.units = nil end
         end
@@ -438,6 +439,7 @@ do
         end)
         Tasks.start(context)
         Inn.start(context)
+        Plague.start(context)          -- after the inns: the town has one
         Gear.start(context)
         Travel.start(context)
         Save.start(context)

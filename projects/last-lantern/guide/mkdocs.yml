@@ -13,10 +13,20 @@ markdown_extensions:
   - pymdownx.superfences
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Heroes and spells: heroes.md
-  - Gear and supplies: gear.md
-  - The valley: valley.md
-  - Quests: quests.md
-  - Hints: hints.md
+  - Playing:
+      - Getting started: getting-started.md
+      - Heroes and spells: heroes.md
+      - Gear and supplies: gear.md
+      - The valley: valley.md
+  - Scenarios:
+      - All quests: quests.md
+      - The dark road: scenarios/main-story.md
+      - The drowned village: scenarios/drowned-village.md
+      - The siege of Emberfast: scenarios/emberfast.md
+      - Cairn Cross and the Barrow Downs: scenarios/barrow-downs.md
+      - Witherwood: scenarios/witherwood.md
+      - Greyfold and the Tower: scenarios/greyfold.md
+      - The Wickmere fever: scenarios/wickmere.md
+      - Defences: scenarios/defences.md
+      - Dungeons: scenarios/dungeons.md
   - Patch notes: patch-notes.md

@@ -1,25 +1,15 @@
 # Quests
 
-The Journal tracks each step. This is where to find the work.
+The Journal tracks each step. A quest taken by one hero is taken for the whole party. Pick a storyline below.
 
-| Quest | Who asks | Where |
-|---|---|---|
-| The Dark Road (main story) | Old Tamsin | Emberwatch |
-| Quiet Graves | Oren | Emberwatch |
-| Cut Wicks | Elsbet | Emberwatch |
-| Pip's Wooden Horse | Pip | Emberwatch |
-| The Drowned Beacon | Hesta | Ferry Landing |
-| Still Out There | Hesta | Ferry Landing |
-| The Sunken Bell | Brother Aldo | Ferry Landing |
-| The Abbot's Keys | Brother Aldo | Ferry Landing |
-| Bare Footprints | Ilsa | Ferry Landing |
-| The Hunter's Trail | Ilsa | Ferry Landing |
-| What the Child Carried | Ilsa | Ferry Landing |
-| The Bone Tide | Captain Rhosyn | Emberfast |
-| Hold the Gate | Captain Rhosyn | Emberfast |
-| Under the Walls | Captain Rhosyn | Emberfast |
-| The Unburied | Maren | Cairn Cross |
-| The Barrow King | Maren | Cairn Cross |
-| The Lost Digger | Tobin | Cairn Cross |
-| The Sleeper | Warden Isolde | Greyfold |
-| The Oath | Warden Isolde | Greyfold |
+| Scenario | Where it starts |
+|---|---|
+| [The dark road](scenarios/main-story.md) (main story) | Emberwatch |
+| [The drowned village](scenarios/drowned-village.md) | Ferry Landing |
+| [The siege of Emberfast](scenarios/emberfast.md) | Emberfast |
+| [Cairn Cross and the Barrow Downs](scenarios/barrow-downs.md) | Cairn Cross |
+| [Witherwood](scenarios/witherwood.md) | Ferry Landing |
+| [Greyfold and the Tower](scenarios/greyfold.md) | Greyfold |
+| [The Wickmere fever](scenarios/wickmere.md) | Wickmere |
+| [Defences](scenarios/defences.md) | Barrow Downs and Cairn Cross |
+| [Dungeons](scenarios/dungeons.md) | Five cave mouths |

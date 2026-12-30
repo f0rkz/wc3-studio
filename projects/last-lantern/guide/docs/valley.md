@@ -14,6 +14,7 @@ Soldiers you hire follow and fight beside you.
 | Emberfast | Footman (350), Rifleman (500), Knight (1200), Priest (700) |
 | Cairn Cross | Headhunter (500), Grunt (600), Tauren (1800) |
 | Greyfold | Sorceress (700), Druid of the Claw (1400) |
+| Wickmere | Assassin (800), Priest (700) |
 
 ## Where the road goes
 - **Emberwatch**, where you start.
@@ -22,6 +23,7 @@ Soldiers you hire follow and fight beside you.
 - **Cairn Cross** and the Barrow Downs.
 - **Witherwood**.
 - **Greyfold** and the Tower.
+- **Wickmere**, the fever town, south of Cairn Cross.
 
 ## Dungeons
 Five cave mouths lead down to places beneath the valley. Take the whole party.

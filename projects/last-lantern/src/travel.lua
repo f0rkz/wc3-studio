@@ -19,6 +19,8 @@ do
             hire = { { "ohun", "Headhunter", 500 }, { "ogru", "Grunt", 600 }, { "otau", "Tauren", 1800 } } },
         { place = "greyfold", name = "Greyfold", stone = { -60, 550 }, camp = { 380, -260 },
             hire = { { "hsor", "Sorceress", 700 }, { "edoc", "Druid of the Claw", 1400 } } },
+        { place = "wickmere", name = "Wickmere", stone = { -60, 650 }, camp = { 700, -330 },
+            hire = { { "nass", "Assassin", 800 }, { "hmpr", "Priest", 700 } } },
     }
     local DEFAULT_HIRE = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 } }
     local SUPPLIES = { { "health", "Healing Draught", 120 }, { "mana", "Mana Draught", 120 },
