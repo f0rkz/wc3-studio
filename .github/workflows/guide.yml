@@ -1,12 +1,10 @@
-# Builds the player's guide on pull requests, and publishes it to GitHub Pages from main.
+# Publishes the guide to GitHub Pages from main. Pull requests build it in checks.yml.
 # Publishing needs Settings > Pages > Source set to "GitHub Actions".
 name: Publish player's guide
 
 on:
   push:
     branches: [main]
-    paths: ['guide/**', '.github/workflows/guide.yml']
-  pull_request:
     paths: ['guide/**', '.github/workflows/guide.yml']
   workflow_dispatch:
 
@@ -28,13 +26,12 @@ jobs:
       - run: pip install -r guide/requirements.txt
       - run: mkdocs build --strict -f guide/mkdocs.yml
       - uses: actions/upload-pages-artifact@v3
-        if: github.event_name != 'pull_request'
         with:
           path: guide/site
 
   publish:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

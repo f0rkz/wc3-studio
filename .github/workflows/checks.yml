@@ -1,0 +1,56 @@
+# What a pull request must pass before it can be merged. The job names are the required checks in the
+# branch rules: rename one there too. No path filters, or a required check would never report.
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node toolkit/check-pr.js title
+
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check map versions
+        run: node toolkit/check-pr.js versions origin/${{ github.base_ref }}
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node toolkit/build.js last-lantern --check
+      - run: node toolkit/build.js stormwind-siege --check
+
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r guide/requirements.txt
+      - run: mkdocs build --strict -f guide/mkdocs.yml

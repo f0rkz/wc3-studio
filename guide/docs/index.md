@@ -14,4 +14,5 @@ Reforged. The maps are built from source files, so every version can be rebuilt 
 | [The Last Lantern](last-lantern/index.md) | A co-op adventure into the fog for one to four heroes |
 | [Stormwind Siege](stormwind-siege/index.md) | A co-op defence of a walled city against waves of undead |
 
-The source is on [GitHub](https://github.com/f0rkz/wc3-studio).
+The source is on [GitHub](https://github.com/f0rkz/wc3-studio) under GPL-3.0, and
+[contributions are welcome](https://github.com/f0rkz/wc3-studio/blob/main/CONTRIBUTING.md).

@@ -1,7 +1,7 @@
 {
   "id": "save-test-2",
   "title": "Save Test Chapter 2",
-  "version": "0.2",
+  "version": "0.2.0",
   "fileName": "SaveTestChapter2",
   "players": "1-4 (co-op)",
   "description": "Loads the hero you saved in chapter 1.",

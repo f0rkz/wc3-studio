@@ -1,7 +1,7 @@
 {
   "id": "save-test-1",
   "title": "Save Test Chapter 1",
-  "version": "0.2",
+  "version": "0.2.0",
   "fileName": "SaveTestChapter1",
   "players": "1-4 (co-op)",
   "description": "Type -boost, then -save. Then host chapter 2.",
