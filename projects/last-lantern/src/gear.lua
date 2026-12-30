@@ -328,6 +328,10 @@ do
             for i = 1, CELLS do
                 if h.bag[i] and h.bag[i].supply == e.supply then
                     h.bag[i].count = h.bag[i].count + e.count
+                    if not quiet then
+                        Notice.tell(h.owner, GetUnitName(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name
+                            .. "|r  (" .. h.bag[i].count .. " in the bag)")
+                    end
                     refreshAll()
                     return true
                 end
