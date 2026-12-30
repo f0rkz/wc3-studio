@@ -50,9 +50,11 @@ do
                 if not b.unit and b.ready() and kit.anyHero(x, y, 900) then
                     local n = #game.party
                     b.unit = kit.creature({ b.id, b.health + math.floor(b.health * 0.6) * n, b.damage + 4 * n }, x, y + 250)
+                    Music.boss(b.unit, b.id == "ninf" and "sleeper" or "boss")
                     SetUnitScale(b.unit, b.scale, b.scale, b.scale)
                     BlzSetUnitName(b.unit, b.name)
                     b.called = false
+                    Hazard.add(b.unit, 0.25, 13, "The ground splits under your feet. Move!")
                     game.say("|cffff8040" .. b.words .. "|r")
                 elseif b.unit and not kit.alive(b.unit) then
                     b.unit, b.dead = nil, true
@@ -68,6 +70,7 @@ do
     end
 
     local function lightBeacon(x, y)
+        Beacon.light(x, y, true)
         game.flare(x, y, 1500)
         game.standingTorch(x - 120, y)
         game.standingTorch(x + 120, y)
@@ -82,11 +85,15 @@ do
         game.say("|cffffcc00Three beacons burn. Beyond Greyfold, the Tower gate swings open.|r")
     end
 
+    local beacons = {}
+    local CAVE = "Doodads\\Dungeon\\Terrain\\CaveGate\\CaveGate.mdl"
+
     local function beacon(key, x, y, ready, line)
-        local b = { tag = game.label(x, y + 130, "Dead beacon") }
+        local b = { x = x, y = y, ready = ready, tag = game.label(x, y + 130, "Dead beacon") }
+        beacons[key] = b
         b.thing = Interact.add(x, y, function()
             if not ready() then game.say("The brazier will not take a flame yet.")
-            elseif not game.carried() then game.say("The brazier needs the lantern's flame.")
+            elseif not game.carried() then game.say("The brazier needs the Spirit Flame.")
             else
                 lit[key], b.thing.off = true, true
                 Fog.clear(key)
@@ -95,6 +102,7 @@ do
                 game.say("|cffc8a2ff" .. line .. "|r")
             end
         end)
+        b.thing.click = 420
     end
 
     local function finale(choice)
@@ -113,6 +121,8 @@ do
             { x = x, y = y - 600, portrait = "nvl2", speaker = "Warden Isolde", seconds = 7, distance = 1300,
               text = "Go home. Emberwatch is waiting, and the road is safe to walk." },
         })
+        Music.hold("dawn", 120)
+        Music.scene("dawn")
     end
 
     local function folk(id, x, y, name)
@@ -146,6 +156,60 @@ do
         end
         tickBosses()
         checkTower()
+        for _, key in ipairs({ "downs", "wood" }) do
+            local b = beacons[key]
+            if not lit[key] and not b.pinged and b.ready() then
+                b.pinged = true
+                PingMinimap(b.x, b.y, 8)
+                game.say("|cffffcc00A cold brazier waits for your flame. It is marked on the minimap.|r")
+            end
+        end
+    end
+
+    function Region.pack()
+        local list = {}
+        for i, c in ipairs(crypts) do
+            if c.thing.off then list[#list + 1] = "crypt" .. i end
+        end
+        for key, b in pairs(bosses) do
+            if b.dead then list[#list + 1] = "boss_" .. key end
+        end
+        if lit.downs then list[#list + 1] = "downs" end
+        if lit.wood then list[#list + 1] = "wood" end
+        if ending then list[#list + 1] = "end_" .. ending end
+        table.sort(list)      -- the same order on every machine
+        return list
+    end
+
+    function Region.restore(set)
+        for i, c in ipairs(crypts) do
+            if set["crypt" .. i] and not c.thing.off then
+                c.thing.off, opened = true, opened + 1
+                SetTextTagText(c.tag, "Opened", 0.024)
+            end
+        end
+        for _, key in ipairs({ "downs", "wood", "sleeper" }) do
+            if set["boss_" .. key] then bosses[key].dead = true end
+        end
+        if set.wood or set.boss_wood then followed = 3 end
+        for _, key in ipairs({ "downs", "wood" }) do
+            if set[key] then
+                local b = beacons[key]
+                lit[key], b.thing.off, bosses[key].dead = true, true, true
+                Fog.clear(key)
+                SetTextTagText(b.tag, "Lit beacon", 0.024)
+                Beacon.light(b.x, b.y)
+                game.flare(b.x, b.y, 1500)
+                game.standingTorch(b.x - 120, b.y)
+                game.standingTorch(b.x + 120, b.y)
+            end
+        end
+        checkTower()
+        if set.end_light or set.end_seal then
+            ending = set.end_light and "light" or "seal"
+            bosses.sleeper.dead = true
+            Fog.clear()
+        end
     end
 
     function Region.reset()
@@ -163,19 +227,21 @@ do
         folk("nvil", x - 160, y - 140, "Tobin")
         for i, name in ipairs({ "cryptNorth", "cryptEast", "cryptSouth" }) do
             local cx, cy = at(name)
-            local c = { lever = Interact.lever(cx, cy + 100), tag = game.label(cx, cy + 230, "Sealed crypt") }
+            local mouth = AddSpecialEffect(CAVE, cx, cy + 100)
+            BlzSetSpecialEffectScale(mouth, 0.6)
+            BlzSetSpecialEffectYaw(mouth, 4.712)
+            local c = { tag = game.label(cx, cy + 230, "Sealed crypt") }
             c.thing = Interact.add(cx, cy + 100, function()
                 c.thing.off, opened = true, opened + 1
-                Interact.pull(c.lever)
                 SetTextTagText(c.tag, "Opened", 0.024)
                 game.say("The crypt grinds open. " .. opened .. " of 3.")
                 mob(cx, cy - 100, BONES, #game.party + 3, HULK, i == 3 and 1 or 0)
             end)
-            crypts[i] = c
+            c.number, crypts[i] = i, c
         end
         boss("downs", "The Unburied", "uabo", 2.0, 2600, 38, "downs", function() return opened == 3 end, BONES,
             "The Unburied drags itself upright among the mounds.")
-        beacon("downs", 18000, 200, function() return Region.felled("downs") end,
+        beacon("downs", 16300, 200, function() return Region.felled("downs") end,
             "Far off, a second lamp answers. The dead lie down and stay there.")
         kit.encounter(4200, -6600, 500, function(n) return mob(4200, -6500, BONES, n + 2) end)
         kit.encounter(12500, -1200, 600, function(n) return mob(12500, -1100, BONES, n + 2, SHADE, 1) end)
@@ -183,7 +249,7 @@ do
         game.label(1300, -6100, "To Cairn Cross")
 
         -- ---- Witherwood
-        folk("nvlw", -7900, -4300, "Ilsa")
+        folk("nvlw", -7640, -4160, "Ilsa")
         local spots = { { -10800, 2600 }, { -12800, 5200 }, { -14100, 6900 } }
         for i, s in ipairs(spots) do
             local p = { tag = game.label(s[1], s[2] + 120, "A small bare footprint") }
@@ -197,7 +263,7 @@ do
             prints[i] = p
         end
         boss("wood", "The Hollow Child", "uban", 1.6, 2400, 36, "witherwood", function() return followed == 3 end,
-            HUSK, "The Hollow Child is wearing your lantern's colour.")
+            HUSK, "The Hollow Child is wearing your Spirit Flame's colour.")
         beacon("wood", -14500, 8600, function() return Region.felled("wood") end,
             "The wood lamp catches, and the trees lean away from it.")
         kit.encounter(-9000, -600, 600, function(n) return mob(-9000, -500, HUSK, n + 2) end)
@@ -217,7 +283,7 @@ do
         local lamp
         lamp = Interact.add(tx, ty + 1000, function()
             if not bosses.sleeper.dead then game.say("The great lamp will not light while the Sleeper stirs.")
-            elseif not game.carried() then game.say("The great lamp needs the lantern's flame.")
+            elseif not game.carried() then game.say("The great lamp needs the Spirit Flame.")
             else finale("light") end
         end)
         local seal = Interact.lever(tx + 450, ty + 700)

@@ -4,7 +4,7 @@ name: Release maps
 on:
   push:
     branches: [main]
-    paths: ['projects/**', 'toolkit/**', 'core/**', 'library/**', '.github/workflows/release.yml']
+    paths: ['projects/**', '!projects/last-lantern/guide/**', 'toolkit/**', 'core/**', 'library/**', '.github/workflows/release.yml']
   workflow_dispatch:
 
 permissions:
@@ -33,9 +33,16 @@ jobs:
           version=$(node -p "require('./projects/${{ matrix.project }}/project.json').version")
           tag="${{ matrix.project }}-v$version"
           files=(projects/${{ matrix.project }}/builds/*.w3m)
+          # a project with patch notes gets them as the release text
+          notes="projects/${{ matrix.project }}/guide/docs/patch-notes.md"
+          if [ -f "$notes" ]; then
+            text=(--notes-file "$notes")
+          else
+            text=(--notes "Download the .w3m into Documents/Warcraft III/Maps. Built from $GITHUB_SHA; not tested in game.")
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
+            if [ -f "$notes" ]; then gh release edit "$tag" "${text[@]}"; fi
           else
-            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "${{ matrix.project }} v$version" \
-              --notes "Download the .w3m into Documents/Warcraft III/Maps. Built from $GITHUB_SHA; not tested in game."
+            gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "${{ matrix.project }} v$version" "${text[@]}"
           fi

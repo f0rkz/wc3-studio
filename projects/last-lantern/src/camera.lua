@@ -13,7 +13,7 @@ do
         local id = GetPlayerId(GetTriggerPlayer())
         locked[id] = not locked[id]
         if not locked[id] then release(id) end
-        DisplayTimedTextToPlayer(Player(id), 0, 0, 5,
+        Notice.tell(Player(id),
             locked[id] and "Camera follows your hero." or "Camera is free. L to follow again.")
     end
 

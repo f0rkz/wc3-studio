@@ -13,6 +13,18 @@ do
         return thing
     end
 
+    function Interact.remove(thing)
+        for i, t in ipairs(things) do
+            if t == thing then
+                table.remove(things, i)
+                break
+            end
+        end
+        for u, t in pairs(wanted) do
+            if t == thing then wanted[u] = nil end
+        end
+    end
+
     function Interact.lever(x, y)
         local lever = CreateDestructable(FourCC("DTlv"), x, y, 270, 1.4, 0)
         SetDestructableInvulnerable(lever, true)
@@ -32,7 +44,7 @@ do
         elseif GetOrderTargetUnit() or GetOrderTargetItem() then return
         else x, y = GetOrderPointX(), GetOrderPointY() end
         for _, thing in ipairs(things) do
-            if not thing.off and game.near(x, y, thing.x, thing.y, CLICK) then
+            if not thing.off and (not thing.can or thing.can(u)) and game.near(x, y, thing.x, thing.y, thing.click or CLICK) then
                 wanted[u] = thing
                 return
             end

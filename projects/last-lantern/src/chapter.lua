@@ -19,6 +19,18 @@ do
     local choice, votes, panels = nil, {}, {}
     local graveTag, gateTag
     local inside, skeletons, warden, raised = false, nil, nil, false
+    local mouth = nil
+
+    -- a crypt door over the empty grave, once the story has opened it
+    local function openGrave()
+        if not mouth then
+            local x, y = game.places.grave[1], game.places.grave[2]
+            mouth = AddSpecialEffect("Doodads\\Dungeon\\Terrain\\CaveGate\\CaveGate.mdl", x, y + 40)
+            BlzSetSpecialEffectScale(mouth, 0.6)
+            BlzSetSpecialEffectYaw(mouth, 4.712)
+        end
+        SetTextTagText(graveTag, "The open grave: right-click", 0.024)
+    end
 
     local function at(name)
         local p = game.places[name]
@@ -43,6 +55,39 @@ do
 
     function Chapter.choice() return choice end
     function Chapter.stage() return stage end
+
+    function Chapter.pack()
+        local list = {}
+        if stage ~= "mill" then list[#list + 1] = "mill" end
+        if stage == "barrow" or stage == "done" then
+            list[#list + 1] = "camp"
+            list[#list + 1] = choice or "confront"
+        end
+        if stage == "done" then list[#list + 1] = "barrow" end
+        return list
+    end
+
+    function Chapter.restore(set)
+        if not (set.mill or set.camp or set.barrow) then return end
+        stage, turned = "escort", #SLUICES
+        for _, s in ipairs(SLUICES) do
+            s.turned = true
+            Interact.pull(s.lever)
+            SetTextTagText(s.tag, "Open", 0.024)
+        end
+        game.openGate(GATE_BACKROAD)
+        if not (set.camp or set.barrow) then return end
+        stage, choice = "barrow", set.watch and "watch" or "confront"
+        local x, y = at("camp")
+        SetUnitPosition(bram, x - 260, y)
+        openGrave()
+        if set.barrow then
+            stage = "done"
+            game.openGate(GATE_KEEPERS)
+            SetTextTagText(gateTag, "", 0.024)
+            SetTextTagText(graveTag, "", 0.024)
+        end
+    end
 
     -- ---- the sluices
     local function drain()
@@ -83,10 +128,10 @@ do
         end
     end
 
-    -- ---- Bram follows the lantern home
+    -- ---- Bram follows the Spirit Flame home
     local function enterBarrowStep()
         stage = "barrow"
-        SetTextTagText(graveTag, "The open grave", 0.024)
+        openGrave()
         game.say("|cffffcc00Objective: go down into the empty grave beside the first fight's glade.|r")
     end
 
@@ -153,7 +198,7 @@ do
             { "Three nights alone in the fog. Ask yourselves what the boy really saw.", "Old Tamsin", "nvl2" },
             { "Then ask why the last keeper's grave is empty. There's something under it." },
         }, function()
-            game.say("The Emberwatch Tavern will take your coin.")
+            game.say("The traders south of the fire will take your coin.")
             askVote()
         end)
     end
@@ -161,7 +206,7 @@ do
     local function tickEscort()
         local x, y = at("camp")
         local lx, ly = game.light()
-        -- Bram goes only beside a hero who is carrying the lantern
+        -- Bram goes only beside a hero who is carrying the Spirit Flame
         local led = game.carried() and game.near(GetUnitX(bram), GetUnitY(bram), lx, ly, 900)
         if led and game.near(GetUnitX(bram), GetUnitY(bram), x, y, 700) then
             arrive()
@@ -173,7 +218,7 @@ do
         if not led then
             IssueImmediateOrder(bram, "stop")
             if kit.anyHero(GetUnitX(bram), GetUnitY(bram), 500) then
-                kit.once("lantern", "Bram won't take a step into the fog unless the lantern is carried beside him.")
+                kit.once("lantern", "Bram won't take a step into the fog unless the Spirit Flame is carried beside him.")
             end
         elseif not game.near(GetUnitX(bram), GetUnitY(bram), lx, ly, 220) then IssuePointOrder(bram, "move", lx, ly) end
     end
@@ -183,8 +228,8 @@ do
         inside = true
         local x, y = at("barrow")
         SetTextTagText(graveTag, "", 0.024)
-        game.moveParty(x, y - 250)
-        game.setCheckpoint(x, y - 250)
+        game.moveParty(x, y - 850)
+        game.setCheckpoint(x, y - 850)
         game.say("|cffc8a2ffThe barrow. Old lamps still burn down here, and something keeps them company.|r")
     end
 
@@ -203,13 +248,23 @@ do
         end)
     end
 
+    -- the whole party goes down together; anyone who came back up can follow the others in again
+    local function useGrave(h)
+        if stage == "barrow" and not inside then
+            descend()
+        elseif stage == "barrow" then
+            local x, y = at("barrow")
+            SetUnitPosition(h.unit, x, y - 850)
+            IssueImmediateOrder(h.unit, "stop")
+            if GetLocalPlayer() == h.owner then PanCameraToTimed(x, y - 850, 0) end
+        else
+            Notice.tell(h.owner, stage == "done" and "The barrow is quiet now." or "The earth here has not been opened.")
+        end
+    end
+
     local function tickBarrow()
         local x, y = at("barrow")
-        if not inside then
-            local gx, gy = at("grave")
-            if kit.anyHero(gx, gy, 220) then descend() end
-            return
-        end
+        if not inside then return end      -- the way down is the grave itself: see useGrave
         local n = #game.party
         if not skeletons then
             skeletons = {}
@@ -221,6 +276,7 @@ do
                 if kit.alive(u) then return end
             end
             warden, raised = kit.creature({ "uabo", 1500 + 900 * n, 28 + 4 * n }, x, y + 300), false
+            Music.boss(warden)
             SetUnitScale(warden, 1.6, 1.6, 1.6)
             BlzSetUnitName(warden, "The Grave Warden")
             game.say("|cffff8040The Grave Warden heaves up from the dark, the Flame at its back.|r")
@@ -300,17 +356,11 @@ do
         BlzSetUnitName(bram, "Bram")
 
         local tx, ty = at("camp")
-        -- a plain building given the shop abilities, so it holds only our wares (the merchant units bring
-        -- their own, and the real tavern sells heroes)
-        local trader = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("hhou"), tx - 704, ty - 64, 270)
-        SetUnitInvulnerable(trader, true)
-        BlzSetUnitSkin(trader, FourCC("ntav"))
-        BlzSetUnitName(trader, "Emberwatch Tavern")
-        for _, ability in ipairs({ "Aneu", "Asid", "Apit" }) do UnitAddAbility(trader, FourCC(ability)) end
-        SetItemTypeSlots(trader, 6)
-        for _, item in ipairs({ "phea", "pman", "rst1", "rag1", "rin1", "rde1" }) do
-            AddItemToStock(trader, FourCC(item), 2, 2)
-        end
+        -- the tavern is a landmark; buying is done with the traders, into the bag
+        local tavern = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("hhou"), tx - 704, ty - 64, 270)
+        SetUnitInvulnerable(tavern, true)
+        BlzSetUnitSkin(tavern, FourCC("ntav"))
+        BlzSetUnitName(tavern, "Emberwatch Tavern")
 
         -- Emberwatch village: homes and people around the fire, clear of both roads
         local function settle(id, x, y, name)
@@ -323,7 +373,7 @@ do
         settle("hhou", tx + 64, ty - 768, "Cottage")
         settle("hhou", tx + 768, ty - 512, "Cottage")
         settle("hbla", tx + 576, ty + 448, "Smithy")
-        settle("nvil", tx - 330, ty + 160, "Oren")
+        settle("nvil", tx - 290, ty + 120, "Oren")
         settle("nvlw", tx + 380, ty + 140, "Maud")
         settle("nvlw", tx - 420, ty - 330, "Elsbet")
         settle("nvk2", tx + 480, ty - 360, "Pip")
@@ -341,6 +391,7 @@ do
         gateTag = game.label(576, 420, "The Keepers' gate")
         local gx, gy = at("grave")
         graveTag = game.label(gx, gy, "")
+        Interact.add(gx, gy, useGrave)
         for _, spot in ipairs({ "barrow" }) do
             local x, y = at(spot)
             game.standingTorch(x - 250, y - 250)

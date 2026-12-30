@@ -31,6 +31,7 @@ do
     -- one area by name, or everything
     function Fog.clear(name)
         if name then AFFLICTED[name] = nil else AFFLICTED = {} end
+        Fog.dirty = true      -- the patches are made afresh, so none linger
     end
 
     -- each dungeon's fog has its own colour: thick, then thin
@@ -53,7 +54,7 @@ do
     local players, party, foes = {}, {}, {}
     local openGate                    -- set up with the chat commands, used by the expedition
     local lantern, beaconTag = nil, nil
-    local torch, torchHolder, torchX, torchY, torchScale = nil, nil, 0, 0, 1.1
+    local torch, torchHolder, torchX, torchY, torchScale = nil, nil, 0, 0, 0.8
     -- the torch model's own light is faint, so each torch also gets the game's orange omni light
     local OMNI = "Doodads\\Cinematic\\OmniLight\\OmniLightOrange.mdl"
     local omni, omniScale, omnis = nil, 3, {}
@@ -69,8 +70,9 @@ do
     local lightX, lightY, seenX, seenY = 0, 0, nil, nil
     local seen = {}
 
-    local function tell(p, text) DisplayTimedTextToPlayer(p, 0, 0, 12, text) end
-    local function say(text) for _, p in ipairs(players) do tell(p, text) end end
+    local GRAVE = "Doodads\\LordaeronSummer\\Props\\Grave\\Grave.mdl"
+    local function tell(p, text) Notice.tell(p, text) end
+    local function say(text) Notice.say(text) end
 
     local function alive(u)
         return u ~= nil and GetUnitTypeId(u) ~= 0 and GetWidgetLife(u) > 0.405
@@ -90,10 +92,10 @@ do
             or (beaconLit and near(x, y, BEACON.x, BEACON.y, BEACON_LIGHT))
     end
 
+    local bearer = nil      -- the hero with the Spirit Flame in their offhand
+
     local function carrier()
-        for _, h in ipairs(party) do
-            if alive(h.unit) and UnitHasItem(h.unit, lantern) then return h end
-        end
+        if bearer and alive(bearer.unit) then return bearer end
         return nil
     end
 
@@ -120,18 +122,45 @@ do
         omnis[#omnis + 1] = light
     end
 
-    -- In the carrier's hand, or standing where it was set down. Rebuilt only when that changes.
+    -- The Spirit Flame is a captured spirit: it circles its bearer, restless, straining outward, rising and
+    -- darting; set down, it turns in a tight ring over the spot. Its light stays with the bearer, steady.
+    local SPIRIT = "Units\\NightElf\\Wisp\\Wisp.mdl"
+    local ground, spot = nil, { x = 0, y = 0, age = 0, turn = 0 }
+
+    local function drift()
+        local x, y = torchX, torchY
+        if torchHolder then x, y = GetUnitX(torchHolder), GetUnitY(torchHolder) end
+        spot.age = spot.age + 0.03
+        -- the middle of its circle lags a little; a leap or a waystone is not drifted across
+        if near(x, y, spot.x, spot.y, 600) then
+            spot.x, spot.y = spot.x + (x - spot.x) * 0.2, spot.y + (y - spot.y) * 0.2
+        else
+            spot.x, spot.y = x, y
+        end
+        -- never quite even: it hurries, hangs back and strains against the hold
+        local t = spot.age
+        spot.turn = spot.turn + 0.03 * (2.2 + 1.4 * math.sin(t * 0.9) + 0.6 * math.sin(t * 2.3))
+        local r = 95 + 30 * math.sin(t * 1.7) + 15 * math.sin(t * 4.1)
+        if not torchHolder then r = r * 0.35 end
+        local fx, fy = spot.x + r * math.cos(spot.turn), spot.y + r * math.sin(spot.turn)
+        MoveLocation(ground, fx, fy)
+        BlzSetSpecialEffectPosition(torch, fx, fy, GetLocationZ(ground) + 110 + 30 * math.sin(t * 2.6))
+        BlzSetSpecialEffectYaw(torch, spot.turn + 1.57)
+        MoveLocation(ground, spot.x, spot.y)
+        BlzSetSpecialEffectPosition(omni, spot.x, spot.y, GetLocationZ(ground))
+    end
+
     local function showTorch(holder, x, y)
-        if torch and holder == torchHolder and (holder or near(x, y, torchX, torchY, 8)) then return end
-        if torch then DestroyEffect(torch) DestroyEffect(omni) end
         torchHolder, torchX, torchY = holder, x, y
-        if holder then torch = AddSpecialEffectTarget(TORCH, holder, "hand left")
-        else torch = AddSpecialEffect(TORCH, x, y) end
-        if holder then omni = AddSpecialEffectTarget(OMNI, holder, "overhead")
-        else omni = AddSpecialEffect(OMNI, x, y) end
+        if torch then return end
+        spot.x, spot.y, ground = x, y, Location(x, y)
+        torch = AddSpecialEffect(SPIRIT, x, y)
+        omni = AddSpecialEffect(OMNI, x, y)
         BlzSetSpecialEffectScale(omni, omniScale)
         BlzSetSpecialEffectScale(torch, torchScale)
-        BlzSetSpecialEffectTimeScale(torch, torchSpeed)
+        BlzSetSpecialEffectColor(torch, 255, 170, 70)
+        TimerStart(CreateTimer(), 0.03, true, drift)
+        drift()
     end
 
     -- ---- fog
@@ -202,7 +231,7 @@ do
         EnableWeatherEffect(b.weather[level], true)
     end
 
-    -- once a second, take in the patches near the lantern and each hero and drop the rest
+    -- once a second, take in the patches near the Spirit Flame and each hero and drop the rest
     local function gatherBanks()
         local wanted = {}
         local function around(x, y)
@@ -227,6 +256,10 @@ do
     end
 
     local function tickBanks()
+        if Fog.dirty then
+            Fog.dirty = false
+            makeFog()
+        end
         fogAge = fogAge - TICK
         if fogAge <= 0 then
             fogAge = 1
@@ -240,16 +273,35 @@ do
         end
     end
 
-    -- ---- the lantern
+    -- ---- the Spirit Flame
+    -- on the ground it is an item to be picked up; borne, it is out of the item slots altogether
     local function placeLantern(x, y)
+        if bearer then
+            local h = bearer
+            bearer = nil
+            Gear.lantern(h, false)
+        end
         SetItemPosition(lantern, x, y)
+        SetItemVisible(lantern, true)
+    end
+
+    local function takeLantern(h)
+        UnitRemoveItem(h.unit, lantern)
+        SetItemVisible(lantern, false)
+        bearer = h
+        Gear.lantern(h, true)
+        Notice.tell(h.owner, "The Spirit Flame is in your offhand. Set it down with the button on the left.")
+    end
+
+    local function setDown(h)
+        if bearer == h and not h.dead then placeLantern(GetUnitX(h.unit), GetUnitY(h.unit)) end
     end
 
     local function makeLantern(x, y)
         lantern = CreateItem(LANTERN_ITEM, x, y)
         BlzSetItemName(lantern, "The Last Lantern")
         BlzSetItemTooltip(lantern, "The Last Lantern")
-        BlzSetItemExtendedTooltip(lantern, "Keeps the fog away from everyone close to it. Drop it to set it down, or give it to an ally.")
+        BlzSetItemExtendedTooltip(lantern, "Keeps the fog away from everyone close to it. Pick it up to bear it in your offhand.")
         BlzSetItemIconPath(lantern, "ReplaceableTextures\\CommandButtons\\BTNOrbOfFire.blp")
         SetItemInvulnerable(lantern, true)
         SetItemPawnable(lantern, false)
@@ -285,6 +337,8 @@ do
         Dice.add(h)
         Sheet.add(h)
         Spells.add(h)
+        Gear.add(h)
+        Save.restore(h)
         if GetLocalPlayer() == p then
             PanCameraToTimed(x, y, 0)
             ClearSelection()
@@ -296,18 +350,19 @@ do
     local function fall(h)
         h.dead, h.work, h.out = true, 0, 0
         h.x, h.y = GetUnitX(h.unit), GetUnitY(h.unit)
-        if UnitHasItem(h.unit, lantern) then
-            UnitRemoveItem(h.unit, lantern)
+        if bearer == h then
             placeLantern(h.x, h.y)
-            say("The lantern has fallen. It still burns where it lies.")
+            say("The Spirit Flame has fallen. It still burns where it lies.")
         end
         h.tag = label(h.x, h.y, "Fallen: stand here")
+        h.grave = AddSpecialEffect(GRAVE, h.x, h.y)
         say(GetUnitName(h.unit) .. " has fallen. An ally must stand still beside the spot.")
     end
 
     local function rise(h, x, y)
         h.dead, h.work, h.out = false, 0, 0
         if h.tag then DestroyTextTag(h.tag) h.tag = nil end
+        if h.grave then DestroyEffect(h.grave) h.grave = nil end
         ReviveHero(h.unit, x, y, true)
         SetUnitState(h.unit, UNIT_STATE_LIFE, GetUnitState(h.unit, UNIT_STATE_MAX_LIFE) * 0.5)
         h.lastX, h.lastY = x, y
@@ -321,12 +376,12 @@ do
     local function reset()
         wiping = 0
         clearFoes()
+        Hazard.clear()
         Quest.reset()
         for i, h in ipairs(party) do
             local x, y = checkpoint.x - 300 + 150 * i, checkpoint.y - 100
             if h.dead then rise(h, x, y)
             else
-                UnitRemoveItem(h.unit, lantern)
                 SetUnitPosition(h.unit, x, y)
             end
             SetUnitState(h.unit, UNIT_STATE_LIFE, GetUnitState(h.unit, UNIT_STATE_MAX_LIFE))
@@ -412,13 +467,13 @@ do
         end
     end
 
-    -- ---- the beacon: right-click its brazier while the lantern is carried
+    -- ---- the beacon: right-click its brazier while the Spirit Flame is carried
     local function useBeacon()
         if beaconLit then return end
         if not Quest.beaconReady() then say("The beacon will not take a flame while the Snuffer lives.") return end
-        if not carrier() then say("The beacon needs the lantern's flame.") return end
+        if not carrier() then say("The beacon needs the Spirit Flame.") return end
         beaconLit, checkpoint = true, BEACON
-        AddSpecialEffect(FLAME, BEACON.x, BEACON.y)
+        Beacon.light(BEACON.x, BEACON.y, true)
         lightArea(BEACON.x, BEACON.y, BEACON_LIGHT)
         SetTextTagText(beaconTag, "Lit beacon", 0.024)
         standingTorch(BEACON.x - 110, BEACON.y)
@@ -447,6 +502,7 @@ do
         tickBanks()
         tickFoes()
         Quest.tick()
+        Music.tick()
         Sheet.tick(party)
         Spells.tick(party)
         Camera.tick()
@@ -502,11 +558,27 @@ do
                 players[#players + 1] = p
             end
         end
+        -- everyone who plays is on one team: no harm can pass between them
         for _, a in ipairs(players) do
+            SetPlayerTeam(a, 0)
             for _, b in ipairs(players) do
-                if a ~= b then SetPlayerAlliance(a, b, ALLIANCE_SHARED_VISION, true) end
+                if a ~= b then
+                    for _, kind in ipairs({ ALLIANCE_PASSIVE, ALLIANCE_HELP_REQUEST, ALLIANCE_HELP_RESPONSE,
+                        ALLIANCE_SHARED_XP, ALLIANCE_SHARED_SPELLS, ALLIANCE_SHARED_VISION }) do
+                        SetPlayerAlliance(a, b, kind, true)
+                    end
+                end
             end
         end
+        -- gates open only by their puzzles
+        for _, g in ipairs(LAYOUT.gates) do
+            local area = Rect(g[1] - 256, g[2] - 256, g[1] + 256, g[2] + 256)
+            EnumDestructablesInRect(area, nil, function() SetDestructableInvulnerable(GetEnumDestructable(), true) end)
+            RemoveRect(area)
+        end
+        Notice.start()
+        Scale.start(party)
+        Hazard.start(party)
         FogEnable(false)      -- no black war fog: only the grey banks hide things
         FogMaskEnable(false)
         SetTimeOfDay(hour)
@@ -532,8 +604,60 @@ do
         for _, p in ipairs(players) do
             if GetLocalPlayer() == p then PanCameraToTimed(CAMP.x, CAMP.y, 0) end
         end
+        local function dropLantern(h) setDown(h) end
+
+        -- picking it up puts it in the offhand, a moment later so the pickup has finished
+        local taken = CreateTrigger()
+        for id = 0, 3 do TriggerRegisterPlayerUnitEvent(taken, Player(id), EVENT_PLAYER_UNIT_PICKUP_ITEM, nil) end
+        TriggerAddAction(taken, function()
+            local u, item = GetTriggerUnit(), GetManipulatedItem()
+            if GetItemTypeId(item) ~= LANTERN_ITEM then return end
+            local timer = CreateTimer()
+            TimerStart(timer, 0, false, function()
+                DestroyTimer(timer)
+                for _, h in ipairs(party) do
+                    if h.unit == u and not h.dead and UnitHasItem(u, lantern) then takeLantern(h) end
+                end
+            end)
+        end)
+
+        -- the first beacon, lit again from a save: its light without its ending
+        local function relight()
+            beaconLit = true
+            Beacon.light(BEACON.x, BEACON.y)
+            lightArea(BEACON.x, BEACON.y, BEACON_LIGHT)
+            SetTextTagText(beaconTag, "Lit beacon", 0.024)
+            standingTorch(BEACON.x - 110, BEACON.y)
+            standingTorch(BEACON.x + 110, BEACON.y)
+            Fog.clear("road")
+        end
+
+        -- a player who leaves cannot come back to a running game, so their heroes are handed on
+        local left = CreateTrigger()
+        for _, p in ipairs(players) do TriggerRegisterPlayerEvent(left, p, EVENT_PLAYER_LEAVE) end
+        TriggerAddAction(left, function()
+            local gone = GetTriggerPlayer()
+            local heir = nil
+            for _, p in ipairs(players) do
+                if p ~= gone and GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and not heir then heir = p end
+            end
+            Quest.left(gone)
+            if not heir then return end
+            for _, h in ipairs(party) do
+                if h.owner == gone then
+                    h.owner = heir
+                    SetUnitOwner(h.unit, heir, true)
+                    say(GetPlayerName(gone) .. " has left. " .. GetPlayerName(heir) .. " now leads " .. GetUnitName(h.unit) .. ".")
+                end
+            end
+            SetPlayerState(heir, PLAYER_STATE_RESOURCE_GOLD,
+                GetPlayerState(heir, PLAYER_STATE_RESOURCE_GOLD) + GetPlayerState(gone, PLAYER_STATE_RESOURCE_GOLD))
+            Save.now()
+        end)
+
         Quest.start({
-            players = players, party = party, places = LAYOUT.places, tick = TICK, LIGHT = LIGHT,
+            players = players, dropLantern = dropLantern, setDown = setDown, relight = relight,
+            saved = function(p, class, level) Quest.saved(p, class, level) end, party = party, places = LAYOUT.places, tick = TICK, LIGHT = LIGHT,
             near = near, say = say, addHero = addHero, label = label, standingTorch = standingTorch,
             openGate = function(i) openGate(i) end,
             moveParty = function(x, y)
@@ -541,6 +665,8 @@ do
                     if h.dead then
                         h.x, h.y = x, y
                         SetTextTagPos(h.tag, x - 60, y, 60)
+                        DestroyEffect(h.grave)
+                        h.grave = AddSpecialEffect(GRAVE, x, y)
                     else SetUnitPosition(h.unit, x - 250 + 100 * i, y) end
                     if GetLocalPlayer() == h.owner then PanCameraToTimed(x, y, 0) end
                 end
@@ -558,13 +684,17 @@ do
             end,
         })
 
-        Interact.add(BEACON.x, BEACON.y, useBeacon)
+        Interact.add(BEACON.x, BEACON.y, useBeacon).click = 420
+        Music.start({ players = players, party = party, places = LAYOUT.places, tick = TICK, near = near })
 
         -- gates are numbered as layout.json lists them: 1 runes, 2 keepers, 3 back road, 4 flood, 5 tower, 6 crypt, 7 vault, 8 roots, 9 undercroft, 10 archive
         function openGate(i)
             local g = LAYOUT.gates[i]
             local area = Rect(g[1] - 256, g[2] - 256, g[1] + 256, g[2] + 256)
-            EnumDestructablesInRect(area, nil, function() KillDestructable(GetEnumDestructable()) end)
+            EnumDestructablesInRect(area, nil, function()
+                SetDestructableInvulnerable(GetEnumDestructable(), false)
+                KillDestructable(GetEnumDestructable())
+            end)
             RemoveRect(area)
             gatesOpen[i] = true
         end
@@ -603,7 +733,6 @@ do
         onChat("-steady", true, function()
             torchSpeed = 1 - torchSpeed
             for _, e in ipairs(standing) do BlzSetSpecialEffectTimeScale(e, torchSpeed) end
-            if torch then BlzSetSpecialEffectTimeScale(torch, torchSpeed) end
             say(torchSpeed == 0 and "Flames held still." or "Flames moving.")
         end)
         onChat("-weather ", false, function(_, text)
@@ -627,7 +756,7 @@ do
             for _, e in ipairs(omnis) do BlzSetSpecialEffectScale(e, n) end
             if omni then BlzSetSpecialEffectScale(omni, n) end
         end)
-        -- torch size in the hand or on the ground: -size 0.8
+        -- size of the Spirit Flame: -size 0.8
         onChat("-size ", false, function(_, text)
             local n = tonumber(string.sub(text, 7))
             if n and n > 0 then
@@ -643,7 +772,7 @@ do
         end)
         onChat("-where", true, function(p)
             local c = carrier()
-            tell(p, "Lantern " .. (c and "carried by " .. GetUnitName(c.unit) or "on the ground")
+            tell(p, "Spirit Flame " .. (c and "carried by " .. GetUnitName(c.unit) or "on the ground")
                 .. " at " .. math.floor(lightX) .. ", " .. math.floor(lightY))
             for _, h in ipairs(party) do
                 tell(p, h.slot .. " " .. GetUnitName(h.unit) .. ": "
@@ -653,7 +782,7 @@ do
         end)
 
         TimerStart(CreateTimer(), TICK, true, tick)
-        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the lantern. K: character, B: spells.")
+        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag.")
     end
 
     local originalInitBlizzard = InitBlizzard

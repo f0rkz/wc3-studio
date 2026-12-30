@@ -29,6 +29,7 @@ do
         return n
     end
     function Castle.callerDead() return callerDead end
+    function Castle.silenced() return ended end
 
     local function friendly(id, x, y, facing, name)
         local u = CreateUnit(Player(GUARDS), FourCC(id), x, y, facing)
@@ -49,9 +50,8 @@ do
             local kind = LESSER[1 + math.fmod(i, 2)]
             local x, y = 550 + math.fmod(i, 5) * 220, -17300 - math.floor(i / 5) * 170
             local u = CreateUnit(Player(RISEN), FourCC(kind[1]), x, y, 90)
-            BlzSetUnitMaxHP(u, kind[2])
-            SetWidgetLife(u, kind[2])
-            BlzSetUnitBaseDamage(u, kind[3], 0)
+            Scale.foe(u, kind[1], kind[2], kind[3])
+            Scale.mods[u].minor = true
             UnitAddSleep(u, false)          -- they rise at night and must not doze
             SetUnitAcquireRange(u, 700)
             IssuePointOrder(u, "attack", 1000, -13700)
@@ -140,6 +140,7 @@ do
             if not caller and kit.anyHero(px, py, 900) then
                 local n = #game.party
                 caller = kit.creature({ "unec", 1800 + 1200 * n, 26 + 4 * n }, px, py - 200)
+                Music.boss(caller)
                 SetUnitScale(caller, 1.8, 1.8, 1.8)
                 BlzSetUnitName(caller, "The Bonecaller")
                 called = false
@@ -154,6 +155,17 @@ do
             end
         end
         if callerDead and Castle.broken() == #totems then endUndead() end
+    end
+
+    function Castle.pack()
+        return ended and { "pit" } or {}
+    end
+
+    function Castle.restore(set)
+        if not set.pit then return end
+        ended, callerDead = true, true
+        for _, t in ipairs(totems) do RemoveUnit(t) end
+        Fog.clear("pit")
     end
 
     function Castle.reset()
@@ -200,6 +212,18 @@ do
         game.flare(cx, -15600, 1500)
         game.label(cx, -11300, "Emberfast")
         game.label(-500, -6500, "To Emberfast")
+
+        -- the waves claw up out of a graveyard gone bad
+        for _, x in ipairs({ 560, 1440 }) do
+            local yard = scenery("ugrv", x, -17900, "Corrupted Graveyard")
+            SetUnitVertexColor(yard, 140, 190, 120, 255)
+        end
+        for row = 0, 2 do
+            for i = 0, 5 do
+                AddSpecialEffect("Doodads\\LordaeronSummer\\Props\\Grave\\Grave.mdl", 500 + i * 200, -17300 - row * 190)
+            end
+        end
+        game.label(1000, -17700, "The Fouled Graves")
 
         local px, py = at("pit")
         for _, spot in ipairs({ { -550, -100 }, { 550, -100 }, { 0, -700 } }) do

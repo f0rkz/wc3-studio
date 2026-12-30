@@ -1,0 +1,47 @@
+# Builds the player's guide on pull requests, and publishes it to GitHub Pages from main.
+# Publishing needs Settings > Pages > Source set to "GitHub Actions".
+name: Publish player's guide
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/last-lantern/guide/**', '.github/workflows/guide.yml']
+  pull_request:
+    paths: ['projects/last-lantern/guide/**', '.github/workflows/guide.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r projects/last-lantern/guide/requirements.txt
+      - run: mkdocs build --strict -f projects/last-lantern/guide/mkdocs.yml
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: projects/last-lantern/guide/site
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

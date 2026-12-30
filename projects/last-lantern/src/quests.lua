@@ -26,14 +26,14 @@ do
                   test = function() return stageAtLeast("escort") end },
                 { text = "Walk Bram home to Emberwatch", spot = "camp",
                   test = function() return stageAtLeast("camp") end },
-                { text = "Take the Keeper's Flame from the barrow", test = function() return stageAtLeast("done") end },
+                { text = "Take the Keeper's Flame from the barrow under the empty grave", spot = "grave", test = function() return stageAtLeast("done") end },
                 { text = "Light the north beacon", test = function() return beaconLit end },
             },
         },
         {
-            name = "Quiet Graves", giver = "Oren", x = -330, y = 160,
+            name = "Quiet Graves", giver = "Oren", x = -290, y = 120,
             about = "My father lies with the keepers, and the road past them crawls. Clear it, will you?",
-            gold = 150, xp = 250, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            gold = 150, xp = 250, item = "rst1", itemName = "Studded Grips",
             steps = {
                 { text = "Clear the shapes from the glade by the graves", spot = "glade",
                   test = function() return Quest.cleared(2) end },
@@ -44,7 +44,7 @@ do
         {
             name = "Cut Wicks", giver = "Elsbet", x = -420, y = -330,
             about = "Lamps don't put themselves out. Look closely along the road and tell me what you find.",
-            gold = 150, xp = 250, item = "phea", itemName = "Potion of Healing",
+            gold = 150, xp = 250, item = "phea", itemName = "Healing Draught",
             steps = {
                 { text = "Find 3 clues along the road", test = function() return Lore.count() >= 3 end,
                   progress = function() return math.min(3, Lore.count()) .. " of 3" end },
@@ -53,7 +53,7 @@ do
         {
             name = "Pip's Wooden Horse", giver = "Pip", x = 480, y = -360,
             about = "I dropped my horse on the hidden path, east of the crossroads. I'm not allowed there.",
-            gold = 100, xp = 200, item = "rde1", itemName = "Ring of Protection",
+            gold = 100, xp = 200, item = "rde1", itemName = "Ringmail",
             steps = {
                 { text = "Find the wooden horse on the hidden path", spot = HORSE,
                   test = function() return horseFound end },
@@ -62,7 +62,7 @@ do
         {
             name = "The Drowned Beacon", giver = "Hesta", town = "Ferry Landing", at = { -7680, -4520 },
             about = "The chapel lamp went under with the village. Open the flood gate and light it, if the Ferryman lets you.",
-            gold = 400, xp = 700, item = "rin1", itemName = "Mantle of Intelligence",
+            gold = 400, xp = 700, item = "rin1", itemName = "Oiled Mantle",
             steps = {
                 { text = "Turn both sluice winches", spot = "drowned", test = function() return Drowned.drained() end },
                 { text = "Put down the Ferryman", spot = "chapel", test = function() return Drowned.bossDead() end },
@@ -72,7 +72,7 @@ do
         {
             name = "Still Out There", giver = "Hesta", town = "Ferry Landing", at = { -7680, -4520 },
             about = "Three of ours never made the boats. If you hear them calling, send them to me.",
-            gold = 200, xp = 350, item = "phea", itemName = "Potion of Healing",
+            gold = 200, xp = 350, item = "phea", itemName = "Healing Draught",
             steps = {
                 { text = "Find the three survivors", spot = "drowned", test = function() return Drowned.found() >= 3 end,
                   progress = function() return Drowned.found() .. " of 3" end },
@@ -81,7 +81,7 @@ do
         {
             name = "The Sunken Bell", giver = "Brother Aldo", town = "Ferry Landing", at = { -7950, -4850 },
             about = "Our bell lies in the water south-west of the houses. Raise it, so the drowned know the hour.",
-            gold = 200, xp = 350, item = "rag1", itemName = "Slippers of Agility",
+            gold = 200, xp = 350, item = "rag1", itemName = "Marching Greaves",
             steps = {
                 { text = "Raise the sunken bell", spot = "bell", test = function() return Drowned.bell() end },
             },
@@ -89,7 +89,7 @@ do
         {
             name = "The Bone Tide", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
             about = "The dead walk at my gate every hour. My soldiers can hold them, not end them. Find where they rise.",
-            gold = 500, xp = 900, item = "rin1", itemName = "Mantle of Intelligence",
+            gold = 500, xp = 900, item = "rin1", itemName = "Oiled Mantle",
             steps = {
                 { text = "Find the source of the dead, south-west of the field", spot = "pit", test = function() return Castle.broken() > 0 or Castle.callerDead() end },
                 { text = "Break the three bone totems", spot = "pit", test = function() return Castle.broken() >= 3 end,
@@ -100,7 +100,7 @@ do
         {
             name = "Hold the Gate", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
             about = "While you are here, stand with my soldiers at the south gate and thin them out.",
-            gold = 200, xp = 350, item = "phea", itemName = "Potion of Healing",
+            gold = 200, xp = 350, item = "phea", itemName = "Healing Draught",
             steps = {
                 { text = "Put down 30 of the risen dead", spot = "field", test = function() return Castle.kills() >= 30 end,
                   progress = function() return math.min(30, Castle.kills()) .. " of 30" end },
@@ -109,7 +109,7 @@ do
         {
             name = "The Unburied", giver = "Maren", town = "Cairn Cross", at = { 9600, -2820 },
             about = "Three crypts are sealed on the Downs and something walks between them. Open them, end it, light our lamp.",
-            gold = 400, xp = 800, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            gold = 400, xp = 800, item = "rst1", itemName = "Studded Grips",
             steps = {
                 { text = "Open the three crypts", spot = "downs", test = function() return Region.crypts() >= 3 end,
                   progress = function() return Region.crypts() .. " of 3" end },
@@ -120,15 +120,15 @@ do
         {
             name = "The Lost Digger", giver = "Tobin", town = "Cairn Cross", at = { 9340, -3140 },
             about = "My brother dug at the eastern crypt and has not come back.",
-            gold = 150, xp = 300, item = "rde1", itemName = "Ring of Protection",
+            gold = 150, xp = 300, item = "rde1", itemName = "Ringmail",
             steps = {
                 { text = "Find the digger by the eastern crypt", spot = "cryptEast", test = function() return Region.digger() end },
             },
         },
         {
-            name = "Bare Footprints", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            name = "Bare Footprints", giver = "Ilsa", town = "Ferry Landing", at = { -7640, -4160 },
             about = "Small bare feet, in frost, going north into Witherwood. Nobody follows them. Will you?",
-            gold = 400, xp = 800, item = "rag1", itemName = "Slippers of Agility",
+            gold = 400, xp = 800, item = "rag1", itemName = "Marching Greaves",
             steps = {
                 { text = "Follow the three footprints, in order", spot = "witherwood", test = function() return Region.prints() >= 3 end,
                   progress = function() return Region.prints() .. " of 3" end },
@@ -137,9 +137,9 @@ do
             },
         },
         {
-            name = "The Hunter's Trail", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            name = "The Hunter's Trail", giver = "Ilsa", town = "Ferry Landing", at = { -7640, -4160 },
             about = "A hunter made camp west of the wood road. I have his dog but not him.",
-            gold = 150, xp = 300, item = "pman", itemName = "Potion of Mana",
+            gold = 150, xp = 300, item = "pman", itemName = "Mana Draught",
             steps = {
                 { text = "Find the hunter's camp", spot = "hunter", test = function() return Region.camp() end },
             },
@@ -147,7 +147,7 @@ do
         {
             name = "The Sleeper", giver = "Warden Isolde", town = "Greyfold", at = { 1020, 10970 },
             about = "Light the three outer beacons and the Tower will open. Then finish what the keepers could not.",
-            gold = 1000, xp = 1500, item = "rin1", itemName = "Mantle of Intelligence",
+            gold = 1000, xp = 1500, item = "rin1", itemName = "Oiled Mantle",
             steps = {
                 { text = "Light three beacons to open the Tower", spot = "gatecourt", test = function() return Region.towerOpen() end },
                 { text = "Put down the Sleeper", spot = "tower", test = function() return Region.felled("sleeper") end },
@@ -157,7 +157,7 @@ do
         {
             name = "The Barrow King", giver = "Maren", town = "Cairn Cross", at = { 9600, -2820 },
             about = "Open a crypt and you will find a stair under it. What sleeps at the bottom woke the others.",
-            gold = 600, xp = 1000, item = "rst1", itemName = "Gauntlets of Ogre Strength",
+            gold = 600, xp = 1000, item = "rst1", itemName = "Studded Grips",
             steps = {
                 { text = "Take the party down into the Barrow Crypt", spot = "cryptNorth", test = function() return Dungeons.entered("crypt") end },
                 { text = "Pull both bone levers", spot = "cryptHall", test = function() return Dungeons.open("crypt") end },
@@ -167,7 +167,7 @@ do
         {
             name = "The Abbot's Keys", giver = "Brother Aldo", town = "Ferry Landing", at = { -7950, -4850 },
             about = "My order kept its records under the chapel. The water took the abbot with them. Bring me the truth, whatever it is.",
-            gold = 600, xp = 1100, item = "rde1", itemName = "Ring of Protection",
+            gold = 600, xp = 1100, item = "rde1", itemName = "Ringmail",
             steps = {
                 { text = "Take the party down into the Sunken Vault by the chapel", spot = "chapel", test = function() return Dungeons.entered("vault") end },
                 { text = "Work the chains in the right order", spot = "vaultHall", test = function() return Dungeons.open("vault") end },
@@ -175,19 +175,19 @@ do
             },
         },
         {
-            name = "What the Child Carried", giver = "Ilsa", town = "Ferry Landing", at = { -7900, -4300 },
+            name = "What the Child Carried", giver = "Ilsa", town = "Ferry Landing", at = { -7640, -4160 },
             about = "The prints do not end in the wood. They go under it.",
-            gold = 700, xp = 1300, item = "rag1", itemName = "Slippers of Agility",
+            gold = 700, xp = 1300, item = "rag1", itemName = "Marching Greaves",
             steps = {
                 { text = "Take the party down into the Hollow Roots in Witherwood", spot = "witherwood", test = function() return Dungeons.entered("roots") end },
-                { text = "Light the three root braziers with the lantern", spot = "rootsHall", test = function() return Dungeons.open("roots") end },
+                { text = "Light the three root braziers with the Spirit Flame", spot = "rootsHall", test = function() return Dungeons.open("roots") end },
                 { text = "End the Rootmother", spot = "rootsThrone", test = function() return Dungeons.done("roots") end },
             },
         },
         {
             name = "Under the Walls", giver = "Captain Rhosyn", town = "Emberfast", at = { 900, -13800 },
             about = "My sentries hear digging beneath the keep. Go and look, and take the whole party.",
-            gold = 800, xp = 1400, item = "rin1", itemName = "Mantle of Intelligence",
+            gold = 800, xp = 1400, item = "rin1", itemName = "Oiled Mantle",
             steps = {
                 { text = "Take the party down into the Undercroft inside Emberfast", spot = "castle", test = function() return Dungeons.entered("under") end },
                 { text = "Hold both winches together", spot = "underHall", test = function() return Dungeons.open("under") end },
@@ -197,7 +197,7 @@ do
         {
             name = "The Oath", giver = "Warden Isolde", town = "Greyfold", at = { 1020, 10970 },
             about = "Once the Tower is open, its archive will be too. Read what I was never brave enough to.",
-            gold = 1000, xp = 2000, item = "rin1", itemName = "Mantle of Intelligence",
+            gold = 1000, xp = 2000, item = "rin1", itemName = "Oiled Mantle",
             steps = {
                 { text = "Take the party down into the Keeper's Archive at the Tower", spot = "tower", test = function() return Dungeons.entered("archive") end },
                 { text = "Speak the oath in its order", spot = "archiveHall", test = function() return Dungeons.open("archive") end },
@@ -244,10 +244,10 @@ do
                 for _, h in ipairs(game.party) do
                     if h.owner == p then
                         AddHeroXP(h.unit, q.xp, true)
-                        if q.item then UnitAddItem(h.unit, CreateItem(FourCC(q.item), GetUnitX(h.unit), GetUnitY(h.unit))) end
+                        if q.item then Gear.reward(h, q.item) end
                     end
                 end
-                DisplayTimedTextToPlayer(p, 0, 0, 12, "You receive " .. rewardLine(q) .. ".")
+                Notice.tell(p, "You receive " .. rewardLine(q) .. ".")
             end
         end
     end
@@ -361,6 +361,28 @@ do
         tickGivers()
         for _, q in ipairs(QUESTS) do
             if not q.main then flag(q) end
+        end
+    end
+
+    function Tasks.pack()
+        local list = {}
+        for i, q in ipairs(QUESTS) do
+            if q.state == "done" then list[#list + 1] = "q_" .. i
+            elseif q.state == "active" and not q.main then list[#list + 1] = "qa_" .. i end
+        end
+        return list
+    end
+
+    function Tasks.restore(set)
+        if set.road then beaconLit = true end
+        for i, q in ipairs(QUESTS) do
+            if set["q_" .. i] then
+                q.state = "done"
+                for _, s in ipairs(q.steps) do s.met = true end
+            elseif set["qa_" .. i] then
+                q.state = "active"
+                for _, p in ipairs(game.players) do q.helpers[p] = true end
+            end
         end
     end
 
