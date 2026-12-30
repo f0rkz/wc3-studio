@@ -42,7 +42,7 @@ jobs:
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
-            gh release edit "$tag" "${text[@]}"
+            if [ -f "$notes" ]; then gh release edit "$tag" "${text[@]}"; fi
           else
             gh release create "$tag" "${files[@]}" --target "$GITHUB_SHA" --title "${{ matrix.project }} v$version" "${text[@]}"
           fi
