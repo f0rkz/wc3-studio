@@ -144,9 +144,9 @@ do
 
         local lx, ly = at("landing")
         game.flare(lx, ly, 750)                 -- the landing keeps its own lamps lit
-        Inn.add(lx - 420, ly + 260, "The Ferry Rest")
-        folk("hhou", lx + 420, ly + 300, "Boathouse")
-        folk("hhou", lx + 380, ly - 380, "Net Shed")
+        Inn.add(lx - 448, ly + 320, "The Ferry Rest")
+        folk("hhou", lx + 448, ly + 320, "Boathouse")
+        folk("hhou", lx + 192, ly - 512, "Net Shed")
         folk("nvlw", lx + 120, ly + 180, "Hesta")
         folk("nvl2", lx - 150, ly - 150, "Brother Aldo")
         for _, spot in ipairs({ { -320, 80 }, { 320, 40 }, { 0, -420 } }) do
@@ -156,7 +156,7 @@ do
         game.label(-1100, -5300, "To Ferry Landing")
 
         local dx, dy = at("drowned")
-        for _, spot in ipairs({ { -520, 420 }, { 430, 560 }, { -600, -380 }, { 350, -520 }, { 620, 80 } }) do
+        for _, spot in ipairs({ { -576, 576 }, { 0, 576 }, { 576, 576 }, { -576, -576 }, { 576, -576 } }) do
             local u = folk("hhou", dx + spot[1], dy + spot[2], "Drowned House")
             SetUnitVertexColor(u, 110, 140, 160, 255)
         end

@@ -390,8 +390,9 @@ do
 
             makePuzzle(d)
             guards(d, "Hall", 4, 2)
-            guards(d, "A", 2, 0)
-            guards(d, "B", 2, 2)
+            -- the crypt's side rooms are named for its levers
+            guards(d, d.key == "crypt" and "LeverA" or "A", 2, 0)
+            guards(d, d.key == "crypt" and "LeverB" or "B", 2, 2)
 
             for _, page in ipairs(d.pages) do
                 local x, y = room(d, page.at)

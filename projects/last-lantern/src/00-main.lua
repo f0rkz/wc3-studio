@@ -19,10 +19,11 @@ do
         under = { { -9536, -26752, 4900 } },
         archive = { { -192, 26240, 4900 } },
     }
+    -- the name of the afflicted area a point lies in, or false
     local function afflicted(x, y)
-        for _, circles in pairs(AFFLICTED) do
+        for name, circles in pairs(AFFLICTED) do
             for _, c in ipairs(circles) do
-                if (x - c[1]) * (x - c[1]) + (y - c[2]) * (y - c[2]) <= c[3] * c[3] then return true end
+                if (x - c[1]) * (x - c[1]) + (y - c[2]) * (y - c[2]) <= c[3] * c[3] then return name end
             end
         end
         return false
@@ -31,6 +32,9 @@ do
     function Fog.clear(name)
         if name then AFFLICTED[name] = nil else AFFLICTED = {} end
     end
+
+    -- each dungeon's fog has its own colour: thick, then thin
+    local TINT = { vault = { "FDbh", "FDbl" }, roots = { "FDgh", "FDgl" }, under = { "FDrh", "FDrl" } }
 
     local TICK = 0.25
     local LANTERN_ITEM = FourCC("kymn")     -- Moon Key: an item with no abilities, renamed
@@ -190,7 +194,9 @@ do
         if level == 0 then return end
         if not b.weather[level] then
             local area = Rect(b.left, b.bottom, b.left + b.size, b.bottom + b.size)
-            b.weather[level] = AddWeatherEffect(area, FourCC(level == 1 and THIN_FOG or FOG_TYPES[fogType]))
+            local tint = TINT[afflicted(b.x, b.y) or ""]
+            local kind = tint and tint[level == 1 and 2 or 1] or (level == 1 and THIN_FOG or FOG_TYPES[fogType])
+            b.weather[level] = AddWeatherEffect(area, FourCC(kind))
             RemoveRect(area)
         end
         EnableWeatherEffect(b.weather[level], true)
@@ -390,13 +396,17 @@ do
         for _, f in ipairs(foes) do
             if alive(f.unit) then
                 local dark = not safe(GetUnitX(f.unit), GetUnitY(f.unit))
+                -- only an untouched creature is unseen: one that has been struck stays in sight
+                local hidden = dark and GetWidgetLife(f.unit) >= BlzGetUnitMaxHP(f.unit) - 0.5
+                if hidden ~= f.hidden then
+                    f.hidden = hidden
+                    if hidden then UnitAddAbility(f.unit, FourCC("Apiv"))
+                    else UnitRemoveAbility(f.unit, FourCC("Apiv")) end
+                end
                 if dark ~= f.dark then
                     f.dark = dark
                     BlzSetUnitArmor(f.unit, f.armor + (dark and 4 or 0))
                     BlzSetUnitBaseDamage(f.unit, f.damage + (dark and 8 or 0), 0)
-                    -- unseen until light reaches it (Apiv: permanent invisibility); striking gives it away
-                    if dark then UnitAddAbility(f.unit, FourCC("Apiv"))
-                    else UnitRemoveAbility(f.unit, FourCC("Apiv")) end
                 end
             end
         end

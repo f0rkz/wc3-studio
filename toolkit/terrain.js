@@ -74,7 +74,7 @@ for (let j = 0; j < points; j++) for (let i = 0; i < points; i++) {
 for (const w of layout.walls || []) for (let j = 0; j < points; j++) for (let i = 0; i < points; i++)
   if (toPath(pointX(i), pointY(j), w) <= w.width / 2) layers[j * points + i] = 4;
 // dungeons: sealed levels away from the region, solid rock except the rooms and halls listed as open
-const buried = (x, y) => (layout.dungeons || []).some(([w, s, e, n]) => x >= w && x <= e && y >= s && y <= n);
+const buried = (x, y) => (layout.dungeons || []).find(({ rect: [w, s, e, n] }) => x >= w && x <= e && y >= s && y <= n);
 for (let j = 0; j < points; j++) for (let i = 0; i < points; i++)
   if (buried(pointX(i), pointY(j))) layers[j * points + i] = openness(pointX(i), pointY(j)) > 16 ? 4 : 2;
 // the game has cliff pieces only for neighbours at most two layers apart
@@ -106,7 +106,9 @@ for (let j = 0; j < points; j++) for (let i = 0; i < points; i++) {
     const t = clamp((edge + 40) / 260);                    // 0 in the stream, 1 up the bank
     h = bed + (Math.max(h, -30) - bed) * t;
   }
-  heights.push(h); wet.push(edge < 140);
+  const flooded = buried(x, y)?.water && layers[n] === 2;
+  if (flooded) h = -125;
+  heights.push(h); wet.push(edge < 140 || Boolean(flooded));
   terrain.layerHeight[n] = layers[n];
   terrain.groundHeight[n] = Math.round(8192 + h * 4);
   // water stands 90 below the ground level of whatever layer it is on
@@ -131,6 +133,7 @@ function place(type, x, y, { variation = 0, angle = 4.712, scale = 1, z = zAt(x,
   records.push(r);
 }
 
+const scenes = layout.scenes ? require(path.join(dir, layout.scenes))(layout) : [];
 const trees = [];
 const [west, south, east, north] = layout.bounds;
 for (let x = west; x <= east; x += 128) for (let y = south; y <= north; y += 128) {
@@ -145,12 +148,14 @@ for (let x = west; x <= east; x += 128) for (let y = south; y <= north; y += 128
 }
 for (const g of layout.gates) place(g.id, g.at[0], g.at[1]);
 for (const p of layout.pieces) place(p.id, p.at[0], p.at[1], p);
+for (const s of scenes) place(s.id, s.x, s.y, { scale: s.scale });
 
 // greenery gathers at the forest's edge and thins out toward the road
 for (let x = west; x <= east; x += 96) for (let y = south; y <= north; y += 96) {
   const jx = x + (hash(x, y, 4) - 0.5) * 80, jy = y + (hash(x, y, 5) - 0.5) * 80, d = ragged(jx, jy);
   if (d > 0 || Math.min(...layout.paths.map(p => toPath(jx, jy, p))) < 140 || nearGate(jx, jy) || riverEdge(jx, jy) < 60) continue;
   // lived-in ground has no loose rocks or shrubs
+  if (scenes.some(s => Math.abs(jx - s.x) < 160 && Math.abs(jy - s.y) < 160)) continue;
   if ((layout.tidy || []).some(t => Math.hypot(jx - t.at[0], jy - t.at[1]) < t.radius)) continue;
   const chance = d > -200 ? 0.22 : 0.015;
   if (hash(x, y, 6) > chance) continue;
@@ -183,7 +188,11 @@ for (let j = 0; j < points; j++) for (let i = 0; i < points; i++) {
   if (road < 140) t = smooth(x, y, 200, 12) > 0.6 ? 'Adrd' : 'Adrt';
   if (riverEdge(x, y) < 130 && pathEdge(x, y) > 40) t = 'Adrt';            // muddy banks
   if (onCliff(x, y) || (layers[n] > 2 && patch > 0.4)) t = 'Arck';
-  if (buried(x, y)) t = layers[n] > 2 ? 'Arck' : patch > 0.5 ? 'Adrd' : 'Arck';
+  const den = buried(x, y);
+  if (den) t = layers[n] > 2 ? den.top : den.floor[patch > 0.5 ? 0 : 1];
+  // paved ground: yards and squares laid in one stone, edge to edge
+  for (const { rect: [w, s, e, v], tile: stone } of layout.paved || [])
+    if (x >= w && x <= e && y >= s && y <= v && !onCliff(x, y)) t = stone;
   terrain.groundTexture[n] = tile(t);
   if (layers[n] > 2 || onCliff(x, y)) terrain.cliffTexture[n] = 16;       // rocky cliffs
 }

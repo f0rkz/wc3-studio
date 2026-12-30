@@ -125,7 +125,7 @@ do
     local function town(place, name, inn, buildings)
         local x, y = at(place)
         game.flare(x, y, 800)
-        Inn.add(x - 430, y + 260, inn)
+        Inn.add(x - 512, y + 256, inn)
         for _, b in ipairs(buildings) do folk(b[1], x + b[2], y + b[3], b[4]) end
         for _, spot in ipairs({ { -300, 40 }, { 300, 60 }, { 0, -420 } }) do
             game.standingTorch(x + spot[1], y + spot[2])
@@ -157,7 +157,7 @@ do
 
         -- ---- Cairn Cross and the Barrow Downs
         town("cairncross", "Cairn Cross", "The Cairn Arms",
-            { { "hhou", 420, 280, "Cottage" }, { "hhou", 380, -380, "Cottage" }, { "hbla", -420, -350, "Mason's Yard" } })
+            { { "hhou", 448, -256, "Cottage" }, { "hhou", 448, -640, "Cottage" }, { "hbla", 0, -640, "Mason's Yard" } })
         local x, y = at("cairncross")
         folk("nvlw", x + 100, y + 180, "Maren")
         folk("nvil", x - 160, y - 140, "Tobin")
@@ -205,7 +205,7 @@ do
 
         -- ---- Greyfold and the Keeper's Tower
         town("greyfold", "Greyfold", "The Last Hearth",
-            { { "hhou", 430, 280, "Cottage" }, { "hhou", 420, -360, "Cottage" }, { "halt", -450, -330, "Shrine" } })
+            { { "hhou", 448, 320, "Cottage" }, { "hhou", 0, -512, "Cottage" }, { "halt", -448, -320, "Shrine" } })
         x, y = at("greyfold")
         folk("nvlw", x + 120, y + 170, "Warden Isolde")
         game.label(512, 14800, "The Tower gate")
