@@ -72,6 +72,7 @@ do
         w.shown = not w.shown
         if w.shown then
             Sheet.close(GetPlayerId(p))
+            Gear.close(GetPlayerId(p))
             Lore.close(GetPlayerId(p))
         end
         refresh(w)
@@ -118,19 +119,25 @@ do
         return GetUnitTypeId(u) ~= 0 and GetWidgetLife(u) > 0.405
     end
 
+    local acting = nil      -- the hero whose spell is being worked out
+
     local function after(seconds, action)
-        local timer = CreateTimer()
+        local timer, who = CreateTimer(), acting
         TimerStart(timer, seconds, false, function()
             DestroyTimer(timer)
+            acting = who
             action()
+            acting = nil
         end)
     end
 
     local function every(period, times, action)
-        local timer, left = CreateTimer(), times
+        local timer, left, who = CreateTimer(), times, acting
         TimerStart(timer, period, true, function()
             left = left - 1
+            acting = who
             if action() or left <= 0 then DestroyTimer(timer) end
+            acting = nil
         end)
     end
 
@@ -161,16 +168,41 @@ do
 
     local function allies(caster, x, y, radius, action)
         around(x, y, radius, function(u)
-            return IsUnitAlly(u, GetOwningPlayer(caster)) and IsUnitType(u, UNIT_TYPE_HERO)
+            return IsUnitAlly(u, GetOwningPlayer(caster))
+                and (IsUnitType(u, UNIT_TYPE_HERO) or GetOwningPlayer(u) == Player(10))     -- hired soldiers too
         end, action)
     end
 
+    local function undead(u) return IsUnitType(u, UNIT_TYPE_UNDEAD) end
+
+    -- a gold circle painted on the ground, with lights around its edge
+    local function circle(x, y, radius, seconds)
+        local image = CreateImage("ReplaceableTextures\\Selection\\SelectionCircleLarge.blp",
+            radius * 2, radius * 2, 0, x - radius, y - radius, 0, 0, 0, 0, 2)
+        SetImageRenderAlways(image, true)
+        SetImageColor(image, 255, 215, 90, 255)
+        ShowImage(image, true)
+        local lights = {}
+        for i = 0, 15 do
+            local a = i * 0.3927
+            local e = AddSpecialEffect("Doodads\\Cinematic\\OmniLight\\OmniLightOrange.mdl",
+                x + radius * math.cos(a), y + radius * math.sin(a))
+            lights[#lights + 1] = e
+        end
+        after(seconds, function()
+            DestroyImage(image)
+            for _, e in ipairs(lights) do DestroyEffect(e) end
+        end)
+    end
+
     local function heal(u, amount, art)
+        if acting then amount = amount * Gear.spells(acting) end
         SetWidgetLife(u, GetWidgetLife(u) + amount)
         show(art, u)
     end
 
     local function hurt(caster, u, amount)
+        amount = amount * Gear.spells(caster)
         UnitDamageTarget(caster, u, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
     end
 
@@ -232,11 +264,22 @@ do
         },
         Hpal = {
             { id = "A0M1", name = "Mend", ranks = 3, about = "Heal one ally: 150 / 250 / 350",
-              run = function(_, rank, target) heal(target, 50 + 100 * rank, HOLY) end },
+              run = function(caster, rank, target)
+                  if IsUnitEnemy(target, GetOwningPlayer(caster)) then
+                      if not undead(target) then return end
+                      show(HOLY, target)
+                      hurt(caster, target, 50 + 100 * rank)
+                  else heal(target, 50 + 100 * rank, HOLY) end
+              end },
             { id = "A0M2", name = "Vigil", ranks = 3, about = "Healing circle: 25 / 40 / 55 a second",
               run = function(caster, rank, _, x, y)
+                  circle(x, y, 300, 8)
                   every(1, 8, function()
+                      burst(HEAL, x, y)
                       allies(caster, x, y, 300, function(u) heal(u, 10 + 15 * rank, HEAL) end)
+                      enemies(caster, x, y, 300, function(u)
+                          if undead(u) then hurt(caster, u, 10 + 15 * rank) end
+                      end)
                   end)
               end },
             { id = "A0M3", name = "Rebuke", ranks = 3, about = "Hurt and stun: 100 / 175 / 250",
@@ -248,6 +291,12 @@ do
             { id = "A0M4", name = "Daybreak", ranks = 1, need = 6, about = "Level 6: great heal, raises the fallen",
               run = function(caster, _, _, x, y)
                   allies(caster, x, y, 450, function(u) heal(u, 500, RISE) end)
+                  enemies(caster, x, y, 450, function(u)
+                      if undead(u) then
+                          show(HOLY, u)
+                          hurt(caster, u, 400)
+                      end
+                  end)
                   if Spells.raise then Spells.raise(x, y, 450) end
               end },
         },
@@ -352,8 +401,19 @@ do
         for _, kit in pairs(KITS) do
             for _, spell in ipairs(kit) do
                 if code == FourCC(spell.id) then
+                    acting = caster
                     spell.run(caster, GetUnitAbilityLevel(caster, code), GetSpellTargetUnit(),
                         GetSpellTargetX(), GetSpellTargetY())
+                    acting = nil
+                    -- the cooldown has begun by the next moment; cut it down then
+                    after(0, function()
+                        local _, haste = Gear.spells(caster)
+                        local left = BlzGetUnitAbilityCooldownRemaining(caster, code)
+                        if haste > 0 and left > 0 then
+                            BlzEndUnitAbilityCooldown(caster, code)
+                            BlzStartUnitAbilityCooldown(caster, code, left * (100 - haste) / 100)
+                        end
+                    end)
                 end
             end
         end

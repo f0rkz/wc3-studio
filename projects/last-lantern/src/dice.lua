@@ -45,7 +45,7 @@ do
 
     -- for the character sheet
     function Dice.describe(h)
-        return "Armor class " .. kinds[GetUnitTypeId(h.unit)].ac .. ", attack +" .. attackBonus(h) .. (Dice.has(h.unit, "rested") and " (rested +1)" or "")
+        return "Armor class " .. (kinds[GetUnitTypeId(h.unit)].ac + (h.gearArmor or 0)) .. ", attack +" .. attackBonus(h) .. (Dice.has(h.unit, "rested") and " (rested +1)" or "")
     end
 
     local function show(u, text)
@@ -109,7 +109,7 @@ do
             show(target, "|cff909090Miss|r")
             return 0
         end
-        local damage = c.plus + 2 * math.max(0, GetHeroLevel(caster) - 3) + 2 * h.spent[c.key]
+        local damage = c.plus + 2 * math.max(0, GetHeroLevel(caster) - 3) + 2 * h.spent[c.key] + (h.gearDamage or 0)
         for _ = 1, c.count * (roll == 20 and 4 or 2) do damage = damage + GetRandomInt(1, c.sides) end
         show(target, "|cffffcc00" .. damage .. "|r")
         return damage
@@ -124,13 +124,16 @@ do
         local h = heroes[attacker]
 
         local bonus, ac = 0, t.ac
-        if h then bonus = attackBonus(h) else bonus = a.bonus end
+        local mine, theirs = Scale.mods[attacker], Scale.mods[target]
+        if h then bonus = attackBonus(h) else bonus = a.bonus + (mine and mine.bonus or 0) end
+        if theirs then ac = ac + theirs.bonus end
+        if heroes[target] then ac = ac + (heroes[target].gearArmor or 0) end
         -- fog creatures are harder to hit out in the dark
         if not heroes[target] and not lit(target) then ac = ac + 2 end
 
         if Dice.has(target, "ward") then ac = ac + 4 end
 
-        -- the lantern: a hero striking from the fog rolls twice and keeps the worse;
+        -- the Spirit Flame: a hero striking from the fog rolls twice and keeps the worse;
         -- a creature striking a hero who is in the fog keeps the better
         local worse = h and not lit(attacker)
         local better = (not h and heroes[target] and not lit(target))
@@ -152,9 +155,12 @@ do
             local dice = a.count * (roll == 20 and 2 or 1)
             damage = a.plus
             if h then
-                damage = damage + 2 * math.max(0, GetHeroLevel(attacker) - 3) + 2 * h.spent[a.key]
+                damage = damage + 2 * math.max(0, GetHeroLevel(attacker) - 3) + 2 * h.spent[a.key] + (h.gearDamage or 0)
             end
             for _ = 1, dice do damage = damage + GetRandomInt(1, a.sides) end
+            if mine then damage = math.floor(damage * mine.damage) end
+            if h then damage = Gear.strike(h, target, damage) end
+            if heroes[target] then damage = Gear.defend(heroes[target], attacker, damage) end
             if roll == 20 then show(target, "|cffffcc00CRIT " .. damage .. "|r")
             else show(target, damage .. " |cffb0b0b0(" .. total .. note .. ")|r") end
         else
@@ -165,7 +171,7 @@ do
         BlzSetEventDamageType(DAMAGE_TYPE_UNIVERSAL)
         BlzSetEventDamage(damage)
         if Dice.log then
-            DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 8, GetUnitName(attacker) .. " > "
+            Notice.tell(GetLocalPlayer(), GetUnitName(attacker) .. " > "
                 .. GetUnitName(target) .. ": " .. detail .. ", " .. damage)
         end
     end
@@ -178,11 +184,11 @@ do
         end
         TriggerAddAction(toggle, function()
             Dice.on = not Dice.on
-            DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 8, Dice.on and "Dice combat is on." or "Dice combat is off.")
+            Notice.tell(GetLocalPlayer(), Dice.on and "Dice combat is on." or "Dice combat is off.")
         end)
         TriggerAddAction(log, function()
             Dice.log = not Dice.log
-            DisplayTimedTextToPlayer(GetLocalPlayer(), 0, 0, 8, Dice.log and "Roll list is on." or "Roll list is off.")
+            Notice.tell(GetLocalPlayer(), Dice.log and "Roll list is on." or "Roll list is off.")
         end)
     end
 end

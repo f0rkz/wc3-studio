@@ -13,7 +13,7 @@ do
     local below = false
     local fading
     local state = {}                            -- by dungeon key
-    local hazards = {}                          -- marked ground, waiting to burst
+    local CAVE = "Doodads\\Dungeon\\Terrain\\CaveGate\\CaveGate.mdl"
 
     local BONES, ARCHER = { "uske", 520, 22 }, { "nska", 360, 18 }
     local DROWNED, LURKER = { "nzom", 650, 24 }, { "nmrl", 750, 28 }
@@ -59,7 +59,7 @@ do
             puzzle = "flame", spots = { "A", "B", "Cache" }, labels = { "Cold brazier", "Cold brazier", "Cold brazier" },
             minion = HUSK, second = SHADE, gold = 500, relic = "ciri", cache = { "gcel", "rat6" },
             boss = { id = "uban", name = "The Rootmother", health = 3600, damage = 40, scale = 1.9, dims = true, summons = true,
-                words = "The Rootmother unfolds. 'You have something of my child's,' she says, and looks at the lantern.",
+                words = "The Rootmother unfolds. 'You have something of my child's,' she says, and looks at the Spirit Flame.",
                 dead = "The Rootmother comes apart into leaf mould." },
             pages = {
                 { at = "Hall", label = "A child's drawing", title = "Charcoal on bark",
@@ -175,7 +175,9 @@ do
     -- a stair takes everyone or no one
     local function stair(x, y, text, go)
         game.label(x, y + 130, text)
-        Interact.lever(x, y)
+        local mouth = AddSpecialEffect(CAVE, x, y + 40)
+        BlzSetSpecialEffectScale(mouth, 0.6)
+        BlzSetSpecialEffectYaw(mouth, 4.712)
         Interact.add(x, y, function()
             if not gathered(x, y) then game.say("Gather the whole party at the stair first.")
             else go() end
@@ -201,7 +203,7 @@ do
         local s, part = state[d.key], state[d.key].parts[i]
         if s.open then return end
         if d.puzzle == "flame" and not game.carried() then
-            game.say("The brazier needs the lantern's flame.")
+            game.say("The brazier needs the Spirit Flame.")
             return
         end
         if d.puzzle == "order" and i ~= s.count + 1 then
@@ -246,29 +248,6 @@ do
         end)
     end
 
-    local function burst(h)
-        DestroyEffect(h.mark)
-        DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\ThunderClap\\ThunderClapCaster.mdl", h.x, h.y))
-        for _, p in ipairs(game.party) do
-            if not p.dead and game.near(GetUnitX(p.unit), GetUnitY(p.unit), h.x, h.y, 260) then
-                local life = GetWidgetLife(p.unit) - h.damage
-                if life <= 0.5 then KillUnit(p.unit) else SetWidgetLife(p.unit, life) end
-            end
-        end
-    end
-
-    -- marked ground bursts two seconds later, a failed puzzle winch runs down
-    local function tickHazards()
-        for i = #hazards, 1, -1 do
-            local h = hazards[i]
-            h.left = h.left - game.tick
-            if h.left <= 0 then
-                table.remove(hazards, i)
-                burst(h)
-            end
-        end
-    end
-
     local function fight(d)
         local s, b = state[d.key], d.boss
         local u = s.boss
@@ -277,26 +256,10 @@ do
             if s.dim <= 0 and not s.dimmed then
                 s.dimmed, s.dim = true, 6
                 game.setLight(230)
-                game.say("|cffff8040" .. b.name .. " draws in the lantern's light! Stay close to it.|r")
+                game.say("|cffff8040" .. b.name .. " draws in the Spirit Flame's light! Stay close to it.|r")
             elseif s.dim <= 0 then
                 s.dimmed, s.dim = false, 18
                 game.setLight(game.LIGHT)
-            end
-        end
-        if b.slams then
-            s.slam = s.slam - game.tick
-            if s.slam <= 0 then
-                s.slam = 11
-                for _, h in ipairs(game.party) do
-                    if not h.dead then
-                        local x, y = GetUnitX(h.unit), GetUnitY(h.unit)
-                        if game.near(x, y, GetUnitX(u), GetUnitY(u), 1100) then
-                            hazards[#hazards + 1] = { x = x, y = y, left = 2, damage = 180 + d.order * 20,
-                                mark = AddSpecialEffect("Abilities\\Spells\\Human\\FlameStrike\\FlameStrikeTarget.mdl", x, y) }
-                        end
-                    end
-                end
-                game.say("The ground splits under your feet. Move!")
             end
         end
     end
@@ -311,7 +274,7 @@ do
         for _, h in ipairs(game.party) do
             h.points = h.points + BOON_POINTS
             if h.book then h.book.points = h.book.points + BOON_SPELLS end
-            UnitAddItem(h.unit, CreateItem(FourCC(d.relic), GetUnitX(h.unit), GetUnitY(h.unit)))
+            Gear.reward(h, d.relic)
         end
         s.dead = true
         game.say("|cffffcc00" .. d.boss.dead .. " Keeper's boon: " .. BOON_POINTS .. " attribute points and "
@@ -327,10 +290,13 @@ do
         if not s.boss then
             if not kit.anyHero(x, y, 750) then return end
             local n = #game.party
-            s.boss = kit.creature({ b.id, b.health + math.floor(b.health * 0.55) * n, b.damage + 4 * n }, x, y + 250)
+            s.boss = kit.creature({ b.id, b.health + math.floor(b.health * 0.55) * n, b.damage + 4 * n }, x, y + 250,
+                nil, nil, d.order + 2)
+            Music.boss(s.boss)
             SetUnitScale(s.boss, b.scale, b.scale, b.scale)
             BlzSetUnitName(s.boss, b.name)
-            s.called, s.dim, s.dimmed, s.slam = false, 12, false, 6
+            s.called, s.dim, s.dimmed = false, 12, false
+            if b.slams then Hazard.add(s.boss, 0.28, 14, "The ground splits under your feet. Move!") end
             game.say("|cffff8040" .. b.words .. "|r")
         elseif not kit.alive(s.boss) then
             s.boss = nil
@@ -349,7 +315,6 @@ do
     end
 
     function Dungeons.tick()
-        tickHazards()
         for _, d in ipairs(DUNGEONS) do
             local s = state[d.key]
             if s.left and not s.open then
@@ -365,9 +330,29 @@ do
         end
     end
 
+    function Dungeons.pack()
+        local list = {}
+        for _, d in ipairs(DUNGEONS) do
+            if state[d.key].dead then list[#list + 1] = "d_" .. d.key end
+        end
+        return list
+    end
+
+    function Dungeons.restore(set)
+        for _, d in ipairs(DUNGEONS) do
+            local s = state[d.key]
+            if set["d_" .. d.key] and not s.dead then
+                s.entered, s.open, s.dead = true, true, true
+                for _, p in ipairs(s.parts) do p.thing.off = true end
+                game.openGate(d.order)
+                Fog.clear(d.key)
+                local x, y = room(d, "Throne")
+                stair(x, y + 420, "Stair up", function() up(d) end)
+            end
+        end
+    end
+
     function Dungeons.reset()
-        for _, h in ipairs(hazards) do DestroyEffect(h.mark) end
-        hazards = {}
         for _, s in pairs(state) do s.boss = nil end
         game.setLight(game.LIGHT)
     end
@@ -407,7 +392,7 @@ do
                     Interact.pull(chest.lever)
                     SetTextTagText(chest.tag, "Emptied", 0.024)
                     for i, h in ipairs(game.party) do
-                        UnitAddItem(h.unit, CreateItem(FourCC(d.cache[math.fmod(i, #d.cache) + 1]), GetUnitX(h.unit), GetUnitY(h.unit)))
+                        Gear.reward(h, d.cache[math.fmod(i, #d.cache) + 1])
                     end
                     game.say("The chest gives up something for each of you.")
                 end)

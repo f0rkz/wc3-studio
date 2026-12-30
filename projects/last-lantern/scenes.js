@@ -72,8 +72,13 @@ module.exports = layout => {
   put('LOch', 512, -3840); stack(704, -3904, 'LTcr', 'LTbs');        // by the smithy
   graveyard(-1664, -1408, 3, 2);                                     // the keepers' graves
 
-  // ---- the barrow: two grave plots either side of the way in
-  graveyard(-4288, -4032, 2, 3); graveyard(-3520, -4032, 2, 3);
+  // ---- the barrow, underground: a ring of stone columns to fight around, open in the middle and behind them,
+  // and graves along the far wall
+  for (let i = 0; i < 8; i++) {
+    const a = (i + 0.5) * Math.PI / 4;
+    put('YSco', Math.round(1024 + 640 * Math.cos(a)), Math.round(-27264 + 640 * Math.sin(a)));
+  }
+  row('LOgr', [640, -26364], [1408, -26364], 4);
 
   // ---- Ferry Landing
   row('LTbr', [-7488, -4160], [-7232, -4160], 3);

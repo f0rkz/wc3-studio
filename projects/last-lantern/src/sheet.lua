@@ -90,6 +90,7 @@ do
         w.shown = not w.shown
         if w.shown then
             Spells.close(GetPlayerId(p))
+            Gear.close(GetPlayerId(p))
             Lore.close(GetPlayerId(p))
         end
         refresh(w)
@@ -149,7 +150,8 @@ do
         local t = CreateTrigger()
         TriggerRegisterUnitEvent(t, h.unit, EVENT_UNIT_SELECTED)
         TriggerAddAction(t, function()
-            if GetTriggerPlayer() == h.owner then
+            local w = windows[GetPlayerId(h.owner)]
+            if w and GetTriggerPlayer() == h.owner then
                 w.hero = h
                 refresh(w)
             end
@@ -164,7 +166,7 @@ do
             if level > h.level then
                 h.points = h.points + PER_LEVEL * (level - h.level)
                 h.level = level
-                DisplayTimedTextToPlayer(h.owner, 0, 0, 8, "|cffffcc00" .. GetUnitName(h.unit)
+                Notice.tell(h.owner, "|cffffcc00" .. GetUnitName(h.unit)
                     .. " reached level " .. level .. ". Press K to spend your points.|r")
             end
         end

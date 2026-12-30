@@ -7,7 +7,7 @@
     "slot": 0,
     "order": "holybolt",
     "target": "unit",
-    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "targets": "friend,self,enemy,neutral,ground,air,organic,vuln,invu",
     "range": 700,
     "mana": [
       30,
@@ -20,9 +20,9 @@
       6
     ],
     "tips": [
-      "Heals one ally, or yourself, for 150.",
-      "Heals one ally, or yourself, for 250.",
-      "Heals one ally, or yourself, for 350."
+      "Heals one ally, or yourself, for 150. Cast on an undead creature, burns it for 150.",
+      "Heals one ally, or yourself, for 250. Cast on an undead creature, burns it for 250.",
+      "Heals one ally, or yourself, for 350. Cast on an undead creature, burns it for 350."
     ]
   },
   {
@@ -47,9 +47,9 @@
       15
     ],
     "tips": [
-      "Allies in the circle regain 25 health a second for 8 seconds.",
-      "Allies in the circle regain 40 health a second for 8 seconds.",
-      "Allies in the circle regain 55 health a second for 8 seconds."
+      "Allies in the circle regain 25 health a second for 8 seconds. Undead in the circle burn for as much.",
+      "Allies in the circle regain 40 health a second for 8 seconds. Undead in the circle burn for as much.",
+      "Allies in the circle regain 55 health a second for 8 seconds. Undead in the circle burn for as much."
     ]
   },
   {
@@ -96,7 +96,7 @@
       90
     ],
     "tips": [
-      "Allies in the circle regain 500 health, and fallen heroes there get back up."
+      "Allies in the circle regain 500 health, and fallen heroes there get back up. Undead there take 400 damage."
     ]
   },
   {

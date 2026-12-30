@@ -24,6 +24,35 @@ do
     function Drowned.found() return found end
     function Drowned.bell() return bellRaised end
 
+    function Drowned.pack()
+        local list = {}
+        if drained then list[#list + 1] = "drown" end
+        if bossDead then list[#list + 1] = "ferry" end
+        if beaconLit then list[#list + 1] = "chapel" end
+        return list
+    end
+
+    function Drowned.restore(set)
+        if not (set.drown or set.chapel) then return end
+        drained = true
+        for _, w in ipairs(winches) do
+            w.turned, w.thing.off = true, true
+            Interact.pull(w.lever)
+            SetTextTagText(w.tag, "Turned", 0.024)
+        end
+        game.openGate(GATE_FLOOD)
+        bossDead = set.ferry or set.chapel or false
+        if not set.chapel then return end
+        beaconLit = true
+        Fog.clear("drowned")
+        local x, y = at("chapel")
+        SetTextTagText(beaconTag, "Lit beacon", 0.024)
+        Beacon.light(x, y + 450)
+        game.flare(x, y + 450, 1500)
+        game.standingTorch(x - 120, y + 450)
+        game.standingTorch(x + 120, y + 450)
+    end
+
     local function mob(x, y, dead, lurkers)
         local units = {}
         for i = 1, dead do
@@ -74,6 +103,7 @@ do
         local x, y = at("chapel")
         y = y + 450
         SetTextTagText(beaconTag, "Lit beacon", 0.024)
+        Beacon.light(x, y, true)
         game.flare(x, y, 1500)
         game.standingTorch(x - 120, y)
         game.standingTorch(x + 120, y)
@@ -102,18 +132,25 @@ do
             if not boss and kit.anyHero(x, y, 700) then
                 local n = #game.party
                 boss = kit.creature({ "nmrm", 2200 + 1300 * n, 36 + 4 * n }, x, y + 150)
+                Music.boss(boss)
                 SetUnitScale(boss, 2.4, 2.4, 2.4)
                 BlzSetUnitName(boss, "The Ferryman")
-                boss = { unit = boss, called = false }
+                Hazard.add(boss, 0.25, 10, "The water heaves under your feet. Move!")
+                Hazard.pools(boss, 12, "Black water wells up where you stand. Get out of it and stay out!")
+                boss = { unit = boss, called = false, again = false }
                 game.say("|cffff8040Something hauls itself out of the chapel pool. The Ferryman wants his fare.|r")
             elseif boss and not kit.alive(boss.unit) then
                 boss, bossDead = nil, true
                 Chapter.reward(300)
-                game.say("|cffffcc00The Ferryman sinks. Right-click the chapel brazier while someone carries the lantern.|r")
+                game.say("|cffffcc00The Ferryman sinks. Right-click the chapel brazier while someone carries the Spirit Flame.|r")
             elseif boss and not boss.called and GetWidgetLife(boss.unit) < BlzGetUnitMaxHP(boss.unit) / 2 then
                 boss.called = true
                 mob(x, y - 200, #game.party + 1, 0)
                 game.say("The Ferryman calls his passengers up.")
+            elseif boss and boss.called and not boss.again and GetWidgetLife(boss.unit) < BlzGetUnitMaxHP(boss.unit) / 4 then
+                boss.again = true
+                mob(x, y - 200, #game.party, 2)
+                game.say("The deep ones answer the Ferryman.")
             end
         end
     end
@@ -190,9 +227,9 @@ do
         Interact.add(cx, cy + 450, function(h)
             if beaconLit then return end
             if not bossDead then game.say("The chapel brazier will not take a flame while the Ferryman lives.")
-            elseif not game.carried() then game.say("The brazier needs the lantern's flame.")
+            elseif not game.carried() then game.say("The brazier needs the Spirit Flame.")
             else light() end
-        end)
+        end).click = 420
         beaconTag = game.label(cx, cy + 580, "Dead beacon")
         game.label(-12800, -2850, "The flood gate")
 

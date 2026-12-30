@@ -1,0 +1,58 @@
+# Patch notes
+
+## v0.85
+
+Everything since v0.60, built from the first group playtest. **Not yet tested in game**, so please report what
+breaks. Use the same version for everyone in the game.
+
+### Gear, loot and the bag
+- New bag and equipment window (**I**): seven slots (head, chest, legs, gloves, cloak, weapon, offhand) and 24 cells.
+- Five rarities: Common, Uncommon, Rare, Epic and Legendary, with 16 random bonuses. Rarer pieces carry more.
+- Spell gear for each class adds spell power or shortens cooldowns.
+- Weapons can only be used by their own class.
+- Offhands differ: shields and books, orbs for the Mage, and flame, frost or silver arrows for the Scout.
+- Loot lies on the ground with a coloured name. Each drop is yours alone; **right-click** it to pick it up.
+- **Drop** in the bag puts an item on the ground for a friend. `-loot` switches to the classic loot models.
+- The six item slots are now a hot bar that you stage supplies into from the bag.
+
+### Heroes
+- The lantern is now the **Spirit Flame**, a captured spirit that circles whoever carries it. It sits in the offhand,
+  and **Set flame** leaves it on the ground.
+- Paladin: Mend, Vigil and Daybreak now also harm the undead. Vigil draws its circle on the ground.
+- A gravestone marks where a hero fell.
+
+### Villages and gold
+- Waystones let you travel between villages you have reached.
+- Hire soldiers at five camps. Area heals and protections reach them.
+- Traders sell supplies, plain gear and sealed chests.
+- The **Scroll of Homecoming** returns you to the last village you visited.
+- Inns no longer offer a rest while you are still Well Rested.
+
+### World
+- Obelisk beacons that erupt into flame when lit.
+- The Grave Warden now fights in a stone barrow with columns, entered by a crypt door at the open grave.
+- Dungeons are entered through cave mouths instead of levers.
+- A lake by Ferry Landing, and a corrupted graveyard where the undead rise at Emberfast.
+
+### Balance
+- Creatures and bosses grow with the party's level.
+- The Tunnel Warden's slam now takes a share of your health, with a longer warning.
+- The Ferryman has ground slams, pools of black water and a second summons.
+
+### Saving
+- Your hero and the story are saved on your own computer, separately for each class, and saving is automatic.
+- Choose the same class in a later game to carry on. `-save` saves now; `-fresh` starts over.
+- If a player leaves, their hero and gold pass to someone who stayed.
+
+### Story, sound and interface
+- An opening tour of the valley (**Esc** skips it) and a title card before you choose a hero.
+- Original music for regions, fights and bosses, fading between tracks. `-music off` silences it.
+- Notices appear top right instead of in chat, and important messages arrive as letters.
+- Heroes cannot be hurt during cutscenes.
+
+### Fixes
+- Gates can no longer be destroyed.
+- The barrow beacon was hidden inside forest and can now be found.
+- All players start on one team, so there is no player-versus-player.
+- Fog should now lift when an area is cleared. The cause was not confirmed.
+- Menus from people standing close together no longer open at once.

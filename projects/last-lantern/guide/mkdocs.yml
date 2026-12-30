@@ -1,0 +1,22 @@
+site_name: "The Last Lantern: Player's Guide"
+site_description: A co-op adventure into the fog, for Warcraft III Reforged.
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: black
+    accent: amber
+markdown_extensions:
+  - admonition
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Heroes and spells: heroes.md
+  - Gear and supplies: gear.md
+  - The valley: valley.md
+  - Quests: quests.md
+  - Hints: hints.md
+  - Patch notes: patch-notes.md

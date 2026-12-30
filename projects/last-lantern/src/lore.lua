@@ -75,7 +75,7 @@ do
     local function makeWindow(p)
         local w = { owner = p, shown = false, entries = {}, tab = "quests" }
         w.open = Sheet.button(BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0.11, 0.03, "Journal (J)", toggle)
-        BlzFrameSetAbsPoint(w.open, FRAMEPOINT_TOPLEFT, 0.0, 0.38)
+        BlzFrameSetAbsPoint(w.open, FRAMEPOINT_TOPLEFT, 0.0, 0.37)
         w.panel = Sheet.panel(0.52, 0.40)
         w.total = Sheet.text(w.panel, 0.035, 0.035, 0.20, "")
         w.more = Sheet.button(w.panel, 0.09, 0.028, "More", function(who)

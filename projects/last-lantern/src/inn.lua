@@ -21,7 +21,8 @@ do
                 Dice.set(u, "rested", true, RESTED)
             end
         end
-        DisplayTimedTextToPlayer(p, 0, 0, 12, "|cffffcc00You sleep soundly and wake restored. Well Rested: "
+        windows[GetPlayerId(p)].told = false
+        Notice.tell(p, "|cffffcc00You sleep soundly and wake restored. Well Rested: "
             .. "+1 to attack rolls and spell saves for 10 minutes.|r")
     end
 
@@ -59,13 +60,19 @@ do
     function Inn.tick()
         for _, p in ipairs(game.players) do
             local w = windows[GetPlayerId(p)]
-            local at = nil
+            local at, rested = nil, false
             for _, inn in ipairs(inns) do
                 for _, h in ipairs(game.party) do
                     if h.owner == p and not h.dead and game.near(GetUnitX(h.unit), GetUnitY(h.unit), inn.x, inn.y, REACH) then
-                        at = inn
+                        -- no second rest while the first still holds
+                        if Dice.has(h.unit, "rested") then rested = true else at = inn end
                     end
                 end
+            end
+            -- said once for each rest, then the door is just a door
+            if rested and not at and not w.told then
+                w.told = true
+                Notice.tell(p, "You are still well rested.")
             end
             if at and w.inn ~= at then
                 w.inn = at
