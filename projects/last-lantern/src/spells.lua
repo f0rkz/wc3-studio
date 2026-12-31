@@ -20,7 +20,7 @@ do
         if not h then return end
         local mine = GetLocalPlayer() == w.owner
         local points = h.book.points
-        BlzFrameSetVisible(w.open, mine and not Cinema.running)
+        BlzFrameSetVisible(w.open, mine and not Cinema.running and not Gear.covers(id))
         BlzFrameSetVisible(w.panel, mine and w.shown and not Cinema.running)
         local kit = kitOf(h.unit)
         BlzFrameSetText(w.open, (kit and points > 0) and "|cffffcc00Spells (B) +|r" or "Spells (B)")
@@ -56,6 +56,10 @@ do
         end
         SetUnitAbilityLevel(h.unit, code, rank + 1)
         refresh(w)
+    end
+
+    function Spells.update(id)
+        if windows[id] then refresh(windows[id]) end
     end
 
     function Spells.close(id)

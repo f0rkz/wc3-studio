@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.95.1
+
+- The Character, Spells and Journal buttons no longer lie over the open bag. Their keys still work.
+
 ## v0.95
 
 - The bag shows what would change if you equipped a piece: gains in green, losses in red. Rings and trinkets are compared with both you wear.

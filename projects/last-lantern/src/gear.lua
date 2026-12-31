@@ -360,7 +360,12 @@ do
         local h = current(w)
         BlzFrameSetVisible(w.open, mine and h ~= nil and not Cinema.running)
         BlzFrameSetVisible(w.panel, mine and w.shown and h ~= nil and not Cinema.running)
-        BlzFrameSetVisible(w.down, mine and h ~= nil and h.lantern == true and not Cinema.running)
+        BlzFrameSetVisible(w.down, mine and h ~= nil and h.lantern == true and not w.shown and not Cinema.running)
+        -- the bag is wide enough to lie under the other windows' buttons, so they step aside
+        local id = GetPlayerId(w.owner)
+        Sheet.update(id)
+        Spells.update(id)
+        Lore.update(id)
         if not (w.shown and h) then return end
         BlzFrameSetText(w.title, "|cffffcc00Bag and gear|r  -  " .. Names.of(h.unit))
         for _, slot in ipairs(SLOTS) do
@@ -616,6 +621,11 @@ do
             pay(w.owner, RARITY[e.rarity].sell)
         end
         refresh(w)
+    end
+
+    function Gear.covers(id)
+        local w = windows[id]
+        return w ~= nil and w.shown
     end
 
     function Gear.close(id)

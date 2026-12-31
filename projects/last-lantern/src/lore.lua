@@ -30,7 +30,7 @@ do
 
     local function refresh(w)
         local mine = GetLocalPlayer() == w.owner and not Cinema.running
-        BlzFrameSetVisible(w.open, mine)
+        BlzFrameSetVisible(w.open, mine and not Gear.covers(GetPlayerId(w.owner)))
         BlzFrameSetVisible(w.panel, mine and w.shown)
         if not w.shown then return end
         local quests = w.tab == "quests"
@@ -68,6 +68,7 @@ do
         if w.shown then
             Sheet.close(GetPlayerId(p))
             Spells.close(GetPlayerId(p))
+            Gear.close(GetPlayerId(p))
         end
         refresh(w)
     end
@@ -121,6 +122,10 @@ do
         for id = 0, 3 do
             if windows[id] then refresh(windows[id]) end
         end
+    end
+
+    function Lore.update(id)
+        if windows[id] then refresh(windows[id]) end
     end
 
     function Lore.close(id)
