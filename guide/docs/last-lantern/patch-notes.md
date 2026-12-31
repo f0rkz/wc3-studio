@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.102
+
+- Every item has an icon that fits its name: caps, helms and crowns no longer look alike.
+
 ## v0.101
 
 - Entering the rift sets the Spirit Flame down by the entrance, so its carrier has the use of their offhand. No fog harms anyone there.

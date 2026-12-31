@@ -68,13 +68,30 @@ do
             Hvwd = { "Flame Arrows", "Frost Arrows", "Silver Arrows" },
         },
     }
-    local CLASS_ICONS = {
-        weapon = { Hmkg = "BTNStormHammer", Hpal = "BTNHumanMissileUpOne", Hjai = "BTNStaffOfTeleportation",
-            Hvwd = "BTNImprovedBows" },
-        offhand = { Hmkg = "BTNDefend", Hpal = "BTNManual", Hjai = "BTNOrbOfFrost", Hvwd = "BTNMarksmanship" },
+    -- by name: armor by its rank, and so are weapons; an offhand by its kind
+    local ICONS = {
+        head = { "BTNshoddycap", "BTNguardsmanhelmet", "BTNhoodofcunning", "BTNshatteredscourgelordscrown", "BTNcrownoftheresolutemonarch" },
+        chest = { "BTNfrailleatherarmor", "BTNsteelarmor", "BTNblackrocksteelplate", "BTNsanctifiedchestplate", "BTNdiamondadornedchestplate" },
+        gloves = { "BTNdeerskingloves", "BTNirongripgauntlets", "BTNcrusadersgauntlets", "BTNglovesoftheflamewalker", "BTNglovesofthespellbinder" },
+        legs = { "BTNwornthievesboots", "BTNrustyplatedboots", "BTNblightweaverboots", "BTNcitrineadornedboots", "BTNdeathbringersboots" },
+        cloak = { "BTNcloak", "BTNmantle", "BTNmantleofintelligence", "BTNmantleofthehighborne", "BTNdecrepitsorcerersmantle" },
+        ring = { "BTNgoldring", "BTNringlionhead", "BTNringofsacredmagic", "BTNringofthefirelands", "BTNringofholyfire" },
+        trinket = { "BTNcharm", "BTNinfectiousghoulcharm", "BTNenchantedgemstone", "BTNmoonstone", "BTNtwilightopalorb" },
     }
-    local ICONS = { head = "BTNHelmutPurple", chest = "BTNHumanArmorUpOne", gloves = "BTNGlove",
-        legs = "BTNBootsOfSpeed", cloak = "BTNCloak", ring = "BTNRingGreen", trinket = "BTNTalisman" }
+    local CLASS_ICONS = {
+        weapon = {
+            Hmkg = { "BTNhammer", "BTNhammer", "BTNstormhammer", "BTNstormhammer", "BTNhammerofthesilverhand" },
+            Hpal = { "BTNmonasterymace2", "BTNhugeflail", "BTNmonasterymace2", "BTNhugeflail", "BTNhammerofthesilverhand" },
+            Hjai = { "BTNwandoftheapprentice", "BTNstaffofpreservation", "BTNdalarandiamondstaff", "BTNstaffofjordan", "BTNstaffofarcanehunger" },
+            Hvwd = { "BTNimprovedbows", "BTNskeletalbow", "BTNdeathseekerbow", "BTNforsakenplaguebow", "BTNcoldbringersreach" },
+        },
+        offhand = {
+            Hmkg = { "BTNphalanxshield", "BTNdesecratedtowershield", "BTNthornshield" },
+            Hpal = { "BTNshieldofthescarletcrusade", "BTNmanual", "BTNperiapt1" },
+            Hjai = { "BTNcrystalball", "BTNorbofslowness", "BTNorboffrost" },
+            Hvwd = { "BTNflamingarrows", "BTNcoldarrows", "BTNrainofarrows" },
+        },
+    }
     local ATTR = { "Strength", "Agility", "Intelligence" }
     local GRADE = { "Crude", "Fine", "Keeper's", "Dawnforged", "Beaconwrought" }
     -- item is what stands for the supply on the hot bar
@@ -130,8 +147,11 @@ do
     end
 
     local function icon(e)
-        local file = e.supply and SUPPLIES[e.supply].icon
-            or (e.class and not e.focus and CLASS_ICONS[e.slot][e.class]) or ICONS[e.slot]
+        local file
+        if e.supply then file = SUPPLIES[e.supply].icon
+        elseif e.slot == "offhand" then file = CLASS_ICONS.offhand[e.class][e.attr]
+        elseif e.slot == "weapon" then file = CLASS_ICONS.weapon[e.class][e.rarity]
+        else file = ICONS[e.slot][e.rarity] end
         return "ReplaceableTextures\\CommandButtons\\" .. file .. ".blp"
     end
 
