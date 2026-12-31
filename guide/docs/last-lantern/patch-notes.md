@@ -1,5 +1,10 @@
 # Patch notes
 
+## v0.90
+
+- Name your hero: type `-name` and a name. It shows on the hero and in messages, and is saved with them.
+- The mage's Firestorm now shows its fire and her casting motion.
+
 ## v0.89
 
 - Picking up a draught or scroll you already carry now says so, with how many you have.

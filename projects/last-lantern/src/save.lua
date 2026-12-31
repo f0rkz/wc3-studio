@@ -46,10 +46,11 @@ do
             if r then ranks[#ranks + 1] = spell.id .. "." .. r end
         end
         local worn, bag = Gear.pack(h)
-        local fields = { "L1", classOf(h.unit), GetHeroLevel(h.unit), GetHeroXP(h.unit),
+        local fields = { "L2", classOf(h.unit), GetHeroLevel(h.unit), GetHeroXP(h.unit),
             GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD), h.points,
             h.spent.str, h.spent.agi, h.spent.int, h.spent.resolve, h.book.points,
-            table.concat(ranks, ","), worn, bag, table.concat(progress(), ",") }
+            table.concat(ranks, ","), worn, bag, table.concat(progress(), ","),
+            Names.pack(h.unit) }
         for i, v in ipairs(fields) do
             if v == "" then fields[i] = "-" end
         end
@@ -60,7 +61,8 @@ do
     local function decode(data)
         local f = {}
         for part in string.gmatch(data, "[^/]+") do f[#f + 1] = part end
-        if #f ~= 16 or f[1] ~= "L1" then return nil end
+        -- L1 is from before heroes could be named
+        if not (f[1] == "L1" and #f == 16 or f[1] == "L2" and #f == 17) then return nil end
         local sum = table.remove(f)
         if tostring(checksum(table.concat(f, "/"))) ~= sum then return nil end
         for i, v in ipairs(f) do
@@ -101,7 +103,7 @@ do
             if h.saver == h.owner and h.restored then
                 local worn, bag = Gear.pack(h)
                 local level = GetHeroLevel(h.unit)
-                local kit = table.concat({ worn, bag, h.points, h.book.points }, "/")
+                local kit = table.concat({ worn, bag, h.points, h.book.points, Names.pack(h.unit) }, "/")
                 local was = seen[h]
                 seen[h] = { story = story, level = level, kit = kit }
                 if was and (was.story ~= story or was.level ~= level or was.kit ~= kit) then
@@ -180,10 +182,11 @@ do
             SetUnitAbilityLevel(u, code, tonumber(rank))
         end
         Gear.unpack(h, f[13], f[14])
+        if f[16] then Names.unpack(u, f[16]) end
         for flag in string.gmatch(f[15], "[^,]+") do world[flag] = true end
         SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
         SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
-        game.say(GetUnitName(u) .. " returns at level " .. GetHeroLevel(u) .. ".")
+        game.say(Names.of(u) .. " returns at level " .. GetHeroLevel(u) .. ".")
     end
 
     -- once everyone has chosen: true when there was progress to bring back
