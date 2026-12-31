@@ -10,21 +10,23 @@ do
     local AREA = { 22784, 12288, 29184, 24576 }         -- the dungeon rect in layout.json
     local ROOMS = { "riftA", "riftB", "riftC", "riftD", "riftE" }
 
-    -- each pack: the rank and file, the second kind, and the champion that leads them
-    local PACKS = {
-        { "nfel", 600, 30 }, { "ndqn", 700, 34 }, { "nfgu", 1100, 40 },
-        { "nvdw", 850, 32 }, { "nsth", 700, 38 }, { "nvdg", 1200, 42 },
-        { "npfl", 750, 34 }, { "nsty", 500, 30 }, { "nbal", 1300, 46 },
+    -- what may be waiting, by weight class; every creature is drawn on its own when the rift opens
+    local POOLS = {
+        grunt = { health = 650, damage = 32,
+            "nfel", "npfl", "ndqn", "nsth", "nsty", "nsts", "nstl", "nvdl", "nvdw", "ugho", "ucry", "uske",
+            "nska", "nskf", "nskm", "nzom", "ngh1", "ngh2", "unec", "uban", "nwlg", "nssp", "nwen", "ndtw" },
+        brute = { health = 1200, damage = 42, "nfgu", "nvdg", "uabo", "nskg", "nsgg", "nogm", "ntrt" },
+        champion = { health = 1300, damage = 46, "nbal", "ninf", "nfgu", "nvdg", "uabo", "nskg", "nsgg" },
     }
     local BOSSES = {
         { id = "ninf", name = "The Burning Colossus", health = 4200, damage = 52, scale = 2.2, slam = 0.34,
-            minion = 1, words = "The floor splits, and something built of fire stands up out of it." },
+            words = "The floor splits, and something built of fire stands up out of it." },
         { id = "nbal", name = "The Herald of Ruin", health = 3800, damage = 56, scale = 2.0, slam = 0.28, pools = true,
-            minion = 7, words = "'You paid to come here,' says the Herald. 'You will pay to leave.'" },
+            words = "'You paid to come here,' says the Herald. 'You will pay to leave.'" },
         { id = "ndqn", name = "The Mistress of Chains", health = 3400, damage = 50, scale = 2.2, slam = 0.26, pools = true,
-            minion = 2, words = "Chains drag across stone. 'More of you,' she says. 'How generous.'" },
+            words = "Chains drag across stone. 'More of you,' she says. 'How generous.'" },
         { id = "nvdg", name = "The Hollow Maw", health = 4600, damage = 48, scale = 2.1, slam = 0.3,
-            minion = 4, words = "The dark at the end of the hall opens its mouth." },
+            words = "The dark at the end of the hall opens its mouth." },
     }
 
     local game, kit
@@ -73,18 +75,37 @@ do
         if words then game.say(words) end
     end
 
+    local function draw(weight)
+        local pool = POOLS[weight]
+        return { id = pool[GetRandomInt(1, #pool)], weight = weight }
+    end
+
+    -- who stands in each room, rolled as the rift is opened
+    local function muster()
+        local rooms = {}
+        for i = 1, #ROOMS do
+            local room = {}
+            for k = 1, 3 + #game.party + math.floor(i / 2) do
+                room[k] = draw(math.fmod(k, 3) == 0 and "brute" or "grunt")
+            end
+            room.champion = draw("champion")
+            rooms[i] = room
+        end
+        return rooms
+    end
+
     local function open()
         close()
         run = { room = 1, units = {}, pack = nil, boss = nil, master = BOSSES[GetRandomInt(1, #BOSSES)],
-            done = false, calls = 0 }
+            done = false, calls = 0, rooms = muster() }
         enter()
         game.say("|cffff4040The rift takes you. Fall here and it closes.|r")
     end
 
     -- the kind goes in as a table, so that a tough one of the rank and file is not treated as a boss
-    local function spawn(kind, x, y, health, damage)
-        local u = kit.creature({ PACKS[kind][1], math.floor(PACKS[kind][2] * health),
-            math.floor(PACKS[kind][3] * damage) }, x, y)
+    local function spawn(mob, x, y, health, damage)
+        local pool = POOLS[mob.weight]
+        local u = kit.creature({ mob.id, math.floor(pool.health * health), math.floor(pool.damage * damage) }, x, y)
         run.units[#run.units + 1] = u
         return u
     end
@@ -93,13 +114,12 @@ do
     local function wake(i)
         local x, y = at(ROOMS[i])
         local hard = 1.2 + 0.15 * (i - 1)
-        local first = math.fmod(GetRandomInt(0, 2), 3) * 3
         local pack = {}
-        for k = 1, 3 + #game.party + math.floor(i / 2) do
-            pack[#pack + 1] = spawn(first + (math.fmod(k, 3) == 0 and 2 or 1),
-                x - 360 + 180 * math.fmod(k, 5), y - 180 + 180 * math.floor((k - 1) / 5), hard, 1.2)
+        for k, mob in ipairs(run.rooms[i]) do
+            pack[#pack + 1] = spawn(mob, x - 360 + 180 * math.fmod(k, 5), y - 180 + 180 * math.floor((k - 1) / 5),
+                hard, 1.2)
         end
-        local champion = spawn(first + 3, x, y + 320, hard * 2.5, 1.5)
+        local champion = spawn(run.rooms[i].champion, x, y + 320, hard * 2.5, 1.5)
         SetUnitScale(champion, 1.5, 1.5, 1.5)
         BlzSetUnitName(champion, "Rift Champion")
         if i >= 3 then Hazard.add(champion, 0.22, 12, "The champion brings its weight down. Move!") end
@@ -143,7 +163,7 @@ do
             local share = GetWidgetLife(run.boss) / BlzGetUnitMaxHP(run.boss)
             if run.calls < 2 and share < (run.calls == 0 and 0.66 or 0.33) then
                 run.calls = run.calls + 1
-                for k = 1, #game.party + 3 do spawn(b.minion, x - 450 + k * 130, y - 300, 1.5, 1.3) end
+                for k = 1, #game.party + 3 do spawn(draw("grunt"), x - 450 + k * 130, y - 300, 1.5, 1.3) end
                 game.say(b.name .. " calls for help.")
                 if run.calls == 2 then
                     SetUnitMoveSpeed(run.boss, GetUnitDefaultMoveSpeed(run.boss) + 80)

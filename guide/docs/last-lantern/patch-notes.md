@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.99
+
+- The rift's creatures are different every time: each one is drawn on its own when the rift opens, from demons, the dead and worse.
+
 ## v0.98
 
 - Heals are rolled: one in ten is a critical and heals twice as much.
