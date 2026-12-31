@@ -230,11 +230,21 @@ do
     end
 
     -- 1 is thin, 2 is thick. A patch's weather is made the first time it is needed.
-    local function paint(b, on)
-        b.blight = on
-        local area = Rect(b.left, b.bottom, b.left + b.size, b.bottom + b.size)
-        SetBlightRect(Player(PLAYER_NEUTRAL_AGGRESSIVE), area, on)
-        RemoveRect(area)
+    -- Decided point by point, on the grid blight is laid on, so that light cuts a round hole.
+    local BLIGHT_STEP = 128
+    local function paint(b)
+        b.points = b.points or {}
+        local k = 0
+        for x = b.left, b.left + b.size - 1, BLIGHT_STEP do
+            for y = b.bottom, b.bottom + b.size - 1, BLIGHT_STEP do
+                k = k + 1
+                local on = darkness(x, y) >= 0
+                if b.points[k] ~= on then
+                    b.points[k] = on
+                    SetBlightPoint(Player(PLAYER_NEUTRAL_AGGRESSIVE), x, y, on)
+                end
+            end
+        end
     end
 
     local function showBank(b, level)
@@ -294,7 +304,7 @@ do
             local level = 2
             if d < 80 then level = 0 elseif d < FADE then level = 1 end
             if blight then
-                if b.blight ~= (level > 0) then paint(b, level > 0) end
+                paint(b)
             elseif level ~= b.level then showBank(b, level) end
         end
     end
