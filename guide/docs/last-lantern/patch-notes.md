@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.103
+
+- The rift is dressed for whoever holds it: each of the twelve themes has its own floor and set pieces.
+
 ## v0.102.2
 
 - Waking after a wipe now runs by itself, so a fault elsewhere cannot leave the party dead.

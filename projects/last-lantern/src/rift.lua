@@ -124,6 +124,7 @@ do
         if not run then return end
         for _, u in ipairs(run.units) do RemoveUnit(u) end
         run, way.off = nil, true
+        RiftDress.off()
         -- never left behind in a closed rift
         local x, y = at("camp")
         game.recall(x, y + 100)
@@ -167,6 +168,7 @@ do
         local theme = deal()
         run = { room = 1, units = {}, pack = nil, boss = nil, theme = theme, master = theme.boss,
             done = false, calls = 0, rooms = muster(theme) }
+        RiftDress.on(game.places, theme.name)
         enter()
         game.say("|cffff4040The rift takes you to " .. theme.name .. ". Fall here and it closes.|r")
     end
