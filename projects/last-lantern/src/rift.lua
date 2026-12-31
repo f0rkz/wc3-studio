@@ -10,23 +10,71 @@ do
     local AREA = { 22784, 12288, 29184, 24576 }         -- the dungeon rect in layout.json
     local ROOMS = { "riftA", "riftB", "riftC", "riftD", "riftE" }
 
-    -- what may be waiting, by weight class; every creature is drawn on its own when the rift opens
-    local POOLS = {
-        grunt = { health = 650, damage = 32,
-            "nfel", "npfl", "ndqn", "nsth", "nsty", "nsts", "nstl", "nvdl", "nvdw", "ugho", "ucry", "uske",
-            "nska", "nskf", "nskm", "nzom", "ngh1", "ngh2", "unec", "uban", "nwlg", "nssp", "nwen", "ndtw" },
-        brute = { health = 1200, damage = 42, "nfgu", "nvdg", "uabo", "nskg", "nsgg", "nogm", "ntrt" },
-        champion = { health = 1300, damage = 46, "nbal", "ninf", "nfgu", "nvdg", "uabo", "nskg", "nsgg" },
-    }
-    local BOSSES = {
-        { id = "ninf", name = "The Burning Colossus", health = 4200, damage = 52, scale = 2.2, slam = 0.34,
-            words = "The floor splits, and something built of fire stands up out of it." },
-        { id = "nbal", name = "The Herald of Ruin", health = 3800, damage = 56, scale = 2.0, slam = 0.28, pools = true,
-            words = "'You paid to come here,' says the Herald. 'You will pay to leave.'" },
-        { id = "ndqn", name = "The Mistress of Chains", health = 3400, damage = 50, scale = 2.2, slam = 0.26, pools = true,
-            words = "Chains drag across stone. 'More of you,' she says. 'How generous.'" },
-        { id = "nvdg", name = "The Hollow Maw", health = 4600, damage = 48, scale = 2.1, slam = 0.3,
-            words = "The dark at the end of the hall opens its mouth." },
+    -- health and damage go by weight, so that no theme is the easy one
+    local WEIGHTS = { grunt = { health = 650, damage = 32 }, brute = { health = 1200, damage = 42 },
+        champion = { health = 1300, damage = 46 } }
+    -- every opening is one faction, with a master of its own
+    local THEMES = {
+        { name = "the Scourge",
+            grunt = { "ugho", "uske", "nska", "nzom", "ucry", "unec" },
+            brute = { "uabo", "nskg" }, champion = { "uabo", "nskg", "nrvd" },
+            boss = { id = "Uear", name = "Arthas, the Fallen Prince", health = 4000, damage = 52, scale = 1.7, slam = 0.3,
+                words = "'You are late,' says the prince. 'They are already mine.'" } },
+        { name = "the Burning Legion",
+            grunt = { "nfel", "npfl", "ndqn", "nerw", "ners", "nvdl" },
+            brute = { "nfgu", "nvdg" }, champion = { "nbal", "ninf", "nfgu" },
+            boss = { id = "Uwar", name = "Archimonde", health = 4000, damage = 52, scale = 1.2, slam = 0.34, pools = true,
+                words = "The sky that is not there turns green. Archimonde looks down." } },
+        { name = "the Sunken Court of the naga",
+            grunt = { "nmyr", "nnsw", "nmpe", "nnmg", "nmsc" },
+            brute = { "nnrg", "nsel" }, champion = { "nnrg", "nsel", "nsnp" },
+            boss = { id = "Hvsh", name = "Lady Vashj", health = 4000, damage = 52, scale = 1.7, slam = 0.26, pools = true,
+                words = "'Intruders,' says Vashj. 'The deep will have you.'" } },
+        { name = "the Nerubian Deeps",
+            grunt = { "nnwa", "nnwl", "nnwr", "nspr", "nspd", "ucry" },
+            brute = { "nnws", "nsgt" }, champion = { "nnws", "nnwq", "nsgt" },
+            boss = { id = "Uanb", name = "Anub'arak", health = 4000, damage = 52, scale = 1.7, slam = 0.34,
+                words = "Something vast unfolds its legs. Anub'arak was waiting." } },
+        { name = "the Blood Horde",
+            grunt = { "nchg", "nchw", "ogru", "otbk" },
+            brute = { "nogl", "ogru" }, champion = { "nogl", "nsoc" },
+            boss = { id = "Opgh", name = "Grom, the Blood-Cursed", health = 4000, damage = 52, scale = 1.7, slam = 0.3,
+                words = "Grom lifts his axe, and his eyes are burning." } },
+        { name = "the Frozen Waste",
+            grunt = { "nitr", "nits", "nitt", "nith", "nrvi" },
+            brute = { "nwnr", "nrvs" }, champion = { "nwna", "nrvs", "nitw" },
+            boss = { id = "Uktl", name = "Kel'Thuzad", health = 4000, damage = 52, scale = 1.7, slam = 0.26, pools = true,
+                words = "'Cold,' says the lich. 'You will grow used to it.'" } },
+        { name = "the Furnace",
+            grunt = { "nrvf", "nbdw", "ngrk", "ngst", "nwzr" },
+            brute = { "nggr", "nwrg" }, champion = { "nggr", "nrvf", "nwrg" },
+            boss = { id = "Nfir", name = "The Firelord", health = 4000, damage = 52, scale = 1.8, slam = 0.3, pools = true,
+                words = "The floor melts into a face. The Firelord rises out of it." } },
+        { name = "the Betrayed Glade",
+            grunt = { "nsty", "nsts", "nstl", "nsth", "nsat" },
+            brute = { "nfra", "nsth" }, champion = { "nfra", "nwen" },
+            boss = { id = "Eevi", name = "Illidan the Betrayer", health = 4000, damage = 52, scale = 1.7, slam = 0.28,
+                words = "'You are not prepared to be here,' says the Betrayer." } },
+        { name = "the Dreadlord's Parlour",
+            grunt = { "nzom", "ngh1", "ngh2", "uban", "nrvd" },
+            brute = { "uabo", "nfgb" }, champion = { "nfgb", "nrvd", "nfgl" },
+            boss = { id = "Uvar", name = "Varimathras", health = 4000, damage = 52, scale = 1.7, slam = 0.28, pools = true,
+                words = "'Do sit down,' says Varimathras. 'Nobody leaves hungry. Nobody leaves.'" } },
+        { name = "the Wild Hunt",
+            grunt = { "nwlg", "nqb1", "nqb2", "nrzt", "nqbh" },
+            brute = { "nowk", "nqb4" }, champion = { "nowk", "nqb4", "ncnk" },
+            boss = { id = "Orex", name = "Rexxar", health = 4000, damage = 52, scale = 1.7, slam = 0.3,
+                words = "Rexxar whistles, and the whole wood answers." } },
+        { name = "the Outlaw Hold",
+            grunt = { "nban", "nrog", "nass", "nenf", "ngna" },
+            brute = { "nbld", "ngnb" }, champion = { "nbld", "nenf", "ngnv" },
+            boss = { id = "Hlgr", name = "Lord Garithos", health = 4000, damage = 52, scale = 1.7, slam = 0.3,
+                words = "'Filth in my hall,' says Garithos. 'Kill them.'" } },
+        { name = "the Drowned Shoals",
+            grunt = { "nmrl", "nmrr", "nmfs", "nlpd", "nlsn", "nlpr" },
+            brute = { "nmrm", "nlkl" }, champion = { "nmrm", "nlkl", "nsnp" },
+            boss = { id = "Nngs", name = "The Sea Witch", health = 4000, damage = 52, scale = 1.7, slam = 0.26, pools = true,
+                words = "The water stands up, and there is a woman in it." } },
     }
 
     local game, kit
@@ -75,20 +123,33 @@ do
         if words then game.say(words) end
     end
 
-    local function draw(weight)
-        local pool = POOLS[weight]
+    local deck, last = {}, nil    -- themes not yet seen this time round
+
+    -- no theme, and so no master, comes back until all have had their turn
+    local function deal()
+        if #deck == 0 then
+            for i = 1, #THEMES do
+                if i ~= last then deck[#deck + 1] = i end
+            end
+        end
+        last = table.remove(deck, GetRandomInt(1, #deck))
+        return THEMES[last]
+    end
+
+    local function draw(theme, weight)
+        local pool = theme[weight]
         return { id = pool[GetRandomInt(1, #pool)], weight = weight }
     end
 
     -- who stands in each room, rolled as the rift is opened
-    local function muster()
+    local function muster(theme)
         local rooms = {}
         for i = 1, #ROOMS do
             local room = {}
             for k = 1, 3 + #game.party + math.floor(i / 2) do
-                room[k] = draw(math.fmod(k, 3) == 0 and "brute" or "grunt")
+                room[k] = draw(theme, math.fmod(k, 3) == 0 and "brute" or "grunt")
             end
-            room.champion = draw("champion")
+            room.champion = draw(theme, "champion")
             rooms[i] = room
         end
         return rooms
@@ -96,15 +157,16 @@ do
 
     local function open()
         close()
-        run = { room = 1, units = {}, pack = nil, boss = nil, master = BOSSES[GetRandomInt(1, #BOSSES)],
-            done = false, calls = 0, rooms = muster() }
+        local theme = deal()
+        run = { room = 1, units = {}, pack = nil, boss = nil, theme = theme, master = theme.boss,
+            done = false, calls = 0, rooms = muster(theme) }
         enter()
-        game.say("|cffff4040The rift takes you. Fall here and it closes.|r")
+        game.say("|cffff4040The rift takes you to " .. theme.name .. ". Fall here and it closes.|r")
     end
 
     -- the kind goes in as a table, so that a tough one of the rank and file is not treated as a boss
     local function spawn(mob, x, y, health, damage)
-        local pool = POOLS[mob.weight]
+        local pool = WEIGHTS[mob.weight]
         local u = kit.creature({ mob.id, math.floor(pool.health * health), math.floor(pool.damage * damage) }, x, y)
         run.units[#run.units + 1] = u
         return u
@@ -153,6 +215,7 @@ do
             Music.boss(run.boss)
             SetUnitScale(run.boss, b.scale, b.scale, b.scale)
             BlzSetUnitName(run.boss, b.name)
+            BlzSetHeroProperName(run.boss, b.name)
             Hazard.add(run.boss, b.slam, 11, "The ground splits under your feet. Move!")
             if b.pools then Hazard.pools(run.boss, 13, "The floor floods under you. Keep moving!") end
             game.say("|cffff4040" .. b.words .. "|r")
@@ -163,7 +226,7 @@ do
             local share = GetWidgetLife(run.boss) / BlzGetUnitMaxHP(run.boss)
             if run.calls < 2 and share < (run.calls == 0 and 0.66 or 0.33) then
                 run.calls = run.calls + 1
-                for k = 1, #game.party + 3 do spawn(draw("grunt"), x - 450 + k * 130, y - 300, 1.5, 1.3) end
+                for k = 1, #game.party + 3 do spawn(draw(run.theme, "grunt"), x - 450 + k * 130, y - 300, 1.5, 1.3) end
                 game.say(b.name .. " calls for help.")
                 if run.calls == 2 then
                     SetUnitMoveSpeed(run.boss, GetUnitDefaultMoveSpeed(run.boss) + 80)

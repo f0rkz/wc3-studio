@@ -1,5 +1,10 @@
 # Patch notes
 
+## v0.100
+
+- Each opening of the rift is now one faction, twelve in all, each led by a master of its own. None comes back until you have seen the rest.
+- Dice now roll in the rift, both ways: your hits, Aimed Shot and the creatures' own attacks.
+
 ## v0.99
 
 - The rift's creatures are different every time: each one is drawn on its own when the rift opens, from demons, the dead and worse.
