@@ -96,10 +96,9 @@ do
     })
 
     add("Hpal", {
-        { id = "A0M5", name = "Cleanse", ranks = 3, need = 4, about = "Level 4: heal, and no fog harm",
+        { id = "A0M5", name = "Greater Mend", ranks = 3, need = 4, about = "Level 4: a great heal: 450 / 700 / 950",
           run = function(_, rank, target)
-              heal(target, 40 + 40 * rank, HEAL)
-              wear(target, "clean", true, 4 + 2 * rank, BLESS)
+              heal(target, 200 + 250 * rank, HEAL)
           end },
         { id = "A0M6", name = "Blessing", ranks = 3, need = 4, about = "Level 4: +1d4 to attack rolls",
           run = function(_, rank, target) wear(target, "bless", true, 10 + 5 * rank, BLESS) end },

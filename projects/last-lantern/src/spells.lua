@@ -1,9 +1,12 @@
 -- Spellbook: spell points spent in a window; a learned spell is an ordinary ability button.
 -- The abilities are in abilities.json; what they do when cast is written here.
-Spells = {}
+Spells = { casters = {} }
 do
     local KITS          -- the four kits, further down
     local PER_LEVEL, ROWS = 1, 8
+    -- points past a spell's top rank: each makes its harm and healing stronger and readies it sooner
+    local MASTERY, MASTERY_POWER, MASTERY_HASTE = 5, 0.10, 4
+    local CRIT_FROM = 19             -- a heal is doubled on this roll or better, on a d20
     local windows = {}        -- by player id
     local listening = false
 
@@ -32,11 +35,14 @@ do
             local s = kit and kit[i]
             local rank = s and (h.book.ranks[s.id] or 0)
             if s then
-                BlzFrameSetText(w.rows[i], "|cffffcc00" .. s.name .. "  " .. rank .. "/" .. s.ranks .. "|r|n" .. s.about)
+                local over = math.max(0, rank - s.ranks)
+                BlzFrameSetText(w.rows[i], "|cffffcc00" .. s.name .. "  " .. math.min(rank, s.ranks) .. "/" .. s.ranks
+                    .. "|r" .. (over > 0 and "  |cffc8a2ffmastery " .. over .. "/" .. MASTERY .. "|r" or "")
+                    .. "|n" .. s.about)
             else
                 BlzFrameSetText(w.rows[i], "")
             end
-            BlzFrameSetVisible(w.plus[i], s ~= nil and points > 0 and rank < s.ranks
+            BlzFrameSetVisible(w.plus[i], s ~= nil and points > 0 and rank < s.ranks + MASTERY
                 and GetHeroLevel(h.unit) >= (s.need or 1))
         end
     end
@@ -47,7 +53,7 @@ do
         local s = kit and kit[i]
         if not s or h.book.points < 1 then return end
         local rank = h.book.ranks[s.id] or 0
-        if rank >= s.ranks or GetHeroLevel(h.unit) < (s.need or 1) then return end
+        if rank >= s.ranks + MASTERY or GetHeroLevel(h.unit) < (s.need or 1) then return end
         h.book.points, h.book.ranks[s.id] = h.book.points - 1, rank + 1
         local code = FourCC(s.id)
         if rank == 0 then
@@ -124,25 +130,33 @@ do
     end
 
     local acting = nil      -- the hero whose spell is being worked out
+    local boost = 1         -- and what mastery of that spell adds to it
 
     local function after(seconds, action)
-        local timer, who = CreateTimer(), acting
+        local timer, who, with = CreateTimer(), acting, boost
         TimerStart(timer, seconds, false, function()
             DestroyTimer(timer)
-            acting = who
+            acting, boost = who, with
             action()
-            acting = nil
+            acting, boost = nil, 1
         end)
     end
 
     local function every(period, times, action)
-        local timer, left, who = CreateTimer(), times, acting
+        local timer, left, who, with = CreateTimer(), times, acting, boost
         TimerStart(timer, period, true, function()
             left = left - 1
-            acting = who
+            acting, boost = who, with
             if action() or left <= 0 then DestroyTimer(timer) end
-            acting = nil
+            acting, boost = nil, 1
         end)
+    end
+
+    local function mastery(caster, spell)
+        for _, h in ipairs(Spells.casters) do
+            if h.unit == caster then return math.max(0, (h.book.ranks[spell.id] or 0) - spell.ranks) end
+        end
+        return 0
     end
 
     -- An effect that is left to play. Destroying one at once skips to its ending, which for some
@@ -207,14 +221,19 @@ do
         end)
     end
 
+    -- every heal is rolled: a high one is a critical and doubles it
     local function heal(u, amount, art)
-        if acting then amount = amount * Gear.spells(acting) end
+        if acting then amount = amount * Gear.spells(acting) * boost end
+        local crit = Dice.on and GetRandomInt(1, 20) >= CRIT_FROM
+        if crit then amount = amount * 2 end
+        amount = math.floor(amount)
         SetWidgetLife(u, GetWidgetLife(u) + amount)
         show(art, u)
+        Dice.float(u, crit and "|cffffcc00CRIT +" .. amount .. "|r" or "|cff40ff40+" .. amount .. "|r")
     end
 
     local function hurt(caster, u, amount)
-        amount = amount * Gear.spells(caster)
+        amount = amount * Gear.spells(caster) * boost
         UnitDamageTarget(caster, u, amount, false, true, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
     end
 
@@ -425,17 +444,19 @@ do
         for _, kit in pairs(KITS) do
             for _, spell in ipairs(kit) do
                 if code == FourCC(spell.id) then
-                    acting = caster
+                    local over = mastery(caster, spell)
+                    acting, boost = caster, 1 + MASTERY_POWER * over
                     spell.run(caster, GetUnitAbilityLevel(caster, code), GetSpellTargetUnit(),
                         GetSpellTargetX(), GetSpellTargetY())
-                    acting = nil
+                    acting, boost = nil, 1
                     -- the cooldown has begun by the next moment; cut it down then
                     after(0, function()
                         local _, haste = Gear.spells(caster)
                         local left = BlzGetUnitAbilityCooldownRemaining(caster, code)
-                        if haste > 0 and left > 0 then
+                        if (haste > 0 or over > 0) and left > 0 then
                             BlzEndUnitAbilityCooldown(caster, code)
-                            BlzStartUnitAbilityCooldown(caster, code, left * (100 - haste) / 100)
+                            BlzStartUnitAbilityCooldown(caster, code,
+                                left * (100 - haste) / 100 * (100 - MASTERY_HASTE * over) / 100)
                         end
                     end)
                 end
@@ -453,6 +474,7 @@ do
     function Spells.add(h)
         h.book = { points = PER_LEVEL * GetHeroLevel(h.unit), level = GetHeroLevel(h.unit), ranks = {} }
         takeSkillPoints(h)
+        Spells.casters[#Spells.casters + 1] = h
         if not listening then
             listening = true
             local t = CreateTrigger()

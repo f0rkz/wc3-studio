@@ -1,5 +1,11 @@
 # Patch notes
 
+## v0.98
+
+- Heals are rolled: one in ten is a critical and heals twice as much.
+- Spell mastery: once a spell is at its top rank, up to five more points can go into it. Each adds 10 in 100 to its damage and healing and readies it 4 in 100 sooner.
+- The Paladin's Cleanse is now **Greater Mend**: a very large heal on a long cooldown. Points already spent carry over.
+
 ## v0.97
 
 - **Shrine of Return**, west of Emberwatch: undoes every quest, dungeon and beacon so they can be played again. Heroes keep levels, gear, gold, names and waystones. The game ends, and you start the map again.

@@ -58,6 +58,9 @@ do
         SetTextTagFadepoint(tag, 0.8)
     end
 
+    -- numbers over a head, for whatever else rolls
+    Dice.float = show
+
     local function lit(u)
         return Dice.lit(GetUnitX(u), GetUnitY(u))
     end

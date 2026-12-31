@@ -426,7 +426,7 @@ do
 
     local function tickFog(h)
         local x, y = GetUnitX(h.unit), GetUnitY(h.unit)
-        local lit = safe(x, y) or Dice.has(h.unit, "clean")     -- Cleanse holds the fog off its bearer
+        local lit = safe(x, y)
         BlzSetUnitRealField(h.unit, UNIT_RF_SIGHT_RADIUS, lit and SIGHT_LIT or SIGHT_DARK)
         if lit then
             h.out = 0
