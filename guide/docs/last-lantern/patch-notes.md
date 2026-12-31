@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.94.2
+
+- `-tile` can now go down to 64, to try finer fog.
+
 ## v0.94.1
 
 - Fog is made of smaller patches, so the light cuts a finer shape out of it. `-tile 256` brings back the old size.

@@ -753,10 +753,10 @@ do
             local n = tonumber(string.sub(text, 7))
             if n then hour = n SetTimeOfDay(n) end
         end)
-        -- size of the fog patches: -tile 128 to 1024
+        -- size of the fog patches: -tile 64 to 1024
         onChat("-tile ", false, function(_, text)
             local n = tonumber(string.sub(text, 7))
-            if n and n >= 128 and n <= 1024 then tile = n makeFog() end
+            if n and n >= 64 and n <= 1024 then tile = n makeFog() end
         end)
         -- strength of the light: -glow 0 to 10
         onChat("-glow ", false, function(_, text)
