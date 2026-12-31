@@ -30,6 +30,12 @@ do
     end
     -- one area by name, or everything
     function Fog.clear(name)
+        -- ground painted far from the party has no patch to clear it, so lift the whole area
+        for key, circles in pairs(AFFLICTED) do
+            if Fog.lift and (not name or key == name) then
+                for _, c in ipairs(circles) do Fog.lift(c[1], c[2], c[3]) end
+            end
+        end
         if name then AFFLICTED[name] = nil else AFFLICTED = {} end
         Fog.dirty = true      -- the patches are made afresh, so none linger
     end
@@ -64,6 +70,7 @@ do
     local tile, FADE, THIN_FOG = 256, 400, "FDwl"     -- patch size, width of the thin band
     local FOG_TYPES = { "FDwh", "FDwl" }    -- thick white, thin white
     local fogType, hour = 1, 20
+    local blight = false     -- test: blighted ground in place of fog, -blight swaps
     local beaconLit, fogHurts, wiping = false, true, 0
     local flares, gatesOpen = {}, {}        -- lights thrown by spells, and gates already open
     local checkpoint = CAMP
@@ -223,6 +230,13 @@ do
     end
 
     -- 1 is thin, 2 is thick. A patch's weather is made the first time it is needed.
+    local function paint(b, on)
+        b.blight = on
+        local area = Rect(b.left, b.bottom, b.left + b.size, b.bottom + b.size)
+        SetBlightRect(Player(PLAYER_NEUTRAL_AGGRESSIVE), area, on)
+        RemoveRect(area)
+    end
+
     local function showBank(b, level)
         if b.weather[b.level] then EnableWeatherEffect(b.weather[b.level], false) end
         b.level = level
@@ -261,6 +275,10 @@ do
         live = wanted
     end
 
+    function Fog.lift(x, y, radius)
+        if blight then SetBlight(Player(PLAYER_NEUTRAL_AGGRESSIVE), x, y, radius, false) end
+    end
+
     local function tickBanks()
         if Fog.dirty then
             Fog.dirty = false
@@ -275,7 +293,9 @@ do
             local d = darkness(b.x, b.y)
             local level = 2
             if d < 80 then level = 0 elseif d < FADE then level = 1 end
-            if level ~= b.level then showBank(b, level) end
+            if blight then
+                if b.blight ~= (level > 0) then paint(b, level > 0) end
+            elseif level ~= b.level then showBank(b, level) end
         end
     end
 
@@ -739,6 +759,14 @@ do
             say(fogHurts and "Fog damage is on." or "Fog damage is off.")
         end)
         onChat("-reset", true, reset)
+        onChat("-blight", true, function()
+            blight = not blight
+            if not blight then     -- the map has no blight of its own, so all of it is ours
+                SetBlightRect(Player(PLAYER_NEUTRAL_AGGRESSIVE), GetWorldBounds(), false)
+            end
+            Fog.dirty = true
+            say(blight and "Test: the ground rots in place of fog." or "Test: fog again.")
+        end)
         -- live tuning: -steady (stop or restart the flicker), -weather 1 or 2, -time 0 to 24
         onChat("-steady", true, function()
             torchSpeed = 1 - torchSpeed
