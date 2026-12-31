@@ -38,10 +38,21 @@ do
         wanted[u] = nil
         local order = GetIssuedOrderId()
         if order ~= OrderId("smart") and order ~= OrderId("move") then return end
+        -- a thing may be a unit to talk to: thing.unit
+        local person = GetOrderTargetUnit()
+        if person then
+            for _, thing in ipairs(things) do
+                if thing.unit == person and not thing.off then
+                    wanted[u] = thing
+                    return
+                end
+            end
+            return
+        end
         local x, y
         local target = GetOrderTargetDestructable()
         if target then x, y = GetDestructableX(target), GetDestructableY(target)
-        elseif GetOrderTargetUnit() or GetOrderTargetItem() then return
+        elseif GetOrderTargetItem() then return
         else x, y = GetOrderPointX(), GetOrderPointY() end
         for _, thing in ipairs(things) do
             if not thing.off and (not thing.can or thing.can(u)) and game.near(x, y, thing.x, thing.y, thing.click or CLICK) then

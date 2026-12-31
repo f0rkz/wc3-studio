@@ -10,6 +10,15 @@
   "forestDepth": 1100,
   "raggedness": 260,
   "clearings": [
+    { "name": "altar_reset", "at": [-1512,-5040], "radius": 420 },
+    { "name": "altar_rift", "at": [344,-6128], "radius": 460 },
+    { "name": "riftIn", "at": [24576,13824], "radius": 600 },
+    { "name": "riftA", "at": [24576,16384], "radius": 800 },
+    { "name": "riftB", "at": [27648,16384], "radius": 800 },
+    { "name": "riftC", "at": [27648,19456], "radius": 800 },
+    { "name": "riftD", "at": [24576,19456], "radius": 800 },
+    { "name": "riftE", "at": [24576,22528], "radius": 800 },
+    { "name": "riftThrone", "at": [27648,22528], "radius": 1100 },
     { "name": "shrine_camp", "at": [1600,-5184], "radius": 340 },
     { "name": "shrine_castle", "at": [432,-10688], "radius": 340 },
     { "name": "shrine_wickmere", "at": [8448,-11456], "radius": 340 },
@@ -518,6 +527,14 @@
     }
   ],
   "paths": [
+    { "name": "lane_altar_reset", "width": 280, "points": [[0,-4600], [-1512,-5040]] },
+    { "name": "lane_altar_rift", "width": 280, "points": [[0,-4600], [344,-6128]] },
+    { "name": "rift0", "width": 540, "points": [[24576,13824], [24576,16384]] },
+    { "name": "rift1", "width": 540, "points": [[24576,16384], [27648,16384]] },
+    { "name": "rift2", "width": 540, "points": [[27648,16384], [27648,19456]] },
+    { "name": "rift3", "width": 540, "points": [[27648,19456], [24576,19456]] },
+    { "name": "rift4", "width": 540, "points": [[24576,19456], [24576,22528]] },
+    { "name": "rift5", "width": 540, "points": [[24576,22528], [27648,22528]] },
     { "name": "laneShrine_camp", "width": 260, "points": [[0,-4600], [1600,-5184]] },
     { "name": "laneShrine_landing", "width": 260, "points": [[-7800,-4700], [-7360,-3904]] },
     { "name": "laneShrine_cairncross", "width": 260, "points": [[9500,-3000], [8768,-2240]] },
@@ -2416,6 +2433,15 @@
       ]
     },
     "places": {
+      "altar_reset": [-1512,-5040],
+      "altar_rift": [344,-6128],
+      "riftIn": [24576,13824],
+      "riftA": [24576,16384],
+      "riftB": [27648,16384],
+      "riftC": [27648,19456],
+      "riftD": [24576,19456],
+      "riftE": [24576,22528],
+      "riftThrone": [27648,22528],
       "shrine_camp": [1600,-5184],
       "shrine_castle": [432,-10688],
       "shrine_wickmere": [8448,-11456],
@@ -2684,9 +2710,17 @@
       ]
     },
     "expect": [
+      { "shut": [], "start": [24576,13824], "unreachable": ["shrine_camp","shrine_castle","shrine_wickmere","shrine_landing","shrine_cairncross","shrine_greyfold","wickmere","herbMarsh","herbThicket","herbMeadow","cellar1","cellar2","cellar3","cistern","camp","glade","crossroads","cache","hall","westPlate","eastPlate","arena","beacon","mill","grave","barrow","wilds","landing","drowned","winchNorth","winchSouth","bell","chapel","castle","field","pit","cairncross","downs","cryptNorth","cryptEast","cryptSouth","witherwood","print1","print2","hunter","greyfold","gatecourt","tower","cryptIn","cryptHall","cryptLeverA","cryptLeverB","cryptThrone","vaultIn","vaultHall","vaultA","vaultB","vaultCache","vaultThrone","rootsIn","rootsHall","rootsA","rootsB","rootsCache","rootsThrone","underIn","underHall","underA","underB","underCache","underThrone","archiveIn","archiveHall","archiveA","archiveB","archiveCache","archiveThrone","altar_reset","altar_rift"] },
       {
         "shut": [],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2729,6 +2763,13 @@
           "puzzle"
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2773,6 +2814,13 @@
           "keepers"
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2820,6 +2868,13 @@
           "backroad"
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2862,6 +2917,13 @@
           "flood"
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2905,6 +2967,13 @@
           "tower"
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
           "cellar1",
           "cellar2",
           "cellar3",
@@ -2950,6 +3019,15 @@
           -27648
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3033,6 +3111,15 @@
           -27648
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3115,6 +3202,15 @@
           -16384
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3197,6 +3293,15 @@
           -16384
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3278,6 +3383,15 @@
           9728
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3360,6 +3474,15 @@
           9728
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3441,6 +3564,15 @@
           -28416
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3523,6 +3655,15 @@
           -28416
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3604,6 +3745,15 @@
           24576
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -3686,6 +3836,15 @@
           24576
         ],
         "unreachable": [
+          "riftIn",
+          "riftA",
+          "riftB",
+          "riftC",
+          "riftD",
+          "riftE",
+          "riftThrone",
+          "altar_reset",
+          "altar_rift",
           "shrine_camp",
           "shrine_castle",
           "shrine_wickmere",
@@ -4073,6 +4232,7 @@
     }
   ],
   "dungeons": [
+    { "rect": [22784, 12288, 29184, 24576], "floor": ["Adrd", "Arck"], "top": "Arck" },
     {"rect":[23808,-8448,27904,7424],"floor":["Adrd","Arck"],"top":"Arck"},
     {
       "rect": [

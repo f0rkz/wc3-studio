@@ -1,0 +1,267 @@
+-- The Rift: a run of sealed rooms bought a token at a time, far from the region on the grid. Each room's
+-- pack wakes when the one before is dead, and one of several masters waits at the end. A wipe or an empty
+-- rift closes it. Chat: -rift opens one straight away, for testing.
+Rift = {}
+do
+    local COST, GATHER = 1000, 700
+    local GOLD, EXPERIENCE = 2500, 900
+    local GATE = "Buildings\\Demon\\DemonGate\\DemonGate.mdl"
+    local FLASH = "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
+    local AREA = { 22784, 12288, 29184, 24576 }         -- the dungeon rect in layout.json
+    local ROOMS = { "riftA", "riftB", "riftC", "riftD", "riftE" }
+
+    -- each pack: the rank and file, the second kind, and the champion that leads them
+    local PACKS = {
+        { "nfel", 600, 30 }, { "ndqn", 700, 34 }, { "nfgu", 1100, 40 },
+        { "nvdw", 850, 32 }, { "nsth", 700, 38 }, { "nvdg", 1200, 42 },
+        { "npfl", 750, 34 }, { "nsty", 500, 30 }, { "nbal", 1300, 46 },
+    }
+    local BOSSES = {
+        { id = "ninf", name = "The Burning Colossus", health = 4200, damage = 52, scale = 2.2, slam = 0.34,
+            minion = 1, words = "The floor splits, and something built of fire stands up out of it." },
+        { id = "nbal", name = "The Herald of Ruin", health = 3800, damage = 56, scale = 2.0, slam = 0.28, pools = true,
+            minion = 7, words = "'You paid to come here,' says the Herald. 'You will pay to leave.'" },
+        { id = "ndqn", name = "The Mistress of Chains", health = 3400, damage = 50, scale = 2.2, slam = 0.26, pools = true,
+            minion = 2, words = "Chains drag across stone. 'More of you,' she says. 'How generous.'" },
+        { id = "nvdg", name = "The Hollow Maw", health = 4600, damage = 48, scale = 2.1, slam = 0.3,
+            minion = 4, words = "The dark at the end of the hall opens its mouth." },
+    }
+
+    local game, kit
+    local token = false
+    local run                    -- nil while no rift is open
+    local way                    -- the way out that opens when the master falls
+
+    local function at(name)
+        local p = game.places[name]
+        return p[1], p[2]
+    end
+
+    local function inside(x, y)
+        return x >= AREA[1] and x <= AREA[3] and y >= AREA[2] and y <= AREA[4]
+    end
+
+    local function gathered(x, y)
+        for _, h in ipairs(game.party) do
+            if not h.dead and not game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, GATHER) then return false end
+        end
+        return true
+    end
+
+    local function take(x, y)
+        DestroyEffect(AddSpecialEffect(FLASH, x, y))
+        game.moveParty(x, y)
+        DestroyEffect(AddSpecialEffect(FLASH, x, y))
+    end
+
+    local function home()
+        local x, y = at("camp")
+        take(x, y - 200)
+    end
+
+    local function enter()
+        local x, y = at("camp")
+        game.setCheckpoint(x, y)        -- a wipe wakes the party at Emberwatch
+        x, y = at("riftIn")
+        take(x, y)
+    end
+
+    local function close(words)
+        if not run then return end
+        for _, u in ipairs(run.units) do RemoveUnit(u) end
+        run, way.off = nil, true
+        if words then game.say(words) end
+    end
+
+    local function open()
+        close()
+        run = { room = 1, units = {}, pack = nil, boss = nil, master = BOSSES[GetRandomInt(1, #BOSSES)],
+            done = false, calls = 0 }
+        enter()
+        game.say("|cffff4040The rift takes you. Fall here and it closes.|r")
+    end
+
+    -- the kind goes in as a table, so that a tough one of the rank and file is not treated as a boss
+    local function spawn(kind, x, y, health, damage)
+        local u = kit.creature({ PACKS[kind][1], math.floor(PACKS[kind][2] * health),
+            math.floor(PACKS[kind][3] * damage) }, x, y)
+        run.units[#run.units + 1] = u
+        return u
+    end
+
+    -- deeper rooms are harder, and every hero brings more to fight
+    local function wake(i)
+        local x, y = at(ROOMS[i])
+        local hard = 1.2 + 0.15 * (i - 1)
+        local first = math.fmod(GetRandomInt(0, 2), 3) * 3
+        local pack = {}
+        for k = 1, 3 + #game.party + math.floor(i / 2) do
+            pack[#pack + 1] = spawn(first + (math.fmod(k, 3) == 0 and 2 or 1),
+                x - 360 + 180 * math.fmod(k, 5), y - 180 + 180 * math.floor((k - 1) / 5), hard, 1.2)
+        end
+        local champion = spawn(first + 3, x, y + 320, hard * 2.5, 1.5)
+        SetUnitScale(champion, 1.5, 1.5, 1.5)
+        BlzSetUnitName(champion, "Rift Champion")
+        if i >= 3 then Hazard.add(champion, 0.22, 12, "The champion brings its weight down. Move!") end
+        pack[#pack + 1] = champion
+        run.pack = pack
+    end
+
+    local function reward()
+        run.done, way.off = true, false
+        Chapter.reward(EXPERIENCE)
+        for _, p in ipairs(game.players) do
+            SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + GOLD)
+        end
+        for _, h in ipairs(game.party) do
+            Gear.give(h, Gear.roll(h, 4))
+            Gear.give(h, Gear.roll(h, 3))
+        end
+        game.say("|cffffcc00" .. run.master.name .. " is destroyed. The rift pays out: " .. GOLD
+            .. " gold each, and two pieces for every hero. A way home has opened.|r")
+    end
+
+    local function tickBoss()
+        local b = run.master
+        local x, y = at("riftThrone")
+        if not run.boss then
+            if not kit.anyHero(x, y, 900) then return end
+            local n = #game.party
+            run.boss = kit.creature({ b.id, b.health, b.damage }, x, y + 250,
+                b.health + 1800 * n, b.damage + 6 * n, 8)
+            run.units[#run.units + 1] = run.boss
+            Music.boss(run.boss)
+            SetUnitScale(run.boss, b.scale, b.scale, b.scale)
+            BlzSetUnitName(run.boss, b.name)
+            Hazard.add(run.boss, b.slam, 11, "The ground splits under your feet. Move!")
+            if b.pools then Hazard.pools(run.boss, 13, "The floor floods under you. Keep moving!") end
+            game.say("|cffff4040" .. b.words .. "|r")
+        elseif not kit.alive(run.boss) then
+            reward()
+        else
+            -- help arrives at two thirds and one third, and the last third quickens it
+            local share = GetWidgetLife(run.boss) / BlzGetUnitMaxHP(run.boss)
+            if run.calls < 2 and share < (run.calls == 0 and 0.66 or 0.33) then
+                run.calls = run.calls + 1
+                for k = 1, #game.party + 3 do spawn(b.minion, x - 450 + k * 130, y - 300, 1.5, 1.3) end
+                game.say(b.name .. " calls for help.")
+                if run.calls == 2 then
+                    SetUnitMoveSpeed(run.boss, GetUnitDefaultMoveSpeed(run.boss) + 80)
+                    Hazard.add(run.boss, 0.2, 7, "It is in a fury. Do not stand still!")
+                end
+            end
+        end
+    end
+
+    function Rift.tick()
+        if not run then return end
+        local living, within = false, false
+        for _, h in ipairs(game.party) do
+            if h.dead then
+                within = within or inside(h.x, h.y)
+            else
+                living = true
+                within = within or inside(GetUnitX(h.unit), GetUnitY(h.unit))
+            end
+        end
+        -- with no one left standing the wipe deals with it
+        if living and not within then
+            close(not run.done and "The rift has closed behind you. Another token is needed." or nil)
+            return
+        end
+        if run.done then return end
+        local i = run.room
+        if i > #ROOMS then tickBoss() return end
+        if not run.pack then
+            local x, y = at(ROOMS[i])
+            if kit.anyHero(x, y, 900) then wake(i) end
+            return
+        end
+        for _, u in ipairs(run.pack) do
+            if kit.alive(u) then return end
+        end
+        run.room, run.pack = i + 1, nil
+        game.say(i < #ROOMS and "The room is clear. " .. (#ROOMS - i) .. " to go."
+            or "|cffff8040The last room is clear. Its master waits.|r")
+    end
+
+    -- after a wipe
+    function Rift.reset()
+        close("The rift has thrown you out. Another token is needed.")
+    end
+
+    function Rift.start(context, helpers)
+        game, kit = context, helpers
+
+        local x, y = at("altar_rift")
+        local gate = AddSpecialEffect(GATE, x, y + 120)
+        BlzSetSpecialEffectScale(gate, 0.55)
+        BlzSetSpecialEffectYaw(gate, 4.712)
+        game.label(x, y + 300, "|cffff4040Rift shrine|r")
+        game.standingTorch(x - 260, y - 80)
+        game.standingTorch(x + 260, y - 80)
+        game.flare(x, y, 500)
+        Interact.add(x, y, function(h)
+            if run and not run.done then
+                if gathered(x, y) then enter() else game.say("Gather the whole party at the shrine first.") end
+            elseif not token then
+                Notice.tell(h.owner, "The gate will not wake without a summoning token. The acolyte sells them.")
+            elseif not gathered(x, y) then
+                game.say("Gather the whole party at the shrine first.")
+            else
+                token = false
+                open()
+            end
+        end).click = 320
+
+        -- tokens come from the acolyte beside the gate; a second visit confirms the price
+        local ax, ay = x + 370, y + 40
+        local acolyte = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("uaco"), ax, ay, 210)
+        SetUnitInvulnerable(acolyte, true)
+        BlzSetUnitName(acolyte, "Acolyte of the Rift")
+        game.label(ax, ay + 110, "|cffffcc00Summoning tokens|r")
+        local asked = {}             -- by player id
+        Interact.add(ax, ay, function(h)
+            local id = GetPlayerId(h.owner)
+            local gold = GetPlayerState(h.owner, PLAYER_STATE_RESOURCE_GOLD)
+            if token then
+                Notice.tell(h.owner, "The party already holds a token. Take it to the gate.")
+            elseif gold < COST then
+                Notice.tell(h.owner, "A summoning token costs " .. COST .. " gold.")
+            elseif not asked[id] then
+                asked[id] = true
+                Notice.tell(h.owner, "A token costs " .. COST .. " gold. Right-click the acolyte again to buy it.")
+            else
+                asked[id] = nil
+                SetPlayerState(h.owner, PLAYER_STATE_RESOURCE_GOLD, gold - COST)
+                token = true
+                game.say("A summoning token is bought. Gather the party and right-click the gate to open the rift.")
+            end
+        end).unit = acolyte
+
+        for _, name in ipairs(ROOMS) do
+            local rx, ry = at(name)
+            game.standingTorch(rx - 420, ry + 420)
+            game.standingTorch(rx + 420, ry + 420)
+        end
+        local ix, iy = at("riftIn")
+        game.flare(ix, iy, 500)
+        game.standingTorch(ix - 300, iy)
+        game.standingTorch(ix + 300, iy)
+        game.label(ix, iy - 260, "Flee the rift")
+        Interact.add(ix, iy - 380, function()
+            if not gathered(ix, iy - 380) then game.say("Gather the whole party before fleeing.") return end
+            home()
+        end)
+        local tx, ty = at("riftThrone")
+        game.standingTorch(tx - 600, ty + 500)
+        game.standingTorch(tx + 600, ty + 500)
+        way = Interact.add(tx, ty + 600, function() home() end)
+        way.off = true
+        game.label(tx, ty + 700, "The way home")
+
+        local chat = CreateTrigger()
+        for _, p in ipairs(game.players) do TriggerRegisterPlayerChatEvent(chat, p, "-rift", true) end
+        TriggerAddAction(chat, open)
+    end
+end

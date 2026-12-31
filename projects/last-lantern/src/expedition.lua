@@ -350,6 +350,7 @@ do
         Castle.reset()
         Region.reset()
         Dungeons.reset()
+        Rift.reset()
         Chapter.reset(game.checkpoint())
     end
 
@@ -366,6 +367,7 @@ do
         Castle.tick()
         Region.tick()
         Dungeons.tick()
+        Rift.tick()
         Tasks.tick()
         Inn.tick()
         Interact.tick()
@@ -451,6 +453,8 @@ do
         Castle.start(context, helpers)
         Region.start(context, helpers)
         Dungeons.start(context, helpers)
+        Rift.start(context, helpers)
+        Return.start(context)
 
         encounter(-700, -3200, 420, function(n) return group(-900, -3050, n, 0) end)
         local gx, gy = at("glade")

@@ -1,7 +1,7 @@
 {
   "id": "last-lantern",
   "title": "The Last Lantern",
-  "version": "0.96.1",
+  "version": "0.97.0",
   "fileName": "LastLantern",
   "players": "1-4 (co-op)",
   "description": "A co-op adventure into the fog.",
@@ -9,7 +9,7 @@
   "scriptMarker": "-- Last Lantern",
   "strings": [1, 2, 3],
   "mapDir": "map-expedition",
-  "script": ["layout.lua", "notice.lua", "music.lua", "dice.lua", "names.lua", "scale.lua", "sheet.lua", "spells.lua", "spells-more.lua", "cinema.lua", "intro.lua", "camera.lua", "lore.lua", "inn.lua", "gear.lua", "travel.lua", "save.lua", "interact.lua", "beacon.lua", "defend.lua", "plague.lua", "quests.lua", "drowned.lua", "castle.lua", "region.lua", "dungeons.lua", "chapter.lua", "expedition.lua", "00-main.lua"],
+  "script": ["layout.lua", "notice.lua", "music.lua", "dice.lua", "names.lua", "scale.lua", "sheet.lua", "spells.lua", "spells-more.lua", "cinema.lua", "intro.lua", "camera.lua", "lore.lua", "inn.lua", "gear.lua", "travel.lua", "save.lua", "interact.lua", "beacon.lua", "defend.lua", "plague.lua", "quests.lua", "drowned.lua", "castle.lua", "region.lua", "dungeons.lua", "rift.lua", "return.lua", "chapter.lua", "expedition.lua", "00-main.lua"],
   "abilities": "abilities.json",
   "files": { "Units\\CommandFunc.txt": "commandfunc.txt", "war3mapMisc.txt": "gameplay.txt",
     "war3mapImported\\ll_theme.mp3": "music/ll_theme.mp3",

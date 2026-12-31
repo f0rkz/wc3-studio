@@ -1,5 +1,10 @@
 # Patch notes
 
+## v0.97
+
+- **Shrine of Return**, west of Emberwatch: undoes every quest, dungeon and beacon so they can be played again. Heroes keep levels, gear, gold, names and waystones. The game ends, and you start the map again.
+- **Rift shrine**, south of Emberwatch: buy a summoning token for 1000 gold from the acolyte beside it and take the party into five rooms of demons with a master at the end. Which master is a matter of luck. Fall there and the rift closes.
+
 ## v0.96.1
 
 - The Emberfast and Wickmere waystones have moved out too: Emberfast's is outside the north wall, Wickmere's on the north-west edge of town.
