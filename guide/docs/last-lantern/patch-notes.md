@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.102.2
+
+- Waking after a wipe now runs by itself, so a fault elsewhere cannot leave the party dead.
+
 ## v0.102.1
 
 - A script fault can no longer stop a fallen party from waking, and it is now printed in the chat.

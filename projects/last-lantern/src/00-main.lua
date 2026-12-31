@@ -505,11 +505,8 @@ do
             return
         end
         moveLight()
-        local standing = 0
         for _, h in ipairs(party) do
-            if not h.dead and not alive(h.unit) then fall(h) end
-            if not h.dead then
-                standing = standing + 1
+            if not h.dead and alive(h.unit) then
                 local x, y = GetUnitX(h.unit), GetUnitY(h.unit)
                 h.still = near(x, y, h.lastX, h.lastY, 4)
                 h.lastX, h.lastY = x, y
@@ -526,6 +523,16 @@ do
         safely("character window", function() Sheet.tick(party) end)
         safely("spell window", function() Spells.tick(party) end)
         safely("camera", Camera.tick)
+    end
+
+    -- Falls and wipes run on a timer of their own: a fault anywhere else cannot leave the party dead.
+    local function watchFallen()
+        if Cinema.running then return end
+        local standing = 0
+        for _, h in ipairs(party) do
+            if not h.dead and not alive(h.unit) then fall(h) end
+            if not h.dead then standing = standing + 1 end
+        end
         if standing > 0 or #party == 0 then wiping = 0 return end
         if wiping == 0 then say("All have fallen. The light calls you back...") end
         wiping = wiping + TICK
@@ -804,6 +811,7 @@ do
         end)
 
         TimerStart(CreateTimer(), TICK, true, tick)
+        TimerStart(CreateTimer(), TICK, true, watchFallen)
         say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag. -name names your hero.")
     end
 
