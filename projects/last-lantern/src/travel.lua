@@ -97,7 +97,7 @@ do
         SetUnitColor(u, GetPlayerColor(p))
         BlzSetUnitName(u, offer[2] .. " of " .. GetPlayerName(p))
         hired[#hired + 1] = { unit = u, owner = p }
-        game.say(offer[2] .. " hired. They follow " .. GetUnitName(h.unit) .. ".")
+        game.say(offer[2] .. " hired. They follow " .. Names.of(h.unit) .. ".")
     end
 
     local function hero(p)

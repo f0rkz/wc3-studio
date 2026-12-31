@@ -256,7 +256,7 @@ do
         BlzFrameSetVisible(w.panel, mine and w.shown and h ~= nil and not Cinema.running)
         BlzFrameSetVisible(w.down, mine and h ~= nil and h.lantern == true and not Cinema.running)
         if not (w.shown and h) then return end
-        BlzFrameSetText(w.title, "|cffffcc00Bag and gear|r  -  " .. GetUnitName(h.unit))
+        BlzFrameSetText(w.title, "|cffffcc00Bag and gear|r  -  " .. Names.of(h.unit))
         for _, slot in ipairs(SLOTS) do
             local e = h.gear[slot]
             local worn = e and (RARITY[e.rarity].color .. name(e) .. "|r")
@@ -321,7 +321,7 @@ do
             if item then
                 SetItemCharges(item, GetItemCharges(item) + e.count)
                 if not quiet then
-                    Notice.tell(h.owner, GetUnitName(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name .. "|r")
+                    Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name .. "|r")
                 end
                 return true
             end
@@ -329,7 +329,7 @@ do
                 if h.bag[i] and h.bag[i].supply == e.supply then
                     h.bag[i].count = h.bag[i].count + e.count
                     if not quiet then
-                        Notice.tell(h.owner, GetUnitName(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name
+                        Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name
                             .. "|r  (" .. h.bag[i].count .. " in the bag)")
                     end
                     refreshAll()
@@ -348,7 +348,7 @@ do
         h.bag[i] = e
         if not quiet then
             local color = e.supply and "|cffffcc00" or RARITY[e.rarity].color
-            Notice.tell(h.owner, GetUnitName(h.unit) .. " found " .. color .. name(e) .. "|r  (I)")
+            Notice.tell(h.owner, Names.of(h.unit) .. " found " .. color .. name(e) .. "|r  (I)")
         end
         refreshAll()
         return true

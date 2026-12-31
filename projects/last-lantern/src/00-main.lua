@@ -339,6 +339,7 @@ do
         Spells.add(h)
         Gear.add(h)
         Save.restore(h)
+        Names.add(h)
         if GetLocalPlayer() == p then
             PanCameraToTimed(x, y, 0)
             ClearSelection()
@@ -356,7 +357,7 @@ do
         end
         h.tag = label(h.x, h.y, "Fallen: stand here")
         h.grave = AddSpecialEffect(GRAVE, h.x, h.y)
-        say(GetUnitName(h.unit) .. " has fallen. An ally must stand still beside the spot.")
+        say(Names.of(h.unit) .. " has fallen. An ally must stand still beside the spot.")
     end
 
     local function rise(h, x, y)
@@ -413,7 +414,7 @@ do
         SetTextTagText(h.tag, "Reviving " .. math.ceil(need - h.work), 0.024)
         if h.work >= need then
             rise(h, h.x, h.y)
-            say(GetUnitName(h.unit) .. " is back on their feet.")
+            say(Names.of(h.unit) .. " is back on their feet.")
         end
     end
 
@@ -425,7 +426,7 @@ do
             h.out = 0
             return
         end
-        if h.out == 0 then tell(h.owner, "|cffff8040The fog closes around " .. GetUnitName(h.unit) .. ". Return to the light.|r") end
+        if h.out == 0 then tell(h.owner, "|cffff8040The fog closes around " .. Names.of(h.unit) .. ". Return to the light.|r") end
         h.out = h.out + TICK
         local grace, resolve = GRACE + h.spent.resolve, h.spent.resolve
         if h.out <= grace or not fogHurts then return end
@@ -517,7 +518,7 @@ do
         for _, h in ipairs(party) do
             if h.dead and near(h.x, h.y, x, y, radius) then
                 rise(h, h.x, h.y)
-                say(GetUnitName(h.unit) .. " is back on their feet.")
+                say(Names.of(h.unit) .. " is back on their feet.")
             end
         end
     end
@@ -647,7 +648,7 @@ do
                 if h.owner == gone then
                     h.owner = heir
                     SetUnitOwner(h.unit, heir, true)
-                    say(GetPlayerName(gone) .. " has left. " .. GetPlayerName(heir) .. " now leads " .. GetUnitName(h.unit) .. ".")
+                    say(GetPlayerName(gone) .. " has left. " .. GetPlayerName(heir) .. " now leads " .. Names.of(h.unit) .. ".")
                 end
             end
             SetPlayerState(heir, PLAYER_STATE_RESOURCE_GOLD,
@@ -772,17 +773,17 @@ do
         end)
         onChat("-where", true, function(p)
             local c = carrier()
-            tell(p, "Spirit Flame " .. (c and "carried by " .. GetUnitName(c.unit) or "on the ground")
+            tell(p, "Spirit Flame " .. (c and "carried by " .. Names.of(c.unit) or "on the ground")
                 .. " at " .. math.floor(lightX) .. ", " .. math.floor(lightY))
             for _, h in ipairs(party) do
-                tell(p, h.slot .. " " .. GetUnitName(h.unit) .. ": "
+                tell(p, h.slot .. " " .. Names.of(h.unit) .. ": "
                     .. (h.dead and "fallen" or (h.out > 0 and "in fog" or "lit"))
                     .. ", sight " .. math.floor(BlzGetUnitRealField(h.unit, UNIT_RF_SIGHT_RADIUS)))
             end
         end)
 
         TimerStart(CreateTimer(), TICK, true, tick)
-        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag.")
+        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag. -name names your hero.")
     end
 
     local originalInitBlizzard = InitBlizzard

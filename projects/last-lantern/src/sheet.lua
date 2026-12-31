@@ -166,7 +166,7 @@ do
             if level > h.level then
                 h.points = h.points + PER_LEVEL * (level - h.level)
                 h.level = level
-                Notice.tell(h.owner, "|cffffcc00" .. GetUnitName(h.unit)
+                Notice.tell(h.owner, "|cffffcc00" .. Names.of(h.unit)
                     .. " reached level " .. level .. ". Press K to spend your points.|r")
             end
         end

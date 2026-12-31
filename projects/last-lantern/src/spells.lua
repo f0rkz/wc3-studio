@@ -25,7 +25,7 @@ do
         local kit = kitOf(h.unit)
         BlzFrameSetText(w.open, (kit and points > 0) and "|cffffcc00Spells (B) +|r" or "Spells (B)")
         if not w.shown then return end
-        BlzFrameSetText(w.title, "|cffffcc00Spellbook|r  -  " .. GetUnitName(h.unit))
+        BlzFrameSetText(w.title, "|cffffcc00Spellbook|r  -  " .. Names.of(h.unit))
         BlzFrameSetText(w.points, kit and ("Spell points: " .. points)
             or "These spells are not written yet; this hero keeps the usual abilities.")
         for i = 1, ROWS do
@@ -141,6 +141,13 @@ do
         end)
     end
 
+    -- An effect that is left to play. Destroying one at once skips to its ending, which for some
+    -- models (the flame strike, the rain of fire) leaves nothing to see.
+    local function linger(art, x, y, seconds)
+        local e = AddSpecialEffect(art, x, y)
+        after(seconds, function() DestroyEffect(e) end)
+    end
+
     -- An effect on a unit that a later cast of the same kind extends instead of cutting short.
     local function lasting(store, u, value, seconds, finish)
         local mine = { value = value }
@@ -221,6 +228,7 @@ do
     local WARD = "Abilities\\Spells\\Human\\Defend\\DefendCaster.mdl"
     local FIRE = "Abilities\\Spells\\Other\\Incinerate\\FireLordDeathExplode.mdl"
     local FLAMES = "Abilities\\Spells\\Human\\FlameStrike\\FlameStrike1.mdl"
+    local RAIN = "Abilities\\Spells\\Demon\\RainOfFire\\RainOfFireTarget.mdl"
     local FROST = "Abilities\\Spells\\Undead\\FrostNova\\FrostNovaTarget.mdl"
     local BLINK = "Abilities\\Spells\\NightElf\\Blink\\BlinkCaster.mdl"
     local CURSE = "Abilities\\Spells\\Undead\\Curse\\CurseTarget.mdl"
@@ -322,10 +330,21 @@ do
               end },
             { id = "A0J4", name = "Firestorm", ranks = 1, need = 6, about = "Level 6: burn a wide area",
               run = function(caster, _, _, x, y)
-                  every(1, 6, function()
-                      for i = 1, 5 do
-                          burst(FLAMES, x + GetRandomReal(-250, 250), y + GetRandomReal(-250, 250))
+                  -- a moment later, or the finished cast puts her straight back to standing
+                  after(0, function()
+                      if not alive(caster) then return end
+                      SetUnitAnimation(caster, "spell")
+                      QueueUnitAnimation(caster, "stand")
+                  end)
+                  local function rain()
+                      for _ = 1, 5 do
+                          linger(RAIN, x + GetRandomReal(-250, 250), y + GetRandomReal(-250, 250), 3)
                       end
+                  end
+                  linger(FLAMES, x, y, 6)     -- the pillar of fire at the heart of it
+                  rain()
+                  every(1, 6, function()
+                      rain()
                       enemies(caster, x, y, 350, function(u) hurt(caster, u, 90) end)
                   end)
               end },

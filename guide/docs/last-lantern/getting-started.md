@@ -50,6 +50,7 @@ hero, and the one who left keeps their save for next time.
 ## Other chat commands
 | Command | What it does |
 |---|---|
+| `-name Hal` | Names the hero you have selected. The name is saved with the hero |
 | `-camera` | Same as L |
 | `-music` | Says what is playing. `-music off` stops it, `-music auto` restores it |
 | `-dice` | Turns dice combat on or off |

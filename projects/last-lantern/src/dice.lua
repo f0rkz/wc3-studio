@@ -171,8 +171,8 @@ do
         BlzSetEventDamageType(DAMAGE_TYPE_UNIVERSAL)
         BlzSetEventDamage(damage)
         if Dice.log then
-            Notice.tell(GetLocalPlayer(), GetUnitName(attacker) .. " > "
-                .. GetUnitName(target) .. ": " .. detail .. ", " .. damage)
+            Notice.tell(GetLocalPlayer(), Names.of(attacker) .. " > "
+                .. Names.of(target) .. ": " .. detail .. ", " .. damage)
         end
     end
 

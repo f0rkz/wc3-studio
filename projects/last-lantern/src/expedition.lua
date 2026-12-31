@@ -82,9 +82,9 @@ do
         local u, portrait = heroTypes()
         local watching = Chapter.choice() == "watch"
         local shots = {
-            { x = x, y = y, portrait = portrait, speaker = GetUnitName(u), seconds = 6, distance = 1900,
+            { x = x, y = y, portrait = portrait, speaker = Names.of(u), seconds = 6, distance = 1900,
               text = "It's lit. Look, the fog is drawing back down the whole valley." },
-            { x = x, y = y, portrait = portrait, speaker = GetUnitName(u), seconds = 7, distance = 900,
+            { x = x, y = y, portrait = portrait, speaker = Names.of(u), seconds = 7, distance = 900,
               text = "Wait. Far under the valley. Something just turned over in its sleep." },
             { x = x, y = y + 600, portrait = ELDER, speaker = "Old Tamsin", seconds = 7, distance = 1700,
               text = watching and "How bright it is. Come home, children. You must be so very tired."
@@ -92,7 +92,7 @@ do
         }
         -- what was found on the road, and how the vote went, change the last word
         if watching then
-            shots[#shots + 1] = { x = x, y = y, portrait = portrait, speaker = GetUnitName(u), seconds = 8, distance = 900,
+            shots[#shots + 1] = { x = x, y = y, portrait = portrait, speaker = Names.of(u), seconds = 8, distance = 900,
                 text = Lore.knowsKnife() and "We have your knife, Tamsin, and you don't know it yet. Smile. Walk home."
                     or "Tamsin is smiling. Say nothing, and don't stop watching." }
         end
@@ -443,6 +443,7 @@ do
         Gear.start(context)
         Travel.start(context)
         Save.start(context)
+        Names.start(context)
         Chapter.start(context, { creature = creature, group = group, encounter = encounter,
             anyHero = anyHero, alive = alive, once = once })
         local helpers = { creature = creature, encounter = encounter, anyHero = anyHero, alive = alive }
