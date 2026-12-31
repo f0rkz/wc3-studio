@@ -1,7 +1,7 @@
 # Gear and supplies
 
 ## The bag (I)
-Loot appears on the ground with its name above it. **Right-click it** to pick it up; you need no free item slot.
+Loot appears on the ground with its name above it. It lies on a coloured ring: **right-click the ring or the name** to pick it up; you need no free item slot.
 What drops from creatures is **yours alone**: other players cannot see or take it.
 
 To hand something to a friend, select it in your bag and press **Drop**. Anyone can pick that up, though class

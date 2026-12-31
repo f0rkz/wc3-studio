@@ -7,7 +7,7 @@ Traders stand in each village and sell supplies and gear. Inns offer a full rest
 ![The village of Greyfold](images/greyfold.jpg)
 
 ## Hirelings
-Soldiers you hire follow and fight beside you.
+Soldiers you hire follow and fight beside you, and take your orders. One you have ordered somewhere stays until your hero is far off.
 
 | Village | Who can be hired (gold) |
 |---|---|

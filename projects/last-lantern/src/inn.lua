@@ -21,13 +21,17 @@ do
                 Dice.set(u, "rested", true, RESTED)
             end
         end
-        windows[GetPlayerId(p)].told = false
+        local w = windows[GetPlayerId(p)]
+        w.told = false
+        TimerStart(w.timer, RESTED, false, function()
+            Notice.tell(p, "Your rest has worn off. The inn will take you again.")
+        end)
         Notice.tell(p, "|cffffcc00You sleep soundly and wake restored. Well Rested: "
             .. "+1 to attack rolls and spell saves for 10 minutes.|r")
     end
 
     local function makeWindow(p)
-        local w = { inn = nil }
+        local w = { inn = nil, timer = CreateTimer() }
         w.panel = Sheet.panel(0.38, 0.20)
         w.title = Sheet.text(w.panel, 0.035, 0.035, 0.31, "")
         Sheet.text(w.panel, 0.035, 0.068, 0.31,
@@ -69,10 +73,14 @@ do
                     end
                 end
             end
-            -- said once for each rest, then the door is just a door
-            if rested and not at and not w.told then
+            -- said once for each visit to the door
+            if not rested then w.told = false
+            elseif not at and not w.told then
                 w.told = true
-                Notice.tell(p, "You are still well rested.")
+                local left = math.ceil(TimerGetRemaining(w.timer))
+                local seconds = math.floor(math.fmod(left, 60))
+                Notice.tell(p, "You are still well rested. The next rest is ready in " .. math.floor(left / 60) .. ":"
+                    .. (seconds < 10 and "0" or "") .. seconds .. ".")
             end
             if at and w.inn ~= at then
                 w.inn = at

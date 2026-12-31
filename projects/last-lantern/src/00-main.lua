@@ -61,7 +61,7 @@ do
     local standing, torchSpeed = {}, 0      -- speed 0 holds the flame's light still
     -- fog banks: square patches of the game's own fog weather, switched off where there is light
     local FOG_REACH = 600      -- no patches deeper into the forest than this, to keep their number down
-    local tile, FADE, THIN_FOG = 256, 400, "FDwl"     -- patch size, width of the thin band
+    local tile, FADE, THIN_FOG = 128, 400, "FDwl"     -- patch size, width of the thin band
     local FOG_TYPES = { "FDwh", "FDwl" }    -- thick white, thin white
     local fogType, hour = 1, 20
     local beaconLit, fogHurts, wiping = false, true, 0
@@ -183,10 +183,16 @@ do
     local cells, live, fogAge = {}, {}, 0
     local AROUND = 2400
 
-    local function makeFog()
-        for b in pairs(live) do
-            for _, w in pairs(b.weather) do RemoveWeatherEffect(w) end
+    -- switched off before it is removed, so that nothing is left drawing
+    local function dropWeather(b)
+        for _, w in pairs(b.weather) do
+            EnableWeatherEffect(w, false)
+            RemoveWeatherEffect(w)
         end
+    end
+
+    local function makeFog()
+        for b in pairs(live) do dropWeather(b) end
         cells, live, fogAge = {}, {}, 0
     end
 
@@ -248,7 +254,7 @@ do
         for _, h in ipairs(party) do around(GetUnitX(h.unit), GetUnitY(h.unit)) end
         for b in pairs(live) do
             if not wanted[b] then
-                for _, w in pairs(b.weather) do RemoveWeatherEffect(w) end
+                dropWeather(b)
                 b.weather, b.level = {}, 0
             end
         end
@@ -290,6 +296,7 @@ do
         SetItemVisible(lantern, false)
         bearer = h
         Gear.lantern(h, true)
+        Notice.log(h.owner, Names.of(h.unit) .. " picked up the Spirit Flame.")
         Notice.tell(h.owner, "The Spirit Flame is in your offhand. Set it down with the button on the left.")
     end
 
@@ -374,11 +381,21 @@ do
         foes = {}
     end
 
+    -- the game hides a script error and drops whatever was left to do; say it once, and carry on
+    local complained = {}
+    local function safely(what, action)
+        local ok, problem = pcall(action)
+        if not ok and not complained[what] then
+            complained[what] = true
+            say("|cffff4040Script error in " .. what .. ": " .. tostring(problem) .. "|r")
+        end
+    end
+
     local function reset()
         wiping = 0
-        clearFoes()
-        Hazard.clear()
-        Quest.reset()
+        safely("clearing creatures", clearFoes)
+        safely("clearing hazards", Hazard.clear)
+        safely("resetting fights", Quest.reset)
         for i, h in ipairs(party) do
             local x, y = checkpoint.x - 300 + 150 * i, checkpoint.y - 100
             if h.dead then rise(h, x, y)
@@ -420,7 +437,7 @@ do
 
     local function tickFog(h)
         local x, y = GetUnitX(h.unit), GetUnitY(h.unit)
-        local lit = safe(x, y) or Dice.has(h.unit, "clean")     -- Cleanse holds the fog off its bearer
+        local lit = safe(x, y)
         BlzSetUnitRealField(h.unit, UNIT_RF_SIGHT_RADIUS, lit and SIGHT_LIT or SIGHT_DARK)
         if lit then
             h.out = 0
@@ -484,13 +501,13 @@ do
     end
 
     local function tick()
-        if Cinema.running then return end     -- nothing moves on while a scene plays
+        if Cinema.running then     -- nothing moves on while a scene plays
+            if Fog.dirty then tickBanks() end     -- but fog a beacon has just lifted goes at once
+            return
+        end
         moveLight()
-        local standing = 0
         for _, h in ipairs(party) do
-            if not h.dead and not alive(h.unit) then fall(h) end
-            if not h.dead then
-                standing = standing + 1
+            if not h.dead and alive(h.unit) then
                 local x, y = GetUnitX(h.unit), GetUnitY(h.unit)
                 h.still = near(x, y, h.lastX, h.lastY, 4)
                 h.lastX, h.lastY = x, y
@@ -502,13 +519,23 @@ do
         end
         tickBanks()
         tickFoes()
-        Quest.tick()
-        Music.tick()
-        Sheet.tick(party)
-        Spells.tick(party)
-        Camera.tick()
+        safely("quests", Quest.tick)
+        safely("music", Music.tick)
+        safely("character window", function() Sheet.tick(party) end)
+        safely("spell window", function() Spells.tick(party) end)
+        safely("camera", Camera.tick)
+    end
+
+    -- Falls and wipes run on a timer of their own: a fault anywhere else cannot leave the party dead.
+    local function watchFallen()
+        if Cinema.running then return end
+        local standing = 0
+        for _, h in ipairs(party) do
+            if not h.dead and not alive(h.unit) then fall(h) end
+            if not h.dead then standing = standing + 1 end
+        end
         if standing > 0 or #party == 0 then wiping = 0 return end
-        if wiping == 0 then say("All have fallen. The light calls you back...") end
+        if wiping == 0 then say("All heroes have fallen. The light calls you back...") end
         wiping = wiping + TICK
         if wiping >= 4 then reset() end
     end
@@ -633,6 +660,19 @@ do
             Fog.clear("road")
         end
 
+        local lost = {}
+        local picked = CreateTrigger()
+        for _, id in ipairs({ 9, PLAYER_NEUTRAL_AGGRESSIVE }) do
+            TriggerRegisterPlayerUnitEvent(picked, Player(id), EVENT_PLAYER_UNIT_SELECTED, nil)
+        end
+        TriggerAddAction(picked, function()
+            local p, u = GetTriggerPlayer(), GetTriggerUnit()
+            if not lost[p] and IsUnitEnemy(u, p) then
+                lost[p] = true
+                Notice.tell(p, "An enemy is selected. Press F1 to select your hero and get your spells back.")
+            end
+        end)
+
         -- a player who leaves cannot come back to a running game, so their heroes are handed on
         local left = CreateTrigger()
         for _, p in ipairs(players) do TriggerRegisterPlayerEvent(left, p, EVENT_PLAYER_LEAVE) end
@@ -644,6 +684,7 @@ do
             end
             Quest.left(gone)
             if not heir then return end
+            Travel.left(gone, heir)
             for _, h in ipairs(party) do
                 if h.owner == gone then
                     h.owner = heir
@@ -675,6 +716,8 @@ do
             end,
             light = function() return lightX, lightY end,
             carried = function() return carrier() ~= nil end,
+            -- the flame, if it lies somewhere, is brought to this spot
+            recall = function(x, y) if not carrier() then placeLantern(x, y) end end,
             checkpoint = function() return checkpoint.x, checkpoint.y end,
             flare = flare,
             unflare = function(f) flares[f] = nil end,
@@ -744,10 +787,10 @@ do
             local n = tonumber(string.sub(text, 7))
             if n then hour = n SetTimeOfDay(n) end
         end)
-        -- size of the fog patches: -tile 256 to 512
+        -- size of the fog patches: -tile 64 to 1024
         onChat("-tile ", false, function(_, text)
             local n = tonumber(string.sub(text, 7))
-            if n and n >= 192 and n <= 1024 then tile = n makeFog() end
+            if n and n >= 64 and n <= 1024 then tile = n makeFog() end
         end)
         -- strength of the light: -glow 0 to 10
         onChat("-glow ", false, function(_, text)
@@ -783,7 +826,8 @@ do
         end)
 
         TimerStart(CreateTimer(), TICK, true, tick)
-        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag. -name names your hero.")
+        TimerStart(CreateTimer(), TICK, true, watchFallen)
+        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag, F1: your hero. -name names your hero.")
     end
 
     local originalInitBlizzard = InitBlizzard

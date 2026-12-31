@@ -1,5 +1,98 @@
 # Patch notes
 
+## v0.104
+
+- The two braziers in the Snuffer's arena are now small beacons, dark until you light them.
+- Loot lies on a ring in its quality's colour, has a larger name, and can be clicked by the ring or the name. Everything you receive is written in the message log (F12).
+- Hired soldiers are yours to order. An ordered soldier stays where you put it until your hero is far off, then follows again.
+- Cooldown buttons should now show ready only when the spell is.
+- The Grave Warden drops loot as a boss does. Loot left in the barrow, or in a closing rift, comes out with you.
+- Wrong levers at the mill can no longer raise creatures without end.
+- The inn says how long until you can rest again.
+- The back road and the ford to the mill are named. Frost Ring says how wide and how far. A Scout's frost arrows no longer end its slow early.
+- Clearer words for the clearing levers, a wipe, a valley made anew, the first cut wick and Elsbet's request. An enemy selected for the first time prompts you to press F1.
+
+## v0.103.1
+
+- Dawnward and Shove can no longer drive creatures up walls. They stop at the foot.
+
+## v0.103
+
+- The rift is dressed for whoever holds it: each of the twelve themes has its own floor and set pieces.
+
+## v0.102.2
+
+- Waking after a wipe now runs by itself, so a fault elsewhere cannot leave the party dead.
+
+## v0.102.1
+
+- A script fault can no longer stop a fallen party from waking, and it is now printed in the chat.
+
+## v0.102
+
+- Every item has an icon that fits its name: caps, helms and crowns no longer look alike.
+
+## v0.101
+
+- Entering the rift sets the Spirit Flame down by the entrance, so its carrier has the use of their offhand. No fog harms anyone there.
+
+## v0.100
+
+- Each opening of the rift is now one faction, twelve in all, each led by a master of its own. None comes back until you have seen the rest.
+- Dice now roll in the rift, both ways: your hits, Aimed Shot and the creatures' own attacks.
+
+## v0.99
+
+- The rift's creatures are different every time: each one is drawn on its own when the rift opens, from demons, the dead and worse.
+
+## v0.98
+
+- Heals are rolled: one in ten is a critical and heals twice as much.
+- Spell mastery: once a spell is at its top rank, up to five more points can go into it. Each adds 10 in 100 to its damage and healing and readies it 4 in 100 sooner.
+- The Paladin's Cleanse is now **Greater Mend**: a very large heal on a long cooldown. Points already spent carry over.
+
+## v0.97
+
+- **Shrine of Return**, west of Emberwatch: undoes every quest, dungeon and beacon so they can be played again. Heroes keep levels, gear, gold, names and waystones. The game ends, and you start the map again.
+- **Rift shrine**, south of Emberwatch: buy a summoning token for 1000 gold from the acolyte beside it and take the party into five rooms of demons with a master at the end. Which master is a matter of luck. Fall there and the rift closes.
+
+## v0.96.1
+
+- The Emberfast and Wickmere waystones have moved out too: Emberfast's is outside the north wall, Wickmere's on the north-west edge of town.
+
+## v0.96
+
+- Every waystone now stands in a lit shrine of stone columns.
+- At Emberwatch, Ferry Landing, Cairn Cross and Greyfold the shrine has moved just outside town. Follow the short path. At Emberwatch it lies east of the village.
+
+## v0.95.1
+
+- The Character, Spells and Journal buttons no longer lie over the open bag. Their keys still work.
+
+## v0.95
+
+- The bag shows what would change if you equipped a piece: gains in green, losses in red. Rings and trinkets are compared with both you wear.
+- A sign in the corner of each bag cell marks gear that is better, worse or a mix.
+- Item descriptions are written out one bonus to a line.
+- Arrows no longer claim to make spells stronger.
+
+## v0.94.2
+
+- `-tile` can now go down to 64, to try finer fog.
+
+## v0.94.1
+
+- Fog is made of smaller patches, so the light cuts a finer shape out of it. `-tile 256` brings back the old size.
+
+## v0.94
+
+- The forest has groves of much taller trees, a few dead ones, and deadwood where the dead hold the land.
+
+## v0.90.1
+
+- Fixed fog that could stay on the ground after the light or a lit beacon should have cleared it.
+- Fog lifts as soon as a beacon is lit, not after its cutscene.
+
 ## v0.90
 
 - Name your hero: type `-name` and a name. It shows on the hero and in messages, and is saved with them.

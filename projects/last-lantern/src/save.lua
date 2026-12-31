@@ -14,6 +14,8 @@ do
     local fresh = {}                   -- by player id: start over
     local world = {}                   -- flags the party's saves have brought in
     local waiting = 0
+    -- which telling of the valley the story flags belong to; the Shrine of Return starts the next
+    local cycle, wiped = 0, false
 
     local function classOf(u)
         for _, c in ipairs(CLASSES) do
@@ -33,7 +35,10 @@ do
         local set, list = {}, {}
         for _, flag in ipairs(Quest.pack()) do set[flag] = true end
         for flag in pairs(world) do set[flag] = true end
-        for flag in pairs(set) do list[#list + 1] = flag end
+        for flag in pairs(set) do
+            if not wiped or string.sub(flag, 1, 4) == "way." then list[#list + 1] = flag end
+        end
+        if cycle > 0 then list[#list + 1] = "cycle." .. cycle end
         table.sort(list)
         return list
     end
@@ -183,7 +188,21 @@ do
         end
         Gear.unpack(h, f[13], f[14])
         if f[16] then Names.unpack(u, f[16]) end
-        for flag in string.gmatch(f[15], "[^,]+") do world[flag] = true end
+        -- a later telling replaces an earlier one; waystones are kept through all of them
+        local theirs = tonumber(string.match(f[15], "cycle\37.(\37d+)")) or 0
+        if theirs > cycle then
+            cycle = theirs
+            local kept = {}
+            for flag in pairs(world) do
+                if string.sub(flag, 1, 4) == "way." then kept[flag] = true end
+            end
+            world = kept
+        end
+        for flag in string.gmatch(f[15], "[^,]+") do
+            if string.sub(flag, 1, 6) ~= "cycle." and (theirs == cycle or string.sub(flag, 1, 4) == "way.") then
+                world[flag] = true
+            end
+        end
         SetUnitState(u, UNIT_STATE_LIFE, GetUnitState(u, UNIT_STATE_MAX_LIFE))
         SetUnitState(u, UNIT_STATE_MANA, GetUnitState(u, UNIT_STATE_MAX_MANA))
         game.say(Names.of(u) .. " returns at level " .. GetHeroLevel(u) .. ".")
@@ -193,8 +212,26 @@ do
     function Save.world()
         if next(world) == nil then return false end
         Quest.restore(world)
-        game.say("|cffffcc00The valley is as you left it.|r")
+        local story = false
+        for flag in pairs(world) do
+            if string.sub(flag, 1, 4) ~= "way." then story = true end
+        end
+        if story then game.say("|cffffcc00The valley is as you left it.|r")
+        elseif cycle > 0 then
+            game.say("|cffffcc00The valley has been made anew: its quests and beacons wait again. Your waystones still answer.|r")
+        else game.say("|cffffcc00Your waystones still answer.|r") end
         return true
+    end
+
+    -- the story is undone and every hero written without it, then the game ends
+    function Save.reset()
+        wiped, cycle = true, cycle + 1
+        Save.now()
+        game.say("|cffffcc00The valley is unmade. Your heroes are saved. Start the map again to begin anew.|r")
+        TimerStart(CreateTimer(), 8, false, function()
+            DestroyTimer(GetExpiredTimer())
+            for _, p in ipairs(game.players) do CustomVictoryBJ(p, true, true) end
+        end)
     end
 
     function Save.start(context)

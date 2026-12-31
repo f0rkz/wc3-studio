@@ -4,7 +4,7 @@ Lore = {}
 do
     local SPOTS = {
         { x = -520, y = -3650, label = "A dead lantern", title = "The first lantern",
-          text = "The glass is whole and the oil is full. The wick has been cut, clean and level." },
+          text = "The glass is whole and the oil is full. The wick has been cut, clean and level, too short to take a flame." },
         { x = -1550, y = -1500, label = "Old graves", title = "The keepers' graves",
           text = "Every keeper of the beacons lies here. The last grave is open, newly dug, and empty." },
         { x = 1150, y = -80, label = "A broken stone", title = "The broken stone",
@@ -30,7 +30,7 @@ do
 
     local function refresh(w)
         local mine = GetLocalPlayer() == w.owner and not Cinema.running
-        BlzFrameSetVisible(w.open, mine)
+        BlzFrameSetVisible(w.open, mine and not Gear.covers(GetPlayerId(w.owner)))
         BlzFrameSetVisible(w.panel, mine and w.shown)
         if not w.shown then return end
         local quests = w.tab == "quests"
@@ -68,6 +68,7 @@ do
         if w.shown then
             Sheet.close(GetPlayerId(p))
             Spells.close(GetPlayerId(p))
+            Gear.close(GetPlayerId(p))
         end
         refresh(w)
     end
@@ -121,6 +122,10 @@ do
         for id = 0, 3 do
             if windows[id] then refresh(windows[id]) end
         end
+    end
+
+    function Lore.update(id)
+        if windows[id] then refresh(windows[id]) end
     end
 
     function Lore.close(id)

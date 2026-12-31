@@ -245,9 +245,9 @@
       12
     ],
     "tips": [
-      "60 damage and half speed for 4 seconds.",
-      "100 damage and half speed for 5 seconds.",
-      "140 damage and half speed for 6 seconds."
+      "60 damage and half speed for 4 seconds to enemies within 250 of the spot. Cast range 700.",
+      "100 damage and half speed for 5 seconds to enemies within 250 of the spot. Cast range 700.",
+      "140 damage and half speed for 6 seconds to enemies within 250 of the spot. Cast range 700."
     ]
   },
   {
@@ -497,28 +497,28 @@
   },
   {
     "id": "A0M5",
-    "name": "Cleanse",
-    "icon": "BTNDispelMagic",
+    "name": "Greater Mend",
+    "icon": "BTNHealingWave",
     "hotkey": "Z",
     "slot": 4,
     "order": "heal",
     "target": "unit",
     "targets": "friend,self,ground,air,organic,vuln,invu",
-    "range": 600,
+    "range": 700,
     "mana": [
-      30,
-      35,
-      40
+      75,
+      90,
+      105
     ],
     "cooldown": [
-      18,
-      18,
-      18
+      40,
+      36,
+      32
     ],
     "tips": [
-      "Restores 80 health and holds the fog off an ally for 6 seconds.",
-      "Restores 120 health and holds the fog off an ally for 8 seconds.",
-      "Restores 160 health and holds the fog off an ally for 10 seconds."
+      "A great heal: restores 450 health to one ally. Can be a critical.",
+      "A great heal: restores 700 health to one ally. Can be a critical.",
+      "A great heal: restores 950 health to one ally. Can be a critical."
     ]
   },
   {

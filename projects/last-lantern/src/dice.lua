@@ -25,6 +25,8 @@ do
         ninf = { ac = 17, bonus = 8, fort = 8, ref = 3, will = 6, count = 6, sides = 10, plus = 30 },
         nskg = { ac = 16, bonus = 7, fort = 7, ref = 3, will = 4, count = 5, sides = 8, plus = 24 },
     }
+    -- what a creature with no line of its own is taken to be; its blows keep the game's own damage
+    local ANY_FOE = { ac = 14, bonus = 5, fort = 4, ref = 3, will = 3 }
     local heroes = {}      -- unit -> the party entry
     local kinds = {}       -- unit type number -> class or foe table
 
@@ -57,6 +59,9 @@ do
         SetTextTagLifespan(tag, 1.6)
         SetTextTagFadepoint(tag, 0.8)
     end
+
+    -- numbers over a head, for whatever else rolls
+    Dice.float = show
 
     local function lit(u)
         return Dice.lit(GetUnitX(u), GetUnitY(u))
@@ -101,8 +106,8 @@ do
 
     -- an aimed shot: rolled twice keeping the better, with twice the weapon dice
     function Dice.aim(caster, target)
-        local h, t = heroes[caster], kinds[GetUnitTypeId(target)]
-        if not h or not t then return 0 end
+        local h, t = heroes[caster], kinds[GetUnitTypeId(target)] or ANY_FOE
+        if not h then return 0 end
         local c = kinds[GetUnitTypeId(caster)]
         local roll = math.max(GetRandomInt(1, 20), GetRandomInt(1, 20))
         if roll == 1 or (roll < 20 and roll + attackBonus(h) < t.ac) then
@@ -120,8 +125,10 @@ do
         if not Dice.on or not BlzGetEventIsAttack() then return end
         local attacker, target = GetEventDamageSource(), BlzGetEventDamageTarget()
         local a, t = kinds[GetUnitTypeId(attacker)], kinds[GetUnitTypeId(target)]
-        if not a or not t then return end
         local h = heroes[attacker]
+        if not t and Scale.mods[target] then t = ANY_FOE end
+        if not a and Scale.mods[attacker] then a = ANY_FOE end
+        if not a or not t then return end
 
         local bonus, ac = 0, t.ac
         local mine, theirs = Scale.mods[attacker], Scale.mods[target]
@@ -152,13 +159,14 @@ do
         local damage = 0
         if roll == 20 or (roll ~= 1 and total >= ac) then
             if Dice.has(attacker, "hunt") and Dice.has(target, "marked") then roll = 20 end
-            local dice = a.count * (roll == 20 and 2 or 1)
-            damage = a.plus
+            local dice = (a.count or 0) * (roll == 20 and 2 or 1)
+            damage = a.plus or math.floor(GetEventDamage()) * (roll == 20 and 2 or 1)
             if h then
                 damage = damage + 2 * math.max(0, GetHeroLevel(attacker) - 3) + 2 * h.spent[a.key] + (h.gearDamage or 0)
             end
             for _ = 1, dice do damage = damage + GetRandomInt(1, a.sides) end
-            if mine then damage = math.floor(damage * mine.damage) end
+            -- the game's own damage has already been scaled
+            if mine and a.count then damage = math.floor(damage * mine.damage) end
             if h then damage = Gear.strike(h, target, damage) end
             if heroes[target] then damage = Gear.defend(heroes[target], attacker, damage) end
             if roll == 20 then show(target, "|cffffcc00CRIT " .. damage .. "|r")

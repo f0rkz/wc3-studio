@@ -42,6 +42,25 @@ do
         SetUnitPosition(u, x, y)
     end
 
+    -- drive a creature toward a spot, stopping short of any wall, drop or unwalkable ground
+    local function shove(u, x, y)
+        local fx, fy = GetUnitX(u), GetUnitY(u)
+        local level = GetTerrainCliffLevel(fx, fy)
+        local dx, dy = x - fx, y - fy
+        local steps = math.max(1, math.ceil(math.sqrt(dx * dx + dy * dy) / 32))
+        local tx, ty = fx, fy
+        for i = 1, steps do
+            local nx, ny = fx + dx * i / steps, fy + dy * i / steps
+            -- the native answers true where the ground can NOT be walked
+            if GetTerrainCliffLevel(nx, ny) ~= level or IsTerrainPathable(nx, ny, PATHING_TYPE_WALKABILITY) then break end
+            tx, ty = nx, ny
+        end
+        if tx == fx and ty == fy then return end
+        push(u, tx, ty)
+        -- beside a wall the game may still pick a free spot on top of it
+        if GetTerrainCliffLevel(GetUnitX(u), GetUnitY(u)) ~= level then SetUnitPosition(u, fx, fy) end
+    end
+
     local function away(u, fx, fy, distance)
         local dx, dy = GetUnitX(u) - fx, GetUnitY(u) - fy
         local len = math.max(1, math.sqrt(dx * dx + dy * dy))
@@ -74,7 +93,7 @@ do
               show(CLAP, target)
               if Dice.save(caster, target, "fort") then return end
               local x, y = away(target, GetUnitX(caster), GetUnitY(caster), 100 + 50 * rank)
-              push(target, x, y)
+              shove(target, x, y)
               BlzPauseUnitEx(target, true)
               Dice.set(target, "prone", true, 1.5 + 0.5 * rank)
               after(1.5 + 0.5 * rank, function() BlzPauseUnitEx(target, false) end)
@@ -96,10 +115,9 @@ do
     })
 
     add("Hpal", {
-        { id = "A0M5", name = "Cleanse", ranks = 3, need = 4, about = "Level 4: heal, and no fog harm",
+        { id = "A0M5", name = "Greater Mend", ranks = 3, need = 4, about = "Level 4: a great heal: 450 / 700 / 950",
           run = function(_, rank, target)
-              heal(target, 40 + 40 * rank, HEAL)
-              wear(target, "clean", true, 4 + 2 * rank, BLESS)
+              heal(target, 200 + 250 * rank, HEAL)
           end },
         { id = "A0M6", name = "Blessing", ranks = 3, need = 4, about = "Level 4: +1d4 to attack rolls",
           run = function(_, rank, target) wear(target, "bless", true, 10 + 5 * rank, BLESS) end },
@@ -128,7 +146,7 @@ do
                   enemies(caster, x, y, 300, function(u)
                       local dx, dy = GetUnitX(u) - x, GetUnitY(u) - y
                       local len = math.max(1, math.sqrt(dx * dx + dy * dy))
-                      push(u, x + dx / len * 330, y + dy / len * 330)
+                      shove(u, x + dx / len * 330, y + dy / len * 330)
                   end)
               end)
               after(12, function()

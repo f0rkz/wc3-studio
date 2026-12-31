@@ -135,6 +135,7 @@ function place(type, x, y, { variation = 0, angle = 4.712, scale = 1, z = zAt(x,
 
 const scenes = layout.scenes ? require(path.join(dir, layout.scenes))(layout) : [];
 const trees = [];
+let deadTrees = 0, tallTrees = 0;
 const [west, south, east, north] = layout.bounds;
 for (let x = west; x <= east; x += 128) for (let y = south; y <= north; y += 128) {
   const d = ragged(x, y);
@@ -142,7 +143,17 @@ for (let x = west; x <= east; x += 128) for (let y = south; y <= north; y += 128
   const gated = nearGate(x, y) && openness(x, y) > 0;
   if ((d > 64 || gated) && d < layout.forestDepth && riverEdge(x, y) > 90 && !onCliff(x, y)) {
     const gnarled = hash(x, y, 13) < (y > layout.gloom.north ? layout.gloom.deep : layout.gloom.near);
-    place(gnarled ? layout.gloom.tree : 'ATtr', x, y, { variation: Math.floor(hash(x, y, 2) * 10), scale: 0.9 + hash(x, y, 3) * 0.3 });
+    // a few stand dead anywhere, and old growth rises in groves, kept back so it hides nothing
+    // where the dead hold the land nothing lives, with a ragged edge to it
+    const dead = layout.gloom.dead && (hash(x, y, 30) < layout.gloom.dead.share
+      || (layout.deadwood || []).some(c => toClearing(x, y, c) + (smooth(x, y, 500, 33) - 0.5) * 900 < 0));
+    const g = layout.groves;
+    const tall = g && openness(x, y) > g.back && !gated && smooth(x, y, g.size, 31) > g.above;
+    const scale = tall ? g.scale[0] + hash(x, y, 32) * (g.scale[1] - g.scale[0]) : 0.9 + hash(x, y, 3) * 0.3;
+    place(dead ? layout.gloom.dead.tree : gnarled ? layout.gloom.tree : 'ATtr', x, y,
+      { variation: Math.floor(hash(x, y, 2) * 10), scale });
+    if (dead) deadTrees++;
+    if (tall) tallTrees++;
     trees.push([x, y]);
   }
 }
@@ -227,6 +238,11 @@ for (const [x, y] of trees) {
   for (let i = ci - 2; i < ci + 2; i++) for (let j = cj - 2; j < cj + 2; j++)
     if (i >= 0 && j >= 0 && i < W && j < H) wpm[16 + j * W + i] |= 0x0A;
 }
+// nor can dressing that is marked as standing in the way
+for (const s of scenes.filter(s => s.solid)) {
+  const ci = Math.round((s.x - offset) / 32), cj = Math.round((s.y - offset) / 32);
+  for (let i = ci - 1; i < ci + 1; i++) for (let j = cj - 1; j < cj + 1; j++) wpm[16 + j * W + i] |= 0x0A;
+}
 // deep water cannot be walked; fords stay shallow enough to wade
 for (let cj = 0; cj < H; cj++) for (let ci = 0; ci < W; ci++) {
   const x = offset + ci * 32 + 16, y = offset + cj * 32 + 16;
@@ -251,6 +267,7 @@ fs.writeFileSync(path.join(shots, 'layout.svg'),
 <g font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke">
 ${labels}
 </g></svg>`);
+console.log(`${deadTrees} dead, ${tallTrees} tall`);
 console.log(`${trees.length} trees, ${records.length - trees.length} other objects, written to ${out}`);
 console.log(problems.length ? 'ROUTE PROBLEMS\n  ' + problems.join('\n  ') : 'routes check passed');
 if (problems.length) process.exit(1);

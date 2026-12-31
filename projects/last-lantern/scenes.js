@@ -65,6 +65,15 @@ module.exports = layout => {
   stack(1856, -13888, 'LTcr', 'LTcr', 'LTbr');
   pair('AOks', -704, -14144, 512);
 
+  // ---- the waystone shrines: stone columns round each statue, open to the south
+  // every place named shrine_ gets one; its stone in src/travel.lua stands on the same spot
+  const stones = Object.entries(layout.routes.places).filter(([n]) => n.startsWith('shrine_')).map(([, at]) => at);
+  for (const [x, y] of stones)
+    for (const [dx, dy] of [[-192, -64], [192, -64], [-192, 128], [192, 128], [-128, 256], [128, 256]]) {
+      put('YSco', x + dx, y + dy);
+      items[items.length - 1].solid = true;
+    }
+
   // ---- Emberwatch
   put('LOsp', 192, -4352); put('LSwl', 320, -4224);
   put('LOtr', -512, -4416); put('LOhp', -512, -4544);                // the inn's trough and rail
@@ -87,7 +96,7 @@ module.exports = layout => {
   for (const y of [-12160, -11776]) pair('LOlp', 9024, y, 704);
 
   // ---- Ferry Landing
-  row('LTbr', [-7488, -4160], [-7232, -4160], 3);
+  row('LTbr', [-8384, -4416], [-8128, -4416], 3);
   row('LTcr', [-8512, -4928], [-8256, -4928], 3);
   put('LOlp', -8448, -4480); put('LOsp', -7552, -4544);
   put('NWrw', -8192, -5184); put('NWrw', -7936, -5184);

@@ -4,7 +4,7 @@
 -- the quest was taken or a step was met (steps with no place count for everyone).
 Tasks = {}
 do
-    local NEAR_GIVER, NEAR_STEP = 170, 1500
+    local NEAR_GIVER, NEAR_STEP = 230, 1500
     local HORSE = { x = 1900, y = -900 }
     local game, offers = nil, {}       -- offers: per player id, the offer window
     local horseFound, horseTag = false, nil
@@ -43,7 +43,7 @@ do
         },
         {
             name = "Cut Wicks", giver = "Elsbet", x = -420, y = -330,
-            about = "Lamps don't put themselves out. Look closely along the road and tell me what you find.",
+            about = "Lamps don't put themselves out. Start with the dead one by the road north of the fire, and tell me what you find.",
             gold = 150, xp = 250, item = "phea", itemName = "Healing Draught",
             steps = {
                 { text = "Find 3 clues along the road", test = function() return Lore.count() >= 3 end,
@@ -426,6 +426,7 @@ do
                     horseFound = true
                     SetTextTagText(horseTag, "", 0.024)
                     game.say("A small wooden horse lies in the grass, one leg chipped. You pocket it.")
+                    Notice.log(h.owner, Names.of(h.unit) .. " picked up a wooden horse.")
                     break
                 end
             end

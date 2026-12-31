@@ -53,7 +53,7 @@ do
         local h = w.hero
         if not h then return end
         local mine = GetLocalPlayer() == w.owner
-        BlzFrameSetVisible(w.open, mine and not Cinema.running)
+        BlzFrameSetVisible(w.open, mine and not Cinema.running and not Gear.covers(GetPlayerId(w.owner)))
         BlzFrameSetVisible(w.panel, mine and w.shown and not Cinema.running)
         BlzFrameSetText(w.open, h.points > 0 and "|cffffcc00Character (K) +|r" or "Character (K)")
         if not w.shown then return end
@@ -100,6 +100,10 @@ do
     Sheet.text, Sheet.button, Sheet.panel = text, button, panel
     function Sheet.current(id)
         return windows[id] and windows[id].hero
+    end
+
+    function Sheet.update(id)
+        if windows[id] then refresh(windows[id]) end
     end
 
     function Sheet.close(id)

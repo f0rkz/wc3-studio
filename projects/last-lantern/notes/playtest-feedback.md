@@ -5,7 +5,7 @@ The group's notes, grouped. Status refers to v0.72. **Nothing from v0.70 on has 
 ## Bugs
 | Feedback | What was done |
 |---|---|
-| Fog isn't lifting after lighting the beacon | Fog patches are now rebuilt when an area is cleared, not just switched off. Cause not confirmed. Mist doodads placed in the terrain are scenery and stay. |
+| Fog isn't lifting after lighting the beacon | Fog patches are now rebuilt when an area is cleared, not just switched off. Cause not confirmed. Mist doodads placed in the terrain are scenery and stay. Reported again in the Drowned Village: seen on screen at the lit chapel beacon (likely v0.89). v0.90.1 switches fog weather off before removing it, on the theory that removing it while on leaves it drawing. Not yet seen in game. |
 | Cannot find the barrow beacon | It stood inside solid forest. Moved into the Downs clearing; pinged on the minimap once it can be lit. |
 | Gates shouldn't be able to be destroyed | Gates are invulnerable. |
 | Everyone on one team, no PvP | Players are allied and on one team from the start. |

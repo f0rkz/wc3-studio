@@ -10,6 +10,7 @@ do
         { x = 3200, y = -3550, name = "Running sluice", order = 2 },
         { x = 2750, y = -3900, name = "Falling sluice", order = 1 },
     }
+    local STIRRED_MOST = 3     -- wrong levers stop raising more once this many waves' worth stand
     local RHYME = "Wake the water that falls, then the water that runs. Leave what sleeps for last."
 
     local game, kit
@@ -19,6 +20,7 @@ do
     local choice, votes, panels = nil, {}, {}
     local graveTag, gateTag
     local inside, skeletons, warden, raised = false, nil, nil, false
+    local stirred = {}         -- what the sluices have raised
     local mouth = nil
 
     -- a crypt door over the empty grave, once the story has opened it
@@ -95,6 +97,9 @@ do
         stage, turned = "escort", #SLUICES
         for _, s in ipairs(SLUICES) do SetTextTagText(s.tag, "Open", 0.024) end
         game.openGate(GATE_BACKROAD)
+        local gate = LAYOUT.gates[GATE_BACKROAD]
+        PingMinimap(gate[1], gate[2], 8)
+        game.say("|cffffcc00The back road is open, west of the mill: a short way home to Emberwatch. It is marked on the minimap.|r")
         local mx, my = at("mill")
         game.setCheckpoint(mx, my)
         game.standingTorch(mx - 100, my)
@@ -103,6 +108,17 @@ do
             { "The back road's draining. Three nights I've sat here watching it drown." },
             { "Walk me home to Emberwatch. Keep me near your light and I'll tell what I saw." },
         })
+    end
+
+    local function stir(x, y, wanted)
+        local standing = {}
+        for _, u in ipairs(stirred) do
+            if kit.alive(u) then standing[#standing + 1] = u end
+        end
+        stirred = standing
+        local room = STIRRED_MOST * (#game.party + 1) - #stirred
+        if room <= 0 then return end
+        for _, u in ipairs(kit.group(x, y, math.min(wanted, room), 0)) do stirred[#stirred + 1] = u end
     end
 
     -- a lever pulled out of order springs back with the others
@@ -115,7 +131,7 @@ do
             SetTextTagText(s.tag, "Open", 0.024)
             game.say("The sluice groans open. " .. turned .. " of " .. #SLUICES .. ".")
             if turned == #SLUICES then drain() return end
-            kit.group(s.x, s.y + 250, n, 0)
+            stir(s.x, s.y + 250, n)
         else
             turned = 0
             for _, o in ipairs(SLUICES) do
@@ -124,7 +140,7 @@ do
                 SetTextTagText(o.tag, o.name, 0.024)
             end
             game.say("|cffff8040Wrong water. The levers spring back, and the fog stirs.|r  " .. RHYME)
-            kit.group(s.x, s.y + 250, n + 1, 0)
+            stir(s.x, s.y + 250, n + 1)
         end
     end
 
@@ -240,6 +256,9 @@ do
             { "One keeper tends, and the sleeper does not wake. Take the Flame. Choose well what you light with it." },
         }, function()
             local cx, cy = at("crossroads")
+            if Gear.gather(x - 1600, y - 1600, x + 1600, y + 1600, cx, cy - 250) > 0 then
+                game.say("What was left lying in the barrow has come up with you.")
+            end
             game.moveParty(cx, cy)
             game.setCheckpoint(cx, cy)
             game.openGate(GATE_KEEPERS)
@@ -276,6 +295,7 @@ do
                 if kit.alive(u) then return end
             end
             warden, raised = kit.creature({ "uabo", 1500 + 900 * n, 28 + 4 * n }, x, y + 300), false
+            Scale.mods[warden].boss = true     -- for its loot alone; its strength is as it was
             Music.boss(warden)
             SetUnitScale(warden, 1.6, 1.6, 1.6)
             BlzSetUnitName(warden, "The Grave Warden")
@@ -388,6 +408,8 @@ do
         game.standingTorch(tx + 384, ty + 256)
 
         game.label(1000, -520, "To the old mill")
+        game.label(1420, -2170, "Ford: the way to the mill")
+        game.label(2112, -4096, "Back road to Emberwatch")
         gateTag = game.label(576, 420, "The Keepers' gate")
         local gx, gy = at("grave")
         graveTag = game.label(gx, gy, "")

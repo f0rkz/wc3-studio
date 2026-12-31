@@ -240,7 +240,7 @@ do
         end
         game.say("|cffffcc00The gate grinds open. Power returns to you: your greatest spells can be learned. (B)|r")
         Notice.letter("A note pinned inside the gate", "Something puts out lamps in the arena beyond. It will draw in your Spirit Flame's light."
-            .. "|n|nTwo cold braziers stand there. Carry the fight to them and right-click each one: their light cannot be taken."
+            .. "|n|nTwo small beacons stand dark there. Carry the fight to them and right-click each one: their light cannot be taken."
             .. "|n|nWhen the thing is dead, right-click the beacon with the Spirit Flame carried.")
     end
 
@@ -267,7 +267,7 @@ do
         plate.holder, plate.visited = h, true
         Interact.pull(plate.lever)
         plate.light = game.flare(plate.x, plate.y, 220)
-        once("plate", "The lever holds back the fog while you stay by it. Another like it lies across the hall.")
+        once("plate", "The lever holds back the fog while you stay by it. Another like it lies across the clearing.")
     end
 
     -- ---- braziers in the arena
@@ -275,9 +275,9 @@ do
         if b.lit then return end
         b.lit, b.thing.off = true, true
         game.flare(b.x, b.y, 420)
-        game.standingTorch(b.x, b.y)
+        Beacon.light(b.x, b.y, true, 1.2)     -- the size set for it in layout.json
         SetTextTagText(b.tag, "", 0.024)
-        game.say("A brazier catches. The fog shrinks from it.")
+        game.say("A small beacon catches. The fog shrinks from it.")
     end
 
     -- ---- the Snuffer
@@ -290,7 +290,7 @@ do
             SetUnitScale(boss.unit, 2, 2, 2)
             BlzSetUnitName(boss.unit, "The Snuffer")
             snuff = 12
-            game.say("|cffff8040Something vast turns toward your light. The Snuffer! Light the braziers.|r")
+            game.say("|cffff8040Something vast turns toward your light. The Snuffer! Light the small beacons.|r")
         end
         if not boss then return end
         if not alive(boss.unit) then
@@ -302,7 +302,7 @@ do
         snuff = snuff - game.tick
         if snuff <= 0 then
             if snuff > -game.tick then
-                game.say("|cffff8040The Snuffer draws in the Spirit Flame's light! Close up, or get to a brazier.|r")
+                game.say("|cffff8040The Snuffer draws in the Spirit Flame's light! Close up, or get to a lit beacon.|r")
                 game.setLight(230)
             end
             if snuff <= -7 then
@@ -350,6 +350,7 @@ do
         Castle.reset()
         Region.reset()
         Dungeons.reset()
+        Rift.reset()
         Chapter.reset(game.checkpoint())
     end
 
@@ -366,6 +367,7 @@ do
         Castle.tick()
         Region.tick()
         Dungeons.tick()
+        Rift.tick()
         Tasks.tick()
         Inn.tick()
         Interact.tick()
@@ -451,6 +453,8 @@ do
         Castle.start(context, helpers)
         Region.start(context, helpers)
         Dungeons.start(context, helpers)
+        Rift.start(context, helpers)
+        Return.start(context)
 
         encounter(-700, -3200, 420, function(n) return group(-900, -3050, n, 0) end)
         local gx, gy = at("glade")
@@ -475,7 +479,7 @@ do
         end
         local ax, ay = at("arena")
         for _, spot in ipairs({ { ax - 450, ay - 150 }, { ax + 450, ay + 50 } }) do
-            local b = { x = spot[1], y = spot[2], tag = game.label(spot[1], spot[2] + 100, "Cold brazier: right-click") }
+            local b = { x = spot[1], y = spot[2], tag = game.label(spot[1], spot[2] + 100, "Dark beacon: right-click") }
             b.thing = Interact.add(b.x, b.y, function() lightBrazier(b) end)
             braziers[#braziers + 1] = b
         end

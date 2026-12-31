@@ -68,13 +68,30 @@ do
             Hvwd = { "Flame Arrows", "Frost Arrows", "Silver Arrows" },
         },
     }
-    local CLASS_ICONS = {
-        weapon = { Hmkg = "BTNStormHammer", Hpal = "BTNHumanMissileUpOne", Hjai = "BTNStaffOfTeleportation",
-            Hvwd = "BTNImprovedBows" },
-        offhand = { Hmkg = "BTNDefend", Hpal = "BTNManual", Hjai = "BTNOrbOfFrost", Hvwd = "BTNMarksmanship" },
+    -- by name: armor by its rank, and so are weapons; an offhand by its kind
+    local ICONS = {
+        head = { "BTNshoddycap", "BTNguardsmanhelmet", "BTNhoodofcunning", "BTNshatteredscourgelordscrown", "BTNcrownoftheresolutemonarch" },
+        chest = { "BTNfrailleatherarmor", "BTNsteelarmor", "BTNblackrocksteelplate", "BTNsanctifiedchestplate", "BTNdiamondadornedchestplate" },
+        gloves = { "BTNdeerskingloves", "BTNirongripgauntlets", "BTNcrusadersgauntlets", "BTNglovesoftheflamewalker", "BTNglovesofthespellbinder" },
+        legs = { "BTNwornthievesboots", "BTNrustyplatedboots", "BTNblightweaverboots", "BTNcitrineadornedboots", "BTNdeathbringersboots" },
+        cloak = { "BTNcloak", "BTNmantle", "BTNmantleofintelligence", "BTNmantleofthehighborne", "BTNdecrepitsorcerersmantle" },
+        ring = { "BTNgoldring", "BTNringlionhead", "BTNringofsacredmagic", "BTNringofthefirelands", "BTNringofholyfire" },
+        trinket = { "BTNcharm", "BTNinfectiousghoulcharm", "BTNenchantedgemstone", "BTNmoonstone", "BTNtwilightopalorb" },
     }
-    local ICONS = { head = "BTNHelmutPurple", chest = "BTNHumanArmorUpOne", gloves = "BTNGlove",
-        legs = "BTNBootsOfSpeed", cloak = "BTNCloak", ring = "BTNRingGreen", trinket = "BTNTalisman" }
+    local CLASS_ICONS = {
+        weapon = {
+            Hmkg = { "BTNhammer", "BTNhammer", "BTNstormhammer", "BTNstormhammer", "BTNhammerofthesilverhand" },
+            Hpal = { "BTNmonasterymace2", "BTNhugeflail", "BTNmonasterymace2", "BTNhugeflail", "BTNhammerofthesilverhand" },
+            Hjai = { "BTNwandoftheapprentice", "BTNstaffofpreservation", "BTNdalarandiamondstaff", "BTNstaffofjordan", "BTNstaffofarcanehunger" },
+            Hvwd = { "BTNimprovedbows", "BTNskeletalbow", "BTNdeathseekerbow", "BTNforsakenplaguebow", "BTNcoldbringersreach" },
+        },
+        offhand = {
+            Hmkg = { "BTNphalanxshield", "BTNdesecratedtowershield", "BTNthornshield" },
+            Hpal = { "BTNshieldofthescarletcrusade", "BTNmanual", "BTNperiapt1" },
+            Hjai = { "BTNcrystalball", "BTNorbofslowness", "BTNorboffrost" },
+            Hvwd = { "BTNflamingarrows", "BTNcoldarrows", "BTNrainofarrows" },
+        },
+    }
     local ATTR = { "Strength", "Agility", "Intelligence" }
     local GRADE = { "Crude", "Fine", "Keeper's", "Dawnforged", "Beaconwrought" }
     -- item is what stands for the supply on the hot bar
@@ -130,8 +147,11 @@ do
     end
 
     local function icon(e)
-        local file = e.supply and SUPPLIES[e.supply].icon
-            or (e.class and not e.focus and CLASS_ICONS[e.slot][e.class]) or ICONS[e.slot]
+        local file
+        if e.supply then file = SUPPLIES[e.supply].icon
+        elseif e.slot == "offhand" then file = CLASS_ICONS.offhand[e.class][e.attr]
+        elseif e.slot == "weapon" then file = CLASS_ICONS.weapon[e.class][e.rarity]
+        else file = ICONS[e.slot][e.rarity] end
         return "ReplaceableTextures\\CommandButtons\\" .. file .. ".blp"
     end
 
@@ -181,34 +201,140 @@ do
         return s
     end
 
+    -- where a piece goes: a ring or trinket takes an empty place, else the one last chosen
+    local function placeFor(h, e, aim)
+        local two = PAIRS[e.slot]
+        if not two then return e.slot end
+        if not h.gear[two[1]] then return two[1] end
+        if not h.gear[two[2]] then return two[2] end
+        return WORN_AS[aim] == e.slot and aim or two[1]
+    end
+
+    -- "\37" is the percent sign, which a script may not hold as itself
+    local PCT = "\37"
+    local GOOD, BAD, MIXED, DIM = "|cff40ff40", "|cffff5050", "|cffffcc00", "|cffa0a0a0"
+    -- every number gear can give, in the order it is shown, with what a player is told it does
+    local STATS = {
+        { "damage", "damage (attacks and spells)" },
+        { "armor", "armor class" },
+        { "hp", "health" },
+        { "mana", "mana" },
+        { "str", "Strength" },
+        { "agi", "Agility" },
+        { "int", "Intelligence" },
+        { "spell", PCT .. " spell damage and healing" },
+        { "haste", PCT .. " shorter spell cooldowns" },
+        { "regen", "health regained a second" },
+        { "mregen", "mana regained a second" },
+        { "leech", "health healed by each hit" },
+        { "block", PCT .. " less damage taken", 50 },
+        { "thorns", "damage back to attackers" },
+        { "speed", "movement speed", 60 },
+        { "gold", "gold from each kill" },
+        { "burn", "splash damage on each hit" },
+        { "slow", "seconds that hits slow" },
+        { "undead", PCT .. " more damage to the undead" },
+    }
+    local ATTR_KEYS = { "str", "agi", "int" }
+
+    -- what a set of worn pieces adds up to
+    local function totals(gear)
+        local t = {}
+        for _, stat in ipairs(STATS) do t[stat[1]] = 0 end
+        for _, e in pairs(gear) do
+            local s = stats(e)
+            for _, key in ipairs({ "damage", "armor", "hp", "mana", "str", "agi", "int", "spell", "haste", "regen",
+                "mregen", "leech", "block", "thorns", "speed", "gold" }) do
+                t[key] = t[key] + s[key]
+            end
+            t[ATTR_KEYS[s.kind]] = t[ATTR_KEYS[s.kind]] + s.attr
+            if s.arrow == 1 then t.burn = t.burn + 12 * s.power
+            elseif s.arrow == 2 then t.slow = t.slow + 1 + s.power
+            elseif s.arrow == 3 then t.undead = t.undead + 10 + 8 * s.power
+            else t.spell = t.spell + s.power end
+        end
+        t.spell, t.haste = math.min(POWER_CAP, t.spell), math.min(HASTE_CAP, t.haste)
+        for _, stat in ipairs(STATS) do
+            if stat[3] then t[stat[1]] = math.min(stat[3], t[stat[1]]) end
+        end
+        return t
+    end
+
+    local function amount(stat, n)
+        local space = string.sub(stat[2], 1, 1) == PCT and "" or " "
+        return (n > 0 and "+" or "") .. n .. space .. stat[2]
+    end
+
     local function describe(e)
         if e.supply then return "|cffffcc00" .. name(e) .. "|r x" .. e.count .. "|n" .. SUPPLIES[e.supply].about end
-        local s, r = stats(e), RARITY[e.rarity]
+        local r = RARITY[e.rarity]
         local text = r.color .. name(e) .. "|r|n" .. r.name .. " " .. SLOT_NAMES[e.slot] .. ", item level " .. e.level
         if e.class then text = text .. " (" .. CLASS_NAMES[e.class] .. " only)" end
-        local parts = {}
-        for i, key in ipairs({ "str", "agi", "int" }) do
-            if s[key] > 0 then parts[#parts + 1] = "+" .. s[key] .. " " .. ATTR[i] end
+        local t = totals({ e })
+        for _, stat in ipairs(STATS) do
+            if t[stat[1]] ~= 0 then text = text .. "|n" .. amount(stat, t[stat[1]]) end
         end
-        if s.spell > 0 then parts[#parts + 1] = "spells hurt and heal " .. s.spell .. " in 100 more" end
-        if s.regen > 0 then parts[#parts + 1] = "regains " .. s.regen .. " health a second" end
-        if s.mregen > 0 then parts[#parts + 1] = "regains " .. s.mregen .. " mana a second" end
-        if s.speed > 0 then parts[#parts + 1] = "+" .. s.speed .. " speed" end
-        if s.leech > 0 then parts[#parts + 1] = "hits heal " .. s.leech end
-        if s.gold > 0 then parts[#parts + 1] = "+" .. s.gold .. " gold from each kill" end
-        if s.power > 0 then parts[#parts + 1] = "spells hurt and heal " .. s.power .. " in 100 more" end
-        if s.haste > 0 then parts[#parts + 1] = "spells ready " .. s.haste .. " in 100 sooner" end
-        if s.damage > 0 then parts[#parts + 1] = "+" .. s.damage .. " damage" end
-        if s.armor > 0 then parts[#parts + 1] = "+" .. s.armor .. " armor class" end
-        if s.hp > 0 then parts[#parts + 1] = "+" .. s.hp .. " health" end
-        if s.mana > 0 then parts[#parts + 1] = "+" .. s.mana .. " mana" end
-        if s.attr > 0 then parts[#parts + 1] = "+" .. s.attr .. " " .. ATTR[s.kind] end
-        if s.block > 0 then parts[#parts + 1] = "blows hurt " .. s.block .. " in 100 less" end
-        if s.thorns > 0 then parts[#parts + 1] = "attackers take " .. s.thorns end
-        if s.arrow == 1 then parts[#parts + 1] = "hits burn those nearby for " .. 12 * s.power end
-        if s.arrow == 2 then parts[#parts + 1] = "hits slow for " .. 1 + s.power .. " s" end
-        if s.arrow == 3 then parts[#parts + 1] = 10 + 8 * s.power .. " in 100 more against the undead" end
-        return text .. "|n" .. table.concat(parts, ", ")
+        return text
+    end
+
+    -- what would change if e took this place: a line for each number, and whether it is all to the good
+    local function changes(h, e, slot)
+        local trial = {}
+        for key, worn in pairs(h.gear) do trial[key] = worn end
+        trial[slot] = e
+        local before, after = totals(h.gear), totals(trial)
+        local lines, up, down = "", false, false
+        for _, stat in ipairs(STATS) do
+            local n = after[stat[1]] - before[stat[1]]
+            if n > 0 then lines, up = lines .. "|n" .. GOOD .. amount(stat, n) .. "|r", true end
+            if n < 0 then lines, down = lines .. "|n" .. BAD .. amount(stat, n) .. "|r", true end
+        end
+        return lines, up, down
+    end
+
+    -- the places a piece could go, the one Equip would use first
+    local function places(h, e, aim)
+        local two = PAIRS[e.slot]
+        if not two then return { e.slot } end
+        local first = placeFor(h, e, aim)
+        if not h.gear[first] then return { first } end
+        return { first, first == two[1] and two[2] or two[1] }
+    end
+
+    local function usable(h, e)
+        return not e.class or e.class == classOf(h.unit)
+    end
+
+    local function comparison(h, e, aim)
+        if not usable(h, e) then return "|n|n" .. BAD .. "Only a " .. CLASS_NAMES[e.class] .. " can use this.|r" end
+        local text = ""
+        for _, slot in ipairs(places(h, e, aim)) do
+            local worn = h.gear[slot]
+            local lines, up, down = changes(h, e, slot)
+            local head = worn and ("In place of " .. RARITY[worn.rarity].color .. name(worn) .. "|r:")
+                or ("Nothing worn there now:")
+            local verdict = up and down and (MIXED .. "Better in some ways, worse in others|r")
+                or up and (GOOD .. "Better all round|r")
+                or down and (BAD .. "Worse all round|r")
+                or (DIM .. "No difference|r")
+            text = text .. "|n|n" .. head .. "|n" .. verdict .. lines
+        end
+        if e.slot == "offhand" and h.lantern then
+            text = text .. "|n|n" .. DIM .. "Your offhand counts once the flame is set down.|r"
+        end
+        return text
+    end
+
+    -- the sign in a bag cell's corner: whether there is somewhere this piece would help
+    local function sign(h, e)
+        if not usable(h, e) then return DIM .. "x|r" end
+        local mixed, worse = false, false
+        for _, slot in ipairs(places(h, e)) do
+            local _, up, down = changes(h, e, slot)
+            if up and not down then return GOOD .. "+|r" end
+            mixed, worse = mixed or (up and down), worse or (down and not up)
+        end
+        return mixed and (MIXED .. "+/-|r") or worse and (BAD .. "-|r") or ""
     end
 
     -- take back what was last given, then give what is worn now
@@ -254,7 +380,12 @@ do
         local h = current(w)
         BlzFrameSetVisible(w.open, mine and h ~= nil and not Cinema.running)
         BlzFrameSetVisible(w.panel, mine and w.shown and h ~= nil and not Cinema.running)
-        BlzFrameSetVisible(w.down, mine and h ~= nil and h.lantern == true and not Cinema.running)
+        BlzFrameSetVisible(w.down, mine and h ~= nil and h.lantern == true and not w.shown and not Cinema.running)
+        -- the bag is wide enough to lie under the other windows' buttons, so they step aside
+        local id = GetPlayerId(w.owner)
+        Sheet.update(id)
+        Spells.update(id)
+        Lore.update(id)
         if not (w.shown and h) then return end
         BlzFrameSetText(w.title, "|cffffcc00Bag and gear|r  -  " .. Names.of(h.unit))
         for _, slot in ipairs(SLOTS) do
@@ -268,16 +399,25 @@ do
             local e = h.bag[i]
             BlzFrameSetVisible(w.icons[i], e ~= nil)
             BlzFrameSetText(w.marks[i], "")
+            BlzFrameSetText(w.signs[i], "")
             if e then
                 BlzFrameSetTexture(w.icons[i], icon(e), 0, true)
                 BlzFrameSetText(w.marks[i], e.supply and ("|cffffffff" .. e.count .. "|r")
                     or (RARITY[e.rarity].color .. string.sub(RARITY[e.rarity].name, 1, 1) .. "|r"))
+                if not e.supply then BlzFrameSetText(w.signs[i], sign(h, e)) end
             end
         end
         local e = w.slot and h.gear[w.slot] or w.cell and h.bag[w.cell]
         local held = w.slot == "offhand" and h.lantern
-        BlzFrameSetText(w.detail, held and ("|cffff9030The Last Lantern|r|nHolds back the fog. Your offhand waits"
-            .. (e and (": " .. name(e)) or "") .. " until it is set down.") or e and describe(e) or "Choose an item to see it.")
+        local about = "Choose an item to see it."
+        if held then
+            about = "|cffff9030The Last Lantern|r|nHolds back the fog. While you carry it, your offhand "
+                .. (e and ("(" .. name(e) .. ") ") or "") .. "does nothing."
+        elseif e then
+            about = describe(e)
+            if w.cell and not e.supply then about = about .. comparison(h, e, w.aim) end
+        end
+        BlzFrameSetText(w.detail, about)
         BlzFrameSetVisible(w.use, held or e ~= nil)
         if held then BlzFrameSetText(w.use, "Set down")
         elseif e then
@@ -314,6 +454,11 @@ do
         SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
     end
 
+    local function record(h, e)
+        local label = e.supply and "|cffffcc00" .. SUPPLIES[e.supply].name or RARITY[e.rarity].color .. name(e)
+        Notice.log(h.owner, Names.of(h.unit) .. " received " .. label .. "|r")
+    end
+
     -- into the bag; a full bag turns gear into its price
     function Gear.give(h, e, quiet)
         if e.supply then
@@ -321,6 +466,7 @@ do
             if item then
                 SetItemCharges(item, GetItemCharges(item) + e.count)
                 if not quiet then
+                    record(h, e)
                     Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name .. "|r")
                 end
                 return true
@@ -329,6 +475,7 @@ do
                 if h.bag[i] and h.bag[i].supply == e.supply then
                     h.bag[i].count = h.bag[i].count + e.count
                     if not quiet then
+                        record(h, e)
                         Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name
                             .. "|r  (" .. h.bag[i].count .. " in the bag)")
                     end
@@ -347,6 +494,7 @@ do
         end
         h.bag[i] = e
         if not quiet then
+            record(h, e)
             local color = e.supply and "|cffffcc00" or RARITY[e.rarity].color
             Notice.tell(h.owner, Names.of(h.unit) .. " found " .. color .. name(e) .. "|r  (I)")
         end
@@ -457,15 +605,6 @@ do
         return true
     end
 
-    -- where a piece goes: a ring or trinket takes an empty place, else the one last chosen
-    local function placeFor(h, e, aim)
-        local two = PAIRS[e.slot]
-        if not two then return e.slot end
-        if not h.gear[two[1]] then return two[1] end
-        if not h.gear[two[2]] then return two[2] end
-        return WORN_AS[aim] == e.slot and aim or two[1]
-    end
-
     local function use(w)
         local h = current(w)
         if not h then return end
@@ -512,6 +651,11 @@ do
         refresh(w)
     end
 
+    function Gear.covers(id)
+        local w = windows[id]
+        return w ~= nil and w.shown
+    end
+
     function Gear.close(id)
         local w = windows[id]
         if w and w.shown then
@@ -534,7 +678,7 @@ do
     end
 
     local function makeWindow(p)
-        local w = { owner = p, shown = false, slotText = {}, icons = {}, marks = {} }
+        local w = { owner = p, shown = false, slotText = {}, icons = {}, marks = {}, signs = {} }
         w.open = Sheet.button(BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0.11, 0.03, "Bag (I)", toggle)
         BlzFrameSetAbsPoint(w.open, FRAMEPOINT_TOPLEFT, 0.0, 0.335)
         w.down = Sheet.button(BlzGetOriginFrame(ORIGIN_FRAME_GAME_UI, 0), 0.11, 0.03, "Set flame", function(who)
@@ -546,7 +690,7 @@ do
         end)
         BlzFrameSetAbsPoint(w.down, FRAMEPOINT_TOPLEFT, 0.0, 0.30)
         BlzFrameSetVisible(w.down, false)
-        w.panel = Sheet.panel(0.56, 0.42)
+        w.panel = Sheet.panel(0.74, 0.42)
         w.title = Sheet.text(w.panel, 0.03, 0.025, 0.5, "")
         local function place(f, x, y)
             BlzFrameSetPoint(f, FRAMEPOINT_TOPLEFT, w.panel, FRAMEPOINT_TOPLEFT, x, -y)
@@ -578,8 +722,14 @@ do
             BlzFrameSetPoint(mark, FRAMEPOINT_BOTTOMRIGHT, picture, FRAMEPOINT_BOTTOMRIGHT, -0.002, 0.002)
             BlzFrameSetEnable(mark, false)
             w.marks[i] = mark
+            local corner = BlzCreateFrameByType("TEXT", "BagSign", picture, "", 0)
+            BlzFrameSetPoint(corner, FRAMEPOINT_TOPLEFT, picture, FRAMEPOINT_TOPLEFT, 0.001, -0.001)
+            BlzFrameSetEnable(corner, false)
+            w.signs[i] = corner
         end
-        w.detail = Sheet.text(w.panel, 0.28, 0.228, 0.25, "")
+        Sheet.text(w.panel, 0.28, 0.232, 0.25, "Compared with what you wear:|n" .. GOOD .. "+|r better all round|n"
+            .. MIXED .. "+/-|r better and worse|n" .. BAD .. "-|r worse all round|n" .. DIM .. "x|r another class")
+        w.detail = Sheet.text(w.panel, 0.54, 0.028, 0.175, "")
         w.use = Sheet.button(w.panel, 0.09, 0.03, "Equip", function(who) if who == p then use(w) end end)
         place(w.use, 0.28, 0.372)
         w.sell = Sheet.button(w.panel, 0.09, 0.03, "Sell", function(who) if who == p then sell(w) end end)
@@ -601,7 +751,7 @@ do
         local clear = Sheet.button(w.panel, 0.13, 0.03, "Clear hot bar", clearBar)
         place(clear, 0.03, 0.372)
         local close = Sheet.button(w.panel, 0.08, 0.03, "Close", toggle)
-        place(close, 0.47, 0.372)
+        place(close, 0.63, 0.372)
         BlzFrameSetVisible(w.open, false)
         BlzFrameSetVisible(w.panel, false)
         windows[GetPlayerId(p)] = w
@@ -636,7 +786,7 @@ do
         if fx.arrow == 2 then
             SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target) / 2)
             Dice.set(target, "chilled", true, 1 + fx.power, function()
-                SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target))
+                if not Spells.slowed(target) then SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target)) end
             end)
         elseif fx.arrow == 3 then
             if IsUnitType(target, UNIT_TYPE_UNDEAD) then
@@ -766,7 +916,10 @@ do
     local ARMS_MODEL = "Doodads\\LordaeronSummer\\Props\\Weapons\\Weapons.mdl"
     local SUPPLY_MODEL = ITEMS .. "runicobject\\runicobject.mdl"
     local TINT = { health = { 255, 60, 60 }, mana = { 80, 120, 255 }, scroll = { 255, 230, 120 } }
-    local CLICK_REACH, MOST = 120, 40
+    local CLICK_REACH, NAME_NORTH, ARRIVE, MOST = 140, 90, 260, 40
+    local RING = "ReplaceableTextures\\Selection\\SelectionCircleLarge.blp"
+    local RING_SIZE = 70                  -- radius of the ring under an item
+    local shown = {}                      -- by player id: told how to pick up
     local loot = {}
     local classic = {}           -- by player id: the older models, for graphics settings without the gear ones
 
@@ -805,6 +958,7 @@ do
                 table.remove(loot, i)
                 Interact.remove(l.thing)
                 DestroyEffect(l.effect)
+                DestroyImage(l.ring)
                 DestroyTextTag(l.tag)
                 return
             end
@@ -840,8 +994,15 @@ do
             local c = TINT[e.supply]
             BlzSetSpecialEffectColor(l.effect, c[1], c[2], c[3])
         end
+        -- a ring on the ground in the quality's colour marks where the item really lies
+        local color = e.supply and "|cffffcc00" or RARITY[e.rarity].color
+        l.ring = CreateImage(RING, RING_SIZE * 2, RING_SIZE * 2, 0, x - RING_SIZE, y - RING_SIZE, 0, 0, 0, 0, 2)
+        SetImageRenderAlways(l.ring, true)
+        SetImageColor(l.ring, tonumber(string.sub(color, 5, 6), 16), tonumber(string.sub(color, 7, 8), 16),
+            tonumber(string.sub(color, 9, 10), 16), 255)
+        ShowImage(l.ring, seen)
         l.tag = CreateTextTag()
-        SetTextTagText(l.tag, (e.supply and "|cffffcc00" or RARITY[e.rarity].color) .. name(e) .. "|r", 0.022)
+        SetTextTagText(l.tag, color .. name(e) .. "|r", 0.025)
         SetTextTagPos(l.tag, x - 60, y, 70)
         SetTextTagPermanent(l.tag, true)
         SetTextTagVisibility(l.tag, seen)
@@ -850,15 +1011,49 @@ do
                 if one.unit == who.unit then take(l, one) end
             end
         end)
-        l.thing.click = CLICK_REACH
+        l.thing.click, l.thing.name, l.thing.reach = CLICK_REACH, NAME_NORTH, ARRIVE
         l.thing.can = function(u)
             return mine(l, GetOwningPlayer(u))
         end
         loot[#loot + 1] = l
+        for _, p in ipairs(game.players) do
+            if mine(l, p) and not shown[GetPlayerId(p)] then
+                shown[GetPlayerId(p)] = true
+                Notice.tell(p, "Something lies on a coloured ring. Right-click the ring or its name to pick it up.")
+            end
+        end
+    end
+
+    -- a place for loot where its name will not sit on another's
+    local function clear(x, y)
+        for _ = 1, 6 do
+            local taken = false
+            for _, l in ipairs(loot) do
+                if math.abs(l.x - x) < 170 and math.abs(l.y - y) < 90 then taken = true end
+            end
+            if not taken then break end
+            y = y - 100
+        end
+        return x, y
+    end
+
+    -- loot lying in a place the party is leaving for good goes with them
+    function Gear.gather(left, bottom, right, top, x, y)
+        local found = {}
+        for _, l in ipairs(loot) do
+            if l.x >= left and l.x <= right and l.y >= bottom and l.y <= top then found[#found + 1] = l end
+        end
+        for _, l in ipairs(found) do
+            lift(l)
+            local tx, ty = clear(x, y)
+            lay(l.owner, l.entry, tx, ty, not l.owner)
+        end
+        return #found
     end
 
     function Gear.drop(h, e, x, y)
-        lay(h, e, x + GetRandomReal(-60, 60), y + GetRandomReal(-60, 60))
+        local tx, ty = clear(x + GetRandomReal(-60, 60), y + GetRandomReal(-60, 60))
+        lay(h, e, tx, ty)
         if not e.supply and e.rarity == 5 then
             Notice.tell(h.owner, "|cffff8000Something Legendary has dropped!|r")
         end

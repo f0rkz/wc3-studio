@@ -17,6 +17,7 @@ The last spell of each hero opens at level 6. Area heals and protections also re
 |---|---|
 | Mend | Heals one ally, or burns an undead creature |
 | Vigil | A circle that heals allies and burns the undead |
+| Greater Mend | A very large heal on one ally, on a long cooldown (from level 4) |
 | Rebuke | Hurts and stuns one creature |
 | Daybreak | A great heal that raises fallen heroes and burns the undead |
 

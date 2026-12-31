@@ -3,23 +3,23 @@
 Travel = {}
 do
     local TICK, REACH, VILLAGE, MOST = 0.5, 230, 900, 3
-    local HIRELINGS = 10                        -- a spare player slot for hired hands
+    local CALL = 1500                           -- an ordered soldier stays put until their hero is this far off
     local STATUE = "Doodads\\Cityscape\\Props\\City_Statue\\City_Statue.mdl"
     local FLASH = "Abilities\\Spells\\Human\\MassTeleport\\MassTeleportTarget.mdl"
 
     -- stone: where the statue stands, from the village centre. camp: where the sellers stand.
     local VILLAGES = {
-        { place = "camp", name = "Emberwatch", stone = { 60, -300 }, camp = { -300, -780 } },
-        { place = "landing", name = "Ferry Landing", stone = { 540, 130 }, camp = { -580, -200 },
+        { place = "camp", name = "Emberwatch", stone = { 1600, -584 }, camp = { -300, -780 } },
+        { place = "landing", name = "Ferry Landing", stone = { 440, 796 }, camp = { -580, -200 },
             hire = { { "earc", "Archer", 400 }, { "edry", "Dryad", 900 } } },
-        { place = "castle", name = "Emberfast", stone = { 0, 700 }, camp = { -600, 500 },
+        { place = "castle", name = "Emberfast", stone = { -568, 2312 }, camp = { -600, 500 },
             hire = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 }, { "hkni", "Knight", 1200 },
                 { "hmpr", "Priest", 700 } } },
-        { place = "cairncross", name = "Cairn Cross", stone = { -60, 570 }, camp = { -530, -350 },
+        { place = "cairncross", name = "Cairn Cross", stone = { -732, 760 }, camp = { -530, -350 },
             hire = { { "ohun", "Headhunter", 500 }, { "ogru", "Grunt", 600 }, { "otau", "Tauren", 1800 } } },
-        { place = "greyfold", name = "Greyfold", stone = { -60, 550 }, camp = { 380, -260 },
+        { place = "greyfold", name = "Greyfold", stone = { 508, 848 }, camp = { 380, -260 },
             hire = { { "hsor", "Sorceress", 700 }, { "edoc", "Druid of the Claw", 1400 } } },
-        { place = "wickmere", name = "Wickmere", stone = { -60, 650 }, camp = { 700, -330 },
+        { place = "wickmere", name = "Wickmere", stone = { -552, 1544 }, camp = { 700, -330 },
             hire = { { "nass", "Assassin", 800 }, { "hmpr", "Priest", 700 } } },
     }
     local DEFAULT_HIRE = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 } }
@@ -29,6 +29,7 @@ do
 
     local game
     local windows, hired = {}, {}
+    local ordering = false                      -- true while the map itself gives a soldier an order
     local attuned = {}
 
     local function alive(u) return GetUnitTypeId(u) ~= 0 and GetWidgetLife(u) > 0.405 end
@@ -89,15 +90,15 @@ do
         if count(p) >= MOST then Notice.tell(p, "No more than " .. MOST .. " will follow you.") return end
         if not spend(p, offer[3]) then return end
         local x, y = at(v)
-        local u = CreateUnit(Player(HIRELINGS), FourCC(offer[1]), x + v.camp[1], y + v.camp[2], 270)
+        local u = CreateUnit(p, FourCC(offer[1]), x + v.camp[1], y + v.camp[2], 270)
         local grow = 1 + 0.12 * math.max(0, Scale.level() - 3)
         BlzSetUnitMaxHP(u, math.floor(BlzGetUnitMaxHP(u) * grow))
         SetWidgetLife(u, BlzGetUnitMaxHP(u))
         BlzSetUnitBaseDamage(u, math.floor(BlzGetUnitBaseDamage(u, 0) * grow), 0)
-        SetUnitColor(u, GetPlayerColor(p))
+        SetUnitUseFood(u, false)
         BlzSetUnitName(u, offer[2] .. " of " .. GetPlayerName(p))
         hired[#hired + 1] = { unit = u, owner = p }
-        game.say(offer[2] .. " hired. They follow " .. Names.of(h.unit) .. ".")
+        game.say(offer[2] .. " hired. They follow " .. Names.of(h.unit) .. " and take your orders.")
     end
 
     local function hero(p)
@@ -107,6 +108,45 @@ do
             if o.owner == p and not o.dead then return o end
         end
         return nil
+    end
+
+    function Travel.hired(u)
+        for _, m in ipairs(hired) do
+            if m.unit == u then return true end
+        end
+        return false
+    end
+
+    -- a leaver's soldiers pass on with their heroes
+    function Travel.left(gone, heir)
+        for _, m in ipairs(hired) do
+            if m.owner == gone then
+                m.owner = heir
+                SetUnitOwner(m.unit, heir, true)
+            end
+        end
+    end
+
+    -- what a player orders; a soldier's own casting does not count
+    local COMMANDS = { "smart", "move", "attack", "patrol", "stop", "holdposition" }
+
+    local function ordered()
+        if ordering then return end
+        local given, mine = GetIssuedOrderId(), false
+        for _, o in ipairs(COMMANDS) do
+            if given == OrderId(o) then mine = true end
+        end
+        if not mine then return end
+        local u = GetTriggerUnit()
+        for _, m in ipairs(hired) do
+            if m.unit == u then m.told = true end
+        end
+    end
+
+    local function send(u, order, x, y)
+        ordering = true
+        IssuePointOrder(u, order, x, y)
+        ordering = false
     end
 
     local function follow()
@@ -121,9 +161,12 @@ do
                     local dx, dy = GetUnitX(m.unit) - hx, GetUnitY(m.unit) - hy
                     local far = dx * dx + dy * dy
                     local order = GetUnitCurrentOrder(m.unit)
+                    if far > CALL * CALL then m.told = false end
                     if far > 2200 * 2200 then SetUnitPosition(m.unit, hx - 120, hy - 120)
-                    elseif far > 750 * 750 then IssuePointOrder(m.unit, "move", hx, hy)
-                    elseif far > 250 * 250 and order ~= OrderId("attack") then IssuePointOrder(m.unit, "attack", hx, hy) end
+                    elseif m.told then
+                        -- left to the player's own order
+                    elseif far > 750 * 750 then send(m.unit, "move", hx, hy)
+                    elseif far > 250 * 250 and order ~= OrderId("attack") then send(m.unit, "attack", hx, hy) end
                 end
             end
         end
@@ -224,7 +267,9 @@ do
             if not h.dead then
                 for _, v in ipairs(VILLAGES) do
                     local x, y = at(v)
-                    if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, VILLAGE) then
+                    local sx, sy = stoneAt(v)
+                    if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, VILLAGE)
+                        or game.near(GetUnitX(h.unit), GetUnitY(h.unit), sx, sy, REACH) then
                         h.home = v
                         attune(v)
                     end
@@ -271,22 +316,22 @@ do
 
     function Travel.start(context)
         game = context
-        SetPlayerName(Player(HIRELINGS), "Hired Hands")
-        -- hired hands and the castle guard leave each other be
-        SetPlayerAlliance(Player(HIRELINGS), Player(8), ALLIANCE_PASSIVE, true)
-        SetPlayerAlliance(Player(8), Player(HIRELINGS), ALLIANCE_PASSIVE, true)
+        local orders = CreateTrigger()
         for _, p in ipairs(game.players) do
-            SetPlayerAlliance(Player(HIRELINGS), p, ALLIANCE_PASSIVE, true)
-            SetPlayerAlliance(p, Player(HIRELINGS), ALLIANCE_PASSIVE, true)
-            SetPlayerAlliance(Player(HIRELINGS), p, ALLIANCE_SHARED_VISION, true)
+            TriggerRegisterPlayerUnitEvent(orders, p, EVENT_PLAYER_UNIT_ISSUED_POINT_ORDER, nil)
+            TriggerRegisterPlayerUnitEvent(orders, p, EVENT_PLAYER_UNIT_ISSUED_TARGET_ORDER, nil)
+            TriggerRegisterPlayerUnitEvent(orders, p, EVENT_PLAYER_UNIT_ISSUED_ORDER, nil)
             makeWindow(p)
         end
+        TriggerAddAction(orders, ordered)
         for _, v in ipairs(VILLAGES) do
             local x, y = stoneAt(v)
             local e = AddSpecialEffect(STATUE, x, y)
             BlzSetSpecialEffectScale(e, 0.9)
             BlzSetSpecialEffectYaw(e, 4.712)
             game.label(x, y + 40, "|cff80d0ffWaystone|r")
+            game.standingTorch(x - 128, y - 160)
+            game.standingTorch(x + 128, y - 160)
             local cx, cy = at(v)
             local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("nvil"), cx + v.camp[1], cy + v.camp[2], 270)
             SetUnitInvulnerable(u, true)
