@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.102.1
+
+- A script fault can no longer stop a fallen party from waking, and it is now printed in the chat.
+
 ## v0.102
 
 - Every item has an icon that fits its name: caps, helms and crowns no longer look alike.

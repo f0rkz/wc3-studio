@@ -380,11 +380,21 @@ do
         foes = {}
     end
 
+    -- the game hides a script error and drops whatever was left to do; say it once, and carry on
+    local complained = {}
+    local function safely(what, action)
+        local ok, problem = pcall(action)
+        if not ok and not complained[what] then
+            complained[what] = true
+            say("|cffff4040Script error in " .. what .. ": " .. tostring(problem) .. "|r")
+        end
+    end
+
     local function reset()
         wiping = 0
-        clearFoes()
-        Hazard.clear()
-        Quest.reset()
+        safely("clearing creatures", clearFoes)
+        safely("clearing hazards", Hazard.clear)
+        safely("resetting fights", Quest.reset)
         for i, h in ipairs(party) do
             local x, y = checkpoint.x - 300 + 150 * i, checkpoint.y - 100
             if h.dead then rise(h, x, y)
@@ -511,11 +521,11 @@ do
         end
         tickBanks()
         tickFoes()
-        Quest.tick()
-        Music.tick()
-        Sheet.tick(party)
-        Spells.tick(party)
-        Camera.tick()
+        safely("quests", Quest.tick)
+        safely("music", Music.tick)
+        safely("character window", function() Sheet.tick(party) end)
+        safely("spell window", function() Spells.tick(party) end)
+        safely("camera", Camera.tick)
         if standing > 0 or #party == 0 then wiping = 0 return end
         if wiping == 0 then say("All have fallen. The light calls you back...") end
         wiping = wiping + TICK
