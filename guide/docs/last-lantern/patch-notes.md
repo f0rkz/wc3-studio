@@ -1,5 +1,12 @@
 # Patch notes
 
+## v0.95
+
+- The bag shows what would change if you equipped a piece: gains in green, losses in red. Rings and trinkets are compared with both you wear.
+- A sign in the corner of each bag cell marks gear that is better, worse or a mix.
+- Item descriptions are written out one bonus to a line.
+- Arrows no longer claim to make spells stronger.
+
 ## v0.94.2
 
 - `-tile` can now go down to 64, to try finer fog.
