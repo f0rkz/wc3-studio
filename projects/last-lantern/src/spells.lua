@@ -194,7 +194,7 @@ do
     local function allies(caster, x, y, radius, action)
         around(x, y, radius, function(u)
             return IsUnitAlly(u, GetOwningPlayer(caster))
-                and (IsUnitType(u, UNIT_TYPE_HERO) or GetOwningPlayer(u) == Player(10)     -- hired soldiers too
+                and (IsUnitType(u, UNIT_TYPE_HERO) or Travel.hired(u)     -- hired soldiers too
                     or Defend.isPoint(u))
         end, action)
     end
@@ -344,7 +344,9 @@ do
                       show(FROST, u)
                       hurt(caster, u, 20 + 40 * rank)
                       SetUnitMoveSpeed(u, GetUnitDefaultMoveSpeed(u) / 2)
-                      lasting(held, u, "slow", 3 + rank, function() SetUnitMoveSpeed(u, GetUnitDefaultMoveSpeed(u)) end)
+                      lasting(held, u, "slow", 3 + rank, function()
+                          if not Dice.has(u, "chilled") then SetUnitMoveSpeed(u, GetUnitDefaultMoveSpeed(u)) end
+                      end)
                   end)
               end },
             { id = "A0J3", name = "Flare", ranks = 3, about = "Light in the fog: 6 / 8 / 10 s",
@@ -449,16 +451,6 @@ do
                     spell.run(caster, GetUnitAbilityLevel(caster, code), GetSpellTargetUnit(),
                         GetSpellTargetX(), GetSpellTargetY())
                     acting, boost = nil, 1
-                    -- the cooldown has begun by the next moment; cut it down then
-                    after(0, function()
-                        local _, haste = Gear.spells(caster)
-                        local left = BlzGetUnitAbilityCooldownRemaining(caster, code)
-                        if (haste > 0 or over > 0) and left > 0 then
-                            BlzEndUnitAbilityCooldown(caster, code)
-                            BlzStartUnitAbilityCooldown(caster, code,
-                                left * (100 - haste) / 100 * (100 - MASTERY_HASTE * over) / 100)
-                        end
-                    end)
                 end
             end
         end
@@ -495,6 +487,29 @@ do
         refresh(windows[id])
     end
 
+    -- Haste from gear is set on each ability ahead of time. Ending a cooldown and starting a shorter
+    -- one after the cast left buttons looking ready before they were.
+    local function quicken(h)
+        local kit = kitOf(h.unit)
+        if not kit then return end
+        local _, haste = Gear.spells(h.unit)
+        for _, s in ipairs(kit) do
+            local code = FourCC(s.id)
+            local level = GetUnitAbilityLevel(h.unit, code) - 1
+            if level >= 0 then
+                local wanted = BlzGetAbilityCooldown(code, level) * (100 - haste) / 100
+                    * (100 - MASTERY_HASTE * mastery(h.unit, s)) / 100
+                if math.abs(BlzGetUnitAbilityCooldown(h.unit, code, level) - wanted) > 0.05 then
+                    BlzSetUnitAbilityCooldown(h.unit, code, level, wanted)
+                end
+            end
+        end
+    end
+
+    function Spells.slowed(u)
+        return held[u] ~= nil and held[u].value == "slow"
+    end
+
     function Spells.tick(party)
         for _, h in ipairs(party) do
             local level = GetHeroLevel(h.unit)
@@ -503,6 +518,7 @@ do
                 h.book.level = level
             end
             takeSkillPoints(h)
+            quicken(h)
         end
         for id = 0, 3 do
             if windows[id] then refresh(windows[id]) end

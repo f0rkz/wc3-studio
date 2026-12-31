@@ -212,7 +212,14 @@ do
     function Save.world()
         if next(world) == nil then return false end
         Quest.restore(world)
-        game.say("|cffffcc00The valley is as you left it.|r")
+        local story = false
+        for flag in pairs(world) do
+            if string.sub(flag, 1, 4) ~= "way." then story = true end
+        end
+        if story then game.say("|cffffcc00The valley is as you left it.|r")
+        elseif cycle > 0 then
+            game.say("|cffffcc00The valley has been made anew: its quests and beacons wait again. Your waystones still answer.|r")
+        else game.say("|cffffcc00Your waystones still answer.|r") end
         return true
     end
 

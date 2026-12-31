@@ -296,6 +296,7 @@ do
         SetItemVisible(lantern, false)
         bearer = h
         Gear.lantern(h, true)
+        Notice.log(h.owner, Names.of(h.unit) .. " picked up the Spirit Flame.")
         Notice.tell(h.owner, "The Spirit Flame is in your offhand. Set it down with the button on the left.")
     end
 
@@ -534,7 +535,7 @@ do
             if not h.dead then standing = standing + 1 end
         end
         if standing > 0 or #party == 0 then wiping = 0 return end
-        if wiping == 0 then say("All have fallen. The light calls you back...") end
+        if wiping == 0 then say("All heroes have fallen. The light calls you back...") end
         wiping = wiping + TICK
         if wiping >= 4 then reset() end
     end
@@ -659,6 +660,19 @@ do
             Fog.clear("road")
         end
 
+        local lost = {}
+        local picked = CreateTrigger()
+        for _, id in ipairs({ 9, PLAYER_NEUTRAL_AGGRESSIVE }) do
+            TriggerRegisterPlayerUnitEvent(picked, Player(id), EVENT_PLAYER_UNIT_SELECTED, nil)
+        end
+        TriggerAddAction(picked, function()
+            local p, u = GetTriggerPlayer(), GetTriggerUnit()
+            if not lost[p] and IsUnitEnemy(u, p) then
+                lost[p] = true
+                Notice.tell(p, "An enemy is selected. Press F1 to select your hero and get your spells back.")
+            end
+        end)
+
         -- a player who leaves cannot come back to a running game, so their heroes are handed on
         local left = CreateTrigger()
         for _, p in ipairs(players) do TriggerRegisterPlayerEvent(left, p, EVENT_PLAYER_LEAVE) end
@@ -670,6 +684,7 @@ do
             end
             Quest.left(gone)
             if not heir then return end
+            Travel.left(gone, heir)
             for _, h in ipairs(party) do
                 if h.owner == gone then
                     h.owner = heir
@@ -812,7 +827,7 @@ do
 
         TimerStart(CreateTimer(), TICK, true, tick)
         TimerStart(CreateTimer(), TICK, true, watchFallen)
-        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag. -name names your hero.")
+        say("The Last Lantern v{VERSION}. Choose a hero, then pick up the Spirit Flame. K: character, B: spells, I: bag, F1: your hero. -name names your hero.")
     end
 
     local originalInitBlizzard = InitBlizzard

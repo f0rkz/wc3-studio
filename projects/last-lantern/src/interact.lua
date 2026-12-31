@@ -54,18 +54,24 @@ do
         if target then x, y = GetDestructableX(target), GetDestructableY(target)
         elseif GetOrderTargetItem() then return
         else x, y = GetOrderPointX(), GetOrderPointY() end
+        local best, nearest = nil, 0
         for _, thing in ipairs(things) do
-            if not thing.off and (not thing.can or thing.can(u)) and game.near(x, y, thing.x, thing.y, thing.click or CLICK) then
-                wanted[u] = thing
-                return
+            if not thing.off and (not thing.can or thing.can(u)) then
+                -- the thing itself, or the name over it, which the camera shows as further north
+                local dx, dy = x - thing.x, y - thing.y
+                local far = dx * dx + dy * dy
+                if thing.name then far = math.min(far, dx * dx + (dy - thing.name) * (dy - thing.name)) end
+                local reach = thing.click or CLICK
+                if far <= reach * reach and (not best or far < nearest) then best, nearest = thing, far end
             end
         end
+        wanted[u] = best
     end
 
     function Interact.tick()
         for _, h in ipairs(game.party) do
             local thing = wanted[h.unit]
-            if thing and not h.dead and game.near(GetUnitX(h.unit), GetUnitY(h.unit), thing.x, thing.y, REACH) then
+            if thing and not h.dead and game.near(GetUnitX(h.unit), GetUnitY(h.unit), thing.x, thing.y, thing.reach or REACH) then
                 wanted[h.unit] = nil
                 if not thing.off then thing.use(h) end
             end

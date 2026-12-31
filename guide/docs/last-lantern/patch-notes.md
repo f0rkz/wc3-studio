@@ -1,5 +1,17 @@
 # Patch notes
 
+## v0.104
+
+- The two braziers in the Snuffer's arena are now small beacons, dark until you light them.
+- Loot lies on a ring in its quality's colour, has a larger name, and can be clicked by the ring or the name. Everything you receive is written in the message log (F12).
+- Hired soldiers are yours to order. An ordered soldier stays where you put it until your hero is far off, then follows again.
+- Cooldown buttons should now show ready only when the spell is.
+- The Grave Warden drops loot as a boss does. Loot left in the barrow, or in a closing rift, comes out with you.
+- Wrong levers at the mill can no longer raise creatures without end.
+- The inn says how long until you can rest again.
+- The back road and the ford to the mill are named. Frost Ring says how wide and how far. A Scout's frost arrows no longer end its slow early.
+- Clearer words for the clearing levers, a wipe, a valley made anew, the first cut wick and Elsbet's request. An enemy selected for the first time prompts you to press F1.
+
 ## v0.103.1
 
 - Dawnward and Shove can no longer drive creatures up walls. They stop at the foot.

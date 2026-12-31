@@ -454,6 +454,11 @@ do
         SetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(p, PLAYER_STATE_RESOURCE_GOLD) + gold)
     end
 
+    local function record(h, e)
+        local label = e.supply and "|cffffcc00" .. SUPPLIES[e.supply].name or RARITY[e.rarity].color .. name(e)
+        Notice.log(h.owner, Names.of(h.unit) .. " received " .. label .. "|r")
+    end
+
     -- into the bag; a full bag turns gear into its price
     function Gear.give(h, e, quiet)
         if e.supply then
@@ -461,6 +466,7 @@ do
             if item then
                 SetItemCharges(item, GetItemCharges(item) + e.count)
                 if not quiet then
+                    record(h, e)
                     Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name .. "|r")
                 end
                 return true
@@ -469,6 +475,7 @@ do
                 if h.bag[i] and h.bag[i].supply == e.supply then
                     h.bag[i].count = h.bag[i].count + e.count
                     if not quiet then
+                        record(h, e)
                         Notice.tell(h.owner, Names.of(h.unit) .. " found |cffffcc00" .. SUPPLIES[e.supply].name
                             .. "|r  (" .. h.bag[i].count .. " in the bag)")
                     end
@@ -487,6 +494,7 @@ do
         end
         h.bag[i] = e
         if not quiet then
+            record(h, e)
             local color = e.supply and "|cffffcc00" or RARITY[e.rarity].color
             Notice.tell(h.owner, Names.of(h.unit) .. " found " .. color .. name(e) .. "|r  (I)")
         end
@@ -778,7 +786,7 @@ do
         if fx.arrow == 2 then
             SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target) / 2)
             Dice.set(target, "chilled", true, 1 + fx.power, function()
-                SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target))
+                if not Spells.slowed(target) then SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target)) end
             end)
         elseif fx.arrow == 3 then
             if IsUnitType(target, UNIT_TYPE_UNDEAD) then
@@ -908,7 +916,10 @@ do
     local ARMS_MODEL = "Doodads\\LordaeronSummer\\Props\\Weapons\\Weapons.mdl"
     local SUPPLY_MODEL = ITEMS .. "runicobject\\runicobject.mdl"
     local TINT = { health = { 255, 60, 60 }, mana = { 80, 120, 255 }, scroll = { 255, 230, 120 } }
-    local CLICK_REACH, MOST = 120, 40
+    local CLICK_REACH, NAME_NORTH, ARRIVE, MOST = 140, 90, 260, 40
+    local RING = "ReplaceableTextures\\Selection\\SelectionCircleLarge.blp"
+    local RING_SIZE = 70                  -- radius of the ring under an item
+    local shown = {}                      -- by player id: told how to pick up
     local loot = {}
     local classic = {}           -- by player id: the older models, for graphics settings without the gear ones
 
@@ -947,6 +958,7 @@ do
                 table.remove(loot, i)
                 Interact.remove(l.thing)
                 DestroyEffect(l.effect)
+                DestroyImage(l.ring)
                 DestroyTextTag(l.tag)
                 return
             end
@@ -982,8 +994,15 @@ do
             local c = TINT[e.supply]
             BlzSetSpecialEffectColor(l.effect, c[1], c[2], c[3])
         end
+        -- a ring on the ground in the quality's colour marks where the item really lies
+        local color = e.supply and "|cffffcc00" or RARITY[e.rarity].color
+        l.ring = CreateImage(RING, RING_SIZE * 2, RING_SIZE * 2, 0, x - RING_SIZE, y - RING_SIZE, 0, 0, 0, 0, 2)
+        SetImageRenderAlways(l.ring, true)
+        SetImageColor(l.ring, tonumber(string.sub(color, 5, 6), 16), tonumber(string.sub(color, 7, 8), 16),
+            tonumber(string.sub(color, 9, 10), 16), 255)
+        ShowImage(l.ring, seen)
         l.tag = CreateTextTag()
-        SetTextTagText(l.tag, (e.supply and "|cffffcc00" or RARITY[e.rarity].color) .. name(e) .. "|r", 0.022)
+        SetTextTagText(l.tag, color .. name(e) .. "|r", 0.025)
         SetTextTagPos(l.tag, x - 60, y, 70)
         SetTextTagPermanent(l.tag, true)
         SetTextTagVisibility(l.tag, seen)
@@ -992,15 +1011,49 @@ do
                 if one.unit == who.unit then take(l, one) end
             end
         end)
-        l.thing.click = CLICK_REACH
+        l.thing.click, l.thing.name, l.thing.reach = CLICK_REACH, NAME_NORTH, ARRIVE
         l.thing.can = function(u)
             return mine(l, GetOwningPlayer(u))
         end
         loot[#loot + 1] = l
+        for _, p in ipairs(game.players) do
+            if mine(l, p) and not shown[GetPlayerId(p)] then
+                shown[GetPlayerId(p)] = true
+                Notice.tell(p, "Something lies on a coloured ring. Right-click the ring or its name to pick it up.")
+            end
+        end
+    end
+
+    -- a place for loot where its name will not sit on another's
+    local function clear(x, y)
+        for _ = 1, 6 do
+            local taken = false
+            for _, l in ipairs(loot) do
+                if math.abs(l.x - x) < 170 and math.abs(l.y - y) < 90 then taken = true end
+            end
+            if not taken then break end
+            y = y - 100
+        end
+        return x, y
+    end
+
+    -- loot lying in a place the party is leaving for good goes with them
+    function Gear.gather(left, bottom, right, top, x, y)
+        local found = {}
+        for _, l in ipairs(loot) do
+            if l.x >= left and l.x <= right and l.y >= bottom and l.y <= top then found[#found + 1] = l end
+        end
+        for _, l in ipairs(found) do
+            lift(l)
+            local tx, ty = clear(x, y)
+            lay(l.owner, l.entry, tx, ty, not l.owner)
+        end
+        return #found
     end
 
     function Gear.drop(h, e, x, y)
-        lay(h, e, x + GetRandomReal(-60, 60), y + GetRandomReal(-60, 60))
+        local tx, ty = clear(x + GetRandomReal(-60, 60), y + GetRandomReal(-60, 60))
+        lay(h, e, tx, ty)
         if not e.supply and e.rarity == 5 then
             Notice.tell(h.owner, "|cffff8000Something Legendary has dropped!|r")
         end

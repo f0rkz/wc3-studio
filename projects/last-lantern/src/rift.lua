@@ -127,6 +127,8 @@ do
         RiftDress.off()
         -- never left behind in a closed rift
         local x, y = at("camp")
+        local sx, sy = at("altar_rift")
+        Gear.gather(AREA[1], AREA[2], AREA[3], AREA[4], sx, sy - 250)
         game.recall(x, y + 100)
         if words then game.say(words) end
     end

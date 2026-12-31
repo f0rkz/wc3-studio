@@ -4,7 +4,7 @@ Lore = {}
 do
     local SPOTS = {
         { x = -520, y = -3650, label = "A dead lantern", title = "The first lantern",
-          text = "The glass is whole and the oil is full. The wick has been cut, clean and level." },
+          text = "The glass is whole and the oil is full. The wick has been cut, clean and level, too short to take a flame." },
         { x = -1550, y = -1500, label = "Old graves", title = "The keepers' graves",
           text = "Every keeper of the beacons lies here. The last grave is open, newly dug, and empty." },
         { x = 1150, y = -80, label = "A broken stone", title = "The broken stone",

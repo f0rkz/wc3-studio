@@ -245,9 +245,9 @@
       12
     ],
     "tips": [
-      "60 damage and half speed for 4 seconds.",
-      "100 damage and half speed for 5 seconds.",
-      "140 damage and half speed for 6 seconds."
+      "60 damage and half speed for 4 seconds to enemies within 250 of the spot. Cast range 700.",
+      "100 damage and half speed for 5 seconds to enemies within 250 of the spot. Cast range 700.",
+      "140 damage and half speed for 6 seconds to enemies within 250 of the spot. Cast range 700."
     ]
   },
   {

@@ -109,6 +109,11 @@ do
         Notice.tell(GetLocalPlayer(), text, seconds)
     end
 
+    -- into the game's message log (F12), where it stays after the notice has faded
+    function Notice.log(p, text)
+        DisplayTimedTextToPlayer(p, 0, 0, 6, text)
+    end
+
     -- for everyone; each player folds their own away
     function Notice.letter(title, body)
         make()
