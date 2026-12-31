@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.94.1
+
+- Fog is made of smaller patches, so the light cuts a finer shape out of it. `-tile 256` brings back the old size.
+
 ## v0.94
 
 - The forest has groves of much taller trees, a few dead ones, and deadwood where the dead hold the land.

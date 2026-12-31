@@ -61,7 +61,7 @@ do
     local standing, torchSpeed = {}, 0      -- speed 0 holds the flame's light still
     -- fog banks: square patches of the game's own fog weather, switched off where there is light
     local FOG_REACH = 600      -- no patches deeper into the forest than this, to keep their number down
-    local tile, FADE, THIN_FOG = 256, 400, "FDwl"     -- patch size, width of the thin band
+    local tile, FADE, THIN_FOG = 128, 400, "FDwl"     -- patch size, width of the thin band
     local FOG_TYPES = { "FDwh", "FDwl" }    -- thick white, thin white
     local fogType, hour = 1, 20
     local beaconLit, fogHurts, wiping = false, true, 0
@@ -753,10 +753,10 @@ do
             local n = tonumber(string.sub(text, 7))
             if n then hour = n SetTimeOfDay(n) end
         end)
-        -- size of the fog patches: -tile 256 to 512
+        -- size of the fog patches: -tile 128 to 1024
         onChat("-tile ", false, function(_, text)
             local n = tonumber(string.sub(text, 7))
-            if n and n >= 192 and n <= 1024 then tile = n makeFog() end
+            if n and n >= 128 and n <= 1024 then tile = n makeFog() end
         end)
         -- strength of the light: -glow 0 to 10
         onChat("-glow ", false, function(_, text)
