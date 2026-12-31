@@ -3871,12 +3871,14 @@
   ],
   "gloom": {
     "tree": "CTtr",
+    "dead": { "tree": "Ytsc", "share": 0.06 },
     "north": 1000,
     "near": 0.16,
     "deep": 0.5,
     "mist": 0.09,
     "bats": 0.05
   },
+  "groves": { "size": 900, "above": 0.66, "back": 320, "scale": [1.5, 2.0] },
   "tidy": [
     {"at":[9000,-13000],"radius":1750},
     {
