@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.103.1
+
+- Dawnward and Shove can no longer drive creatures up walls. They stop at the foot.
+
 ## v0.103
 
 - The rift is dressed for whoever holds it: each of the twelve themes has its own floor and set pieces.
