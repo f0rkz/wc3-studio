@@ -144,7 +144,9 @@ for (let x = west; x <= east; x += 128) for (let y = south; y <= north; y += 128
   if ((d > 64 || gated) && d < layout.forestDepth && riverEdge(x, y) > 90 && !onCliff(x, y)) {
     const gnarled = hash(x, y, 13) < (y > layout.gloom.north ? layout.gloom.deep : layout.gloom.near);
     // a few stand dead anywhere, and old growth rises in groves, kept back so it hides nothing
-    const dead = layout.gloom.dead && hash(x, y, 30) < layout.gloom.dead.share;
+    // where the dead hold the land nothing lives, with a ragged edge to it
+    const dead = layout.gloom.dead && (hash(x, y, 30) < layout.gloom.dead.share
+      || (layout.deadwood || []).some(c => toClearing(x, y, c) + (smooth(x, y, 500, 33) - 0.5) * 900 < 0));
     const g = layout.groves;
     const tall = g && openness(x, y) > g.back && !gated && smooth(x, y, g.size, 31) > g.above;
     const scale = tall ? g.scale[0] + hash(x, y, 32) * (g.scale[1] - g.scale[0]) : 0.9 + hash(x, y, 3) * 0.3;
