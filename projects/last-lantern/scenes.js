@@ -66,8 +66,8 @@ module.exports = layout => {
   pair('AOks', -704, -14144, 512);
 
   // ---- the waystone shrines: stone columns round each statue, open to the south
-  const stones = ['camp', 'landing', 'cairncross', 'greyfold'].map(n => layout.routes.places['shrine_' + n])
-    .concat([[1000, -12300], [8940, -12350]]);
+  // every place named shrine_ gets one; its stone in src/travel.lua stands on the same spot
+  const stones = Object.entries(layout.routes.places).filter(([n]) => n.startsWith('shrine_')).map(([, at]) => at);
   for (const [x, y] of stones)
     for (const [dx, dy] of [[-192, -64], [192, -64], [-192, 128], [192, 128], [-128, 256], [128, 256]]) {
       put('YSco', x + dx, y + dy);

@@ -117,3 +117,12 @@ The Scout is now Sylvanas as a living ranger (unit Hvwd), ranged; Thousand Cuts 
 Six finds along the road (`src/lore.lua`) point at Old Tamsin: cut wicks, an empty grave, a warning about
 "the Sleeper", a journal page and a satchel with Tamsin's name. Finding the satchel adds a line to the ending.
 Settled by the user: Old Tamsin is the suspect. Later chapters build on this.
+
+## Waystones
+
+Every waystone is built the same way. Follow this for a new village.
+
+- It stands at the edge of town, outside the buildings and out of the fog, never in the middle.
+- Its shrine: six stone columns open to the south, a 384 square of rock floor and two torches.
+- A place named `shrine_<village>` in `layout.json` gets the columns. The floor is a `paved` entry, and the
+  village's `stone` offset in `src/travel.lua` puts the statue and torches on the same spot.

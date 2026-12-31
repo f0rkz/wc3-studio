@@ -12,14 +12,14 @@ do
         { place = "camp", name = "Emberwatch", stone = { 1600, -584 }, camp = { -300, -780 } },
         { place = "landing", name = "Ferry Landing", stone = { 440, 796 }, camp = { -580, -200 },
             hire = { { "earc", "Archer", 400 }, { "edry", "Dryad", 900 } } },
-        { place = "castle", name = "Emberfast", stone = { 0, 700 }, camp = { -600, 500 },
+        { place = "castle", name = "Emberfast", stone = { -568, 2312 }, camp = { -600, 500 },
             hire = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 }, { "hkni", "Knight", 1200 },
                 { "hmpr", "Priest", 700 } } },
         { place = "cairncross", name = "Cairn Cross", stone = { -732, 760 }, camp = { -530, -350 },
             hire = { { "ohun", "Headhunter", 500 }, { "ogru", "Grunt", 600 }, { "otau", "Tauren", 1800 } } },
         { place = "greyfold", name = "Greyfold", stone = { 508, 848 }, camp = { 380, -260 },
             hire = { { "hsor", "Sorceress", 700 }, { "edoc", "Druid of the Claw", 1400 } } },
-        { place = "wickmere", name = "Wickmere", stone = { -60, 650 }, camp = { 700, -330 },
+        { place = "wickmere", name = "Wickmere", stone = { -552, 1544 }, camp = { 700, -330 },
             hire = { { "nass", "Assassin", 800 }, { "hmpr", "Priest", 700 } } },
     }
     local DEFAULT_HIRE = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 } }

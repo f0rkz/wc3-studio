@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.96.1
+
+- The Emberfast and Wickmere waystones have moved out too: Emberfast's is outside the north wall, Wickmere's on the north-west edge of town.
+
 ## v0.96
 
 - Every waystone now stands in a lit shrine of stone columns.

@@ -11,6 +11,8 @@
   "raggedness": 260,
   "clearings": [
     { "name": "shrine_camp", "at": [1600,-5184], "radius": 340 },
+    { "name": "shrine_castle", "at": [432,-10688], "radius": 340 },
+    { "name": "shrine_wickmere", "at": [8448,-11456], "radius": 340 },
     { "name": "shrine_landing", "at": [-7360,-3904], "radius": 340 },
     { "name": "shrine_cairncross", "at": [8768,-2240], "radius": 340 },
     { "name": "shrine_greyfold", "at": [1408,11648], "radius": 340 },
@@ -2415,6 +2417,8 @@
     },
     "places": {
       "shrine_camp": [1600,-5184],
+      "shrine_castle": [432,-10688],
+      "shrine_wickmere": [8448,-11456],
       "shrine_landing": [-7360,-3904],
       "shrine_cairncross": [8768,-2240],
       "shrine_greyfold": [1408,11648],
@@ -2947,6 +2951,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3028,6 +3034,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3108,6 +3116,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3188,6 +3198,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3267,6 +3279,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3347,6 +3361,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3426,6 +3442,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3506,6 +3524,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3585,6 +3605,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -3665,6 +3687,8 @@
         ],
         "unreachable": [
           "shrine_camp",
+          "shrine_castle",
+          "shrine_wickmere",
           "shrine_landing",
           "shrine_cairncross",
           "shrine_greyfold",
@@ -4142,8 +4166,8 @@
     { "rect": [-7552, -4096, -7168, -3712], "tile": "Arck" },
     { "rect": [8576, -2432, 8960, -2048], "tile": "Arck" },
     { "rect": [1216, 11456, 1600, 11840], "tile": "Arck" },
-    { "rect": [808, -12492, 1192, -12108], "tile": "Arck" },
-    { "rect": [8748, -12542, 9132, -12158], "tile": "Arck" }
+    { "rect": [240, -10880, 624, -10496], "tile": "Arck" },
+    { "rect": [8256, -11648, 8640, -11264], "tile": "Arck" }
       ],
       "tile": "Adrt"
     },
