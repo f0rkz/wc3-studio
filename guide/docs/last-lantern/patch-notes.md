@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.94
+
+- The forest has groves of much taller trees, a few dead ones, and deadwood where the dead hold the land.
+
 ## v0.90.1
 
 - Fixed fog that could stay on the ground after the light or a lit beacon should have cleared it.
