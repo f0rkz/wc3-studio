@@ -9,15 +9,15 @@ do
 
     -- stone: where the statue stands, from the village centre. camp: where the sellers stand.
     local VILLAGES = {
-        { place = "camp", name = "Emberwatch", stone = { 60, -300 }, camp = { -300, -780 } },
-        { place = "landing", name = "Ferry Landing", stone = { 540, 130 }, camp = { -580, -200 },
+        { place = "camp", name = "Emberwatch", stone = { 1600, -584 }, camp = { -300, -780 } },
+        { place = "landing", name = "Ferry Landing", stone = { 440, 796 }, camp = { -580, -200 },
             hire = { { "earc", "Archer", 400 }, { "edry", "Dryad", 900 } } },
         { place = "castle", name = "Emberfast", stone = { 0, 700 }, camp = { -600, 500 },
             hire = { { "hfoo", "Footman", 350 }, { "hrif", "Rifleman", 500 }, { "hkni", "Knight", 1200 },
                 { "hmpr", "Priest", 700 } } },
-        { place = "cairncross", name = "Cairn Cross", stone = { -60, 570 }, camp = { -530, -350 },
+        { place = "cairncross", name = "Cairn Cross", stone = { -732, 760 }, camp = { -530, -350 },
             hire = { { "ohun", "Headhunter", 500 }, { "ogru", "Grunt", 600 }, { "otau", "Tauren", 1800 } } },
-        { place = "greyfold", name = "Greyfold", stone = { -60, 550 }, camp = { 380, -260 },
+        { place = "greyfold", name = "Greyfold", stone = { 508, 848 }, camp = { 380, -260 },
             hire = { { "hsor", "Sorceress", 700 }, { "edoc", "Druid of the Claw", 1400 } } },
         { place = "wickmere", name = "Wickmere", stone = { -60, 650 }, camp = { 700, -330 },
             hire = { { "nass", "Assassin", 800 }, { "hmpr", "Priest", 700 } } },
@@ -224,7 +224,9 @@ do
             if not h.dead then
                 for _, v in ipairs(VILLAGES) do
                     local x, y = at(v)
-                    if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, VILLAGE) then
+                    local sx, sy = stoneAt(v)
+                    if game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, VILLAGE)
+                        or game.near(GetUnitX(h.unit), GetUnitY(h.unit), sx, sy, REACH) then
                         h.home = v
                         attune(v)
                     end
@@ -287,6 +289,8 @@ do
             BlzSetSpecialEffectScale(e, 0.9)
             BlzSetSpecialEffectYaw(e, 4.712)
             game.label(x, y + 40, "|cff80d0ffWaystone|r")
+            game.standingTorch(x - 128, y - 160)
+            game.standingTorch(x + 128, y - 160)
             local cx, cy = at(v)
             local u = CreateUnit(Player(PLAYER_NEUTRAL_PASSIVE), FourCC("nvil"), cx + v.camp[1], cy + v.camp[2], 270)
             SetUnitInvulnerable(u, true)

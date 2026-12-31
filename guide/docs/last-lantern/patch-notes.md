@@ -1,5 +1,10 @@
 # Patch notes
 
+## v0.96
+
+- Every waystone now stands in a lit shrine of stone columns.
+- At Emberwatch, Ferry Landing, Cairn Cross and Greyfold the shrine has moved just outside town. Follow the short path. At Emberwatch it lies east of the village.
+
 ## v0.95.1
 
 - The Character, Spells and Journal buttons no longer lie over the open bag. Their keys still work.

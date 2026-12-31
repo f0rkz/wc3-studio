@@ -238,6 +238,11 @@ for (const [x, y] of trees) {
   for (let i = ci - 2; i < ci + 2; i++) for (let j = cj - 2; j < cj + 2; j++)
     if (i >= 0 && j >= 0 && i < W && j < H) wpm[16 + j * W + i] |= 0x0A;
 }
+// nor can dressing that is marked as standing in the way
+for (const s of scenes.filter(s => s.solid)) {
+  const ci = Math.round((s.x - offset) / 32), cj = Math.round((s.y - offset) / 32);
+  for (let i = ci - 1; i < ci + 1; i++) for (let j = cj - 1; j < cj + 1; j++) wpm[16 + j * W + i] |= 0x0A;
+}
 // deep water cannot be walked; fords stay shallow enough to wade
 for (let cj = 0; cj < H; cj++) for (let ci = 0; ci < W; ci++) {
   const x = offset + ci * 32 + 16, y = offset + cj * 32 + 16;

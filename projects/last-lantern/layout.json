@@ -10,6 +10,10 @@
   "forestDepth": 1100,
   "raggedness": 260,
   "clearings": [
+    { "name": "shrine_camp", "at": [1600,-5184], "radius": 340 },
+    { "name": "shrine_landing", "at": [-7360,-3904], "radius": 340 },
+    { "name": "shrine_cairncross", "at": [8768,-2240], "radius": 340 },
+    { "name": "shrine_greyfold", "at": [1408,11648], "radius": 340 },
     {"name":"wickmere","at":[9000,-13000],"radius":1850},
     {"name":"herbMarsh","at":[6200,-15500],"radius":620},
     {"name":"herbThicket","at":[12600,-11200],"radius":620},
@@ -512,6 +516,10 @@
     }
   ],
   "paths": [
+    { "name": "laneShrine_camp", "width": 260, "points": [[0,-4600], [1600,-5184]] },
+    { "name": "laneShrine_landing", "width": 260, "points": [[-7800,-4700], [-7360,-3904]] },
+    { "name": "laneShrine_cairncross", "width": 260, "points": [[9500,-3000], [8768,-2240]] },
+    { "name": "laneShrine_greyfold", "width": 260, "points": [[900,10800], [1408,11648]] },
     {"name":"plagueroad","width":440,"points":[[9500,-3000],[10400,-5600],[9600,-8600],[9000,-11400],[9000,-13000]]},
     {"name":"toMarsh","width":320,"points":[[9000,-13000],[7600,-14200],[6200,-15500]]},
     {"name":"toThicket","width":320,"points":[[9000,-13000],[10800,-12400],[12600,-11200]]},
@@ -2406,6 +2414,10 @@
       ]
     },
     "places": {
+      "shrine_camp": [1600,-5184],
+      "shrine_landing": [-7360,-3904],
+      "shrine_cairncross": [8768,-2240],
+      "shrine_greyfold": [1408,11648],
       "wickmere": [9000,-13000],
       "herbMarsh": [6200,-15500],
       "herbThicket": [12600,-11200],
@@ -2934,6 +2946,10 @@
           -27648
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3011,6 +3027,10 @@
           -27648
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3087,6 +3107,10 @@
           -16384
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3163,6 +3187,10 @@
           -16384
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3238,6 +3266,10 @@
           9728
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3314,6 +3346,10 @@
           9728
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3389,6 +3425,10 @@
           -28416
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3465,6 +3505,10 @@
           -28416
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3540,6 +3584,10 @@
           24576
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -3616,6 +3664,10 @@
           24576
         ],
         "unreachable": [
+          "shrine_camp",
+          "shrine_landing",
+          "shrine_cairncross",
+          "shrine_greyfold",
           "wickmere",
           "herbMarsh",
           "herbThicket",
@@ -4085,7 +4137,13 @@
         -1024,
         -14400,
         3008,
-        -11584
+        -11584,
+    { "rect": [1408, -5376, 1792, -4992], "tile": "Arck" },
+    { "rect": [-7552, -4096, -7168, -3712], "tile": "Arck" },
+    { "rect": [8576, -2432, 8960, -2048], "tile": "Arck" },
+    { "rect": [1216, 11456, 1600, 11840], "tile": "Arck" },
+    { "rect": [808, -12492, 1192, -12108], "tile": "Arck" },
+    { "rect": [8748, -12542, 9132, -12158], "tile": "Arck" }
       ],
       "tile": "Adrt"
     },
