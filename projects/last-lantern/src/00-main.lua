@@ -183,10 +183,16 @@ do
     local cells, live, fogAge = {}, {}, 0
     local AROUND = 2400
 
-    local function makeFog()
-        for b in pairs(live) do
-            for _, w in pairs(b.weather) do RemoveWeatherEffect(w) end
+    -- switched off before it is removed, so that nothing is left drawing
+    local function dropWeather(b)
+        for _, w in pairs(b.weather) do
+            EnableWeatherEffect(w, false)
+            RemoveWeatherEffect(w)
         end
+    end
+
+    local function makeFog()
+        for b in pairs(live) do dropWeather(b) end
         cells, live, fogAge = {}, {}, 0
     end
 
@@ -248,7 +254,7 @@ do
         for _, h in ipairs(party) do around(GetUnitX(h.unit), GetUnitY(h.unit)) end
         for b in pairs(live) do
             if not wanted[b] then
-                for _, w in pairs(b.weather) do RemoveWeatherEffect(w) end
+                dropWeather(b)
                 b.weather, b.level = {}, 0
             end
         end
@@ -484,7 +490,10 @@ do
     end
 
     local function tick()
-        if Cinema.running then return end     -- nothing moves on while a scene plays
+        if Cinema.running then     -- nothing moves on while a scene plays
+            if Fog.dirty then tickBanks() end     -- but fog a beacon has just lifted goes at once
+            return
+        end
         moveLight()
         local standing = 0
         for _, h in ipairs(party) do

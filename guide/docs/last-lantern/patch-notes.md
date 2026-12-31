@@ -1,5 +1,10 @@
 # Patch notes
 
+## v0.90.1
+
+- Fixed fog that could stay on the ground after the light or a lit beacon should have cleared it.
+- Fog lifts as soon as a beacon is lit, not after its cutscene.
+
 ## v0.90
 
 - Name your hero: type `-name` and a name. It shows on the hero and in messages, and is saved with them.
