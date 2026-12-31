@@ -684,6 +684,8 @@ do
             end,
             light = function() return lightX, lightY end,
             carried = function() return carrier() ~= nil end,
+            -- the flame, if it lies somewhere, is brought to this spot
+            recall = function(x, y) if not carrier() then placeLantern(x, y) end end,
             checkpoint = function() return checkpoint.x, checkpoint.y end,
             flare = flare,
             unflare = function(f) flares[f] = nil end,

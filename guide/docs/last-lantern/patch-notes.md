@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.101
+
+- Entering the rift sets the Spirit Flame down by the entrance, so its carrier has the use of their offhand. No fog harms anyone there.
+
 ## v0.100
 
 - Each opening of the rift is now one faction, twelve in all, each led by a master of its own. None comes back until you have seen the rest.

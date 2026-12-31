@@ -112,6 +112,10 @@ do
     local function enter()
         local x, y = at("camp")
         game.setCheckpoint(x, y)        -- a wipe wakes the party at Emberwatch
+        -- no fog down there, so nobody need give up an offhand to the flame: it is left by the entrance
+        for _, h in ipairs(game.party) do
+            if h.lantern then game.setDown(h) end
+        end
         x, y = at("riftIn")
         take(x, y)
     end
@@ -120,6 +124,9 @@ do
         if not run then return end
         for _, u in ipairs(run.units) do RemoveUnit(u) end
         run, way.off = nil, true
+        -- never left behind in a closed rift
+        local x, y = at("camp")
+        game.recall(x, y + 100)
         if words then game.say(words) end
     end
 
