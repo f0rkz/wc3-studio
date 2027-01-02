@@ -23,6 +23,8 @@ do
         end
         local x, y = capital(kit.side)
         local u = CreateUnit(p, FourCC(kit.unit), x + GetRandomReal(-150, 150), y, 270)
+        BlzSetUnitName(u, kit.name)
+        if kit.speed then SetUnitMoveSpeed(u, kit.speed) end
         if xp > 0 then SetHeroXP(u, xp, false) end
         for _, s in ipairs(kit.spells) do
             if s.level == 1 then

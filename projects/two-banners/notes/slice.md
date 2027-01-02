@@ -11,8 +11,8 @@ Every spell has its own effect model and its own casting animation (`spells.lua`
 
 Test chat commands: `-class 1..8`, `-level n`, `-go <place>` or `-go camp n`, `-rolls`, `-buffs` (sample effects on your hero).
 
-Seen in game (single player, v0.1.0 and v0.1.1): hero choice, capitals, Eagle's Rest, Mountain King,
-Archmage, Warlock, Blademaster, rage, stamina, Blizzard saves, both companions, the egg quest from
+Seen in game (single player, v0.1.0 and v0.1.1): hero choice, capitals, Eagle's Rest, Warrior,
+Mage, Warlock, Blademaster, rage, stamina, Blizzard saves, both companions, the egg quest from
 start to reward, gnoll kills counting.
 
 Not tested: Paladin, Ranger, Tauren, Shadow Hunter; the Horde quests; the kill quest turn-in; falling

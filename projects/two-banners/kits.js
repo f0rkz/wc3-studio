@@ -42,11 +42,11 @@ const TEXT = {
 
 // faction, unit, name, resource, key modifier, armor class, dice [count, sides, plus], strong save, spells
 const HEROES = [
-  [1, 'Hmkg', 'Mountain King', 'rage', 17, [2, 10, 10], 'fort', [['A0F1', 'taunt', 'Challenge', 'Taunt', 20], ['A0F2', 'strike', 'Shield Slam', 'StormBolt', 20], ['A0F3', 'cheer', 'Hearth Ale', 'StrongDrink', 35], ['A1F1', 'shove', 'Shove', 'Bash', 35], ['A1F2', 'guard', 'Guard', 'Defend', 35]]],
+  [1, 'Hmkg', 'Warrior', 'rage', 17, [2, 10, 10], 'fort', [['A0F1', 'taunt', 'Challenge', 'Taunt', 20], ['A0F2', 'strike', 'Shield Slam', 'StormBolt', 20], ['A0F3', 'cheer', 'Hearth Ale', 'StrongDrink', 35], ['A1F1', 'shove', 'Shove', 'Bash', 35], ['A1F2', 'guard', 'Guard', 'Defend', 35]]],
   [1, 'Hpal', 'Paladin', 'mana', 16, [2, 8, 8], 'will', [['A0H1', 'mend', 'Mend', 'Heal', 50], ['A0H2', 'circle', 'Vigil', 'HealingSpray', 70], ['A0H3', 'rebuke', 'Rebuke', 'HolyBolt', 55], ['A1H1', 'greatheal', 'Greater Mend', 'Resurrection', 110], ['A1H2', 'bless', 'Blessing', 'InnerFire', 60]]],
-  [1, 'Hamg', 'Archmage', 'mana', 12, [2, 6, 6], 'will', [['A0C1', 'bolt', 'Frostbolt', 'FrostBolt', 35], ['A0C2', 'storm', 'Blizzard', 'Blizzard', 75], ['A0C3', 'companion', 'Water Elemental', 'SummonWaterElemental', 80], ['A1C1', 'polymorph', 'Polymorph', 'Polymorph', 70], ['A1C2', 'blink', 'Blink', 'Blink', 60]]],
+  [1, 'Hjai', 'Mage', 'mana', 12, [2, 6, 6], 'will', [['A0C1', 'bolt', 'Frostbolt', 'FrostBolt', 35], ['A0C2', 'storm', 'Blizzard', 'Blizzard', 75], ['A0C3', 'companion', 'Water Elemental', 'SummonWaterElemental', 80], ['A1C1', 'polymorph', 'Polymorph', 'Polymorph', 70], ['A1C2', 'blink', 'Blink', 'Blink', 60]]],
   [1, 'Hvwd', 'Ranger', 'stamina', 14, [2, 8, 8], 'ref', [['A0S1', 'mark', 'Marked Prey', 'SearingArrowsOn', 20], ['A0S2', 'root', 'Snare', 'Ensnare', 20], ['A0S3', 'step', 'Shadow Step', 'WindWalkOn', 35], ['A1S1', 'aimed', 'Aimed Shot', 'Marksmanship', 35], ['A1S2', 'volley', 'Volley', 'ImpalingBolt', 35]]],
-  [2, 'Otch', 'Tauren Chieftain', 'rage', 17, [2, 10, 10], 'fort', [['A0F4', 'taunt', 'Bellow', 'BattleRoar', 20], ['A0F5', 'strike', 'Totem Smash', 'Pulverize', 20], ['A0F6', 'cheer', 'Tribal Drum', 'Drum', 35], ['A1F3', 'shove', 'Gore', 'Impale', 35], ['A1F4', 'guard', 'Blood Bond', 'SpiritLink', 35]]],
+  [2, 'Otch', 'Warrior', 'rage', 17, [2, 10, 10], 'fort', [['A0F4', 'taunt', 'Bellow', 'BattleRoar', 20], ['A0F5', 'strike', 'Totem Smash', 'Pulverize', 20], ['A0F6', 'cheer', 'Tribal Drum', 'Drum', 35], ['A1F3', 'shove', 'Gore', 'Impale', 35], ['A1F4', 'guard', 'Blood Bond', 'SpiritLink', 35]]],
   [2, 'Oshd', 'Shadow Hunter', 'mana', 16, [2, 8, 8], 'will', [['A0H4', 'mend', 'Healing Wave', 'HealingWave', 50], ['A0H5', 'circle', 'Healing Ward', 'HealingWard', 70], ['A0H6', 'rebuke', 'Jinx', 'Hex', 55], ['A1H3', 'greatheal', 'Spirit Surge', 'Rejuvenation', 110], ['A1H4', 'bless', "Loa's Favor", 'BigBadVoodooSpell', 60]]],
   [2, 'Ogld', 'Warlock', 'mana', 12, [2, 6, 6], 'will', [['A0C4', 'bolt', 'Shadow Bolt', 'DeathCoil', 35], ['A0C5', 'storm', 'Rain of Fire', 'Fire', 75], ['A0C6', 'companion', 'Voidwalker', 'DarkSummoning', 80], ['A1C3', 'fear', 'Fear', 'HowlOfTerror', 70], ['A1C4', 'gate', 'Demon Gate', 'DarkPortal', 60]]],
   [2, 'Obla', 'Blademaster', 'stamina', 15, [2, 8, 9], 'ref', [['A0S4', 'mark', 'Blood Brand', 'Bloodlust', 20], ['A0S5', 'root', 'Bolas', 'Ensnare', 20], ['A0S6', 'step', 'Wind Walk', 'WindWalkOn', 35], ['A1S3', 'mortal', 'Mortal Strike', 'CriticalStrike', 35], ['A1S4', 'cleave', 'Cleave', 'CleavingAttack', 35]]],
@@ -69,9 +69,12 @@ for (const [, , , , , , , spells] of HEROES) spells.forEach(([id, purpose, name,
 });
 fs.writeFileSync(path.join(__dirname, 'abilities.json'), JSON.stringify(abilities, null, 2) + '\n');
 
+// Movement speed where a hero's own model is not what we want: Jaina walks, and keeps the pace of the
+// mounted Archmage she replaced.
+const SPEED = { Hjai: 320 };
 const lua = ['-- Written by kits.js; do not edit.', 'KITS = {'];
 for (const [side, unit, name, resource, ac, [count, sides, plus], strong, spells] of HEROES) {
-  lua.push(`    { side = ${side}, unit = "${unit}", name = "${name}", resource = "${resource}", ac = ${ac}, count = ${count}, sides = ${sides}, plus = ${plus}, strong = "${strong}",`,
+  lua.push(`    { side = ${side}, unit = "${unit}", name = "${name}", resource = "${resource}", ac = ${ac}, count = ${count}, sides = ${sides}, plus = ${plus}, strong = "${strong}",${SPEED[unit] ? ` speed = ${SPEED[unit]},` : ''}`,
     '      spells = { ' + spells.map(([id, purpose, n], slot) => `{ id = "${id}", purpose = "${purpose}", name = "${n}", order = "${ORDERS[PURPOSE[purpose][0]][slot]}", level = ${slot < 3 ? 1 : 4} }`).join(', ') + ' } },');
 }
 lua.push('}', '');

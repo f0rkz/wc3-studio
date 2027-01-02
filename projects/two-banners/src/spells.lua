@@ -252,6 +252,12 @@ do
         if T.alive(target) then stun(caster, target, "will", 4, id) end
     end
 
+    -- the speed a unit goes back to when a slow ends
+    local function pace(u)
+        local h = Game.heroes[u]
+        return h and h.kit.speed or GetUnitDefaultMoveSpeed(u)
+    end
+
     function EFFECTS.bolt(caster, id, target)
         flash(id, target)
         local times = Dice.aim(caster, target)
@@ -260,9 +266,9 @@ do
         if not T.alive(target) then return end
         if id == "A0C1" then
             -- frost slows
-            SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target) / 2)
+            SetUnitMoveSpeed(target, pace(target) / 2)
             Buffs.add(target, id, 4, "Movement speed halved.", true)
-            T.after(4, function() SetUnitMoveSpeed(target, GetUnitDefaultMoveSpeed(target)) end)
+            T.after(4, function() SetUnitMoveSpeed(target, pace(target)) end)
         else
             -- shadow burns until a fortitude save ends it
             local clear = Buffs.add(target, id, 8, "Burning: harmed every 2 seconds. Fortitude ends it.", true, 2)

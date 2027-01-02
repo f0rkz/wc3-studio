@@ -1,7 +1,7 @@
 {
   "id": "two-banners",
   "title": "Two Banners",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "fileName": "TwoBanners",
   "players": "1-8 (4v4)",
   "description": "Alliance against Horde: first slice.",
@@ -34,7 +34,7 @@
     "noHeroAbilities": [
       "Hmkg",
       "Hpal",
-      "Hamg",
+      "Hjai",
       "Hvwd",
       "Otch",
       "Oshd",

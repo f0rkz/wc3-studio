@@ -94,21 +94,23 @@ Factions share the same four roles (agreed). Heroes proposed, each side with its
 
 | Role          | Alliance      | Horde            |
 |---------------|---------------|------------------|
-| Front line    | Mountain King | Tauren Chieftain |
+| Front line    | Warrior       | Warrior          |
 | Healer        | Paladin       | Shadow Hunter    |
-| Caster        | Archmage      | Warlock          |
+| Caster        | Mage          | Warlock          |
 | Scout, damage | Ranger        | Blademaster      |
 
 Warlock (agreed as Horde caster): shadow and fire that burns over time, fear and curses, a summoned
-demon. Mirrors the Archmage: frost and arcane bursts, slows and freezes, a water elemental. There is
+demon. Mirrors the Mage: frost and arcane bursts, slows and freezes, a water elemental. There is
 no stock Warlock hero, so one is built from an orc spellcaster model with its own spells.
+
+The models a class can use are listed in [heroes.md](heroes.md).
 
 ## Spells
 Agreed: every hero has 8 spells.
 
 Proposed, not yet agreed. Mirrored pairs share a purpose, unlock level and power budget.
 
-| Level | Purpose        | Archmage                                   | Warlock                                         |
+| Level | Purpose        | Mage                                   | Warlock                                         |
 |-------|----------------|--------------------------------------------|-------------------------------------------------|
 | 1     | Bolt           | Frostbolt: hurts and slows                 | Shadow Bolt: hurts, then keeps burning          |
 | 1     | Area damage    | Blizzard: ice falls on a spot              | Rain of Fire: fire falls on a spot              |
@@ -146,8 +148,8 @@ Proposed rules, not yet agreed:
 ## Spell pairs for the other roles (draft, not yet agreed)
 Unlock levels match the casters. Alliance kits reuse The Last Lantern where they can.
 
-### Front line: Mountain King / Tauren Chieftain
-| Lvl | Purpose               | Mountain King | Tauren Chieftain | Roll                         |
+### Front line: Warrior (both sides)
+| Lvl | Purpose               | Alliance      | Horde            | Roll                         |
 |-----|-----------------------|---------------|------------------|------------------------------|
 | 1   | Force attacks on you  | Challenge     | Bellow           | Will to resist               |
 | 1   | Strike and stun       | Shield Slam   | Totem Smash      | Attack; fortitude vs stun    |
@@ -190,7 +192,7 @@ Read as: the longer a scout goes without spending, the faster it refills. Number
   ultimate 80.
 - Technical: drive the game's mana bar by script. It stays blue unless we draw our own bar.
 
-## Rage (agreed: Mountain King and Tauren Chieftain build rage over time instead of using a pool)
+## Rage (agreed: both factions' Warriors build rage over time instead of using a pool)
 Agreed: it builds from time in combat and from hits given and taken. Numbers are proposals.
 - Starts at 0, caps at 100.
 - In combat: +3 a second, +5 for each hit landed, +8 for each hit taken.
