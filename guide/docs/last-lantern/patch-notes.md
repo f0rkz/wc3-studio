@@ -1,5 +1,9 @@
 # Patch notes
 
+## v0.104.1
+
+- A dungeon stair up, and the way out of the rift, no longer wait for a hero who has already left. That hero also stays where they are.
+
 ## v0.104
 
 - The two braziers in the Snuffer's arena are now small beacons, dark until you light them.

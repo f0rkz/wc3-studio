@@ -91,22 +91,26 @@ do
         return x >= AREA[1] and x <= AREA[3] and y >= AREA[2] and y <= AREA[4]
     end
 
-    local function gathered(x, y)
+    -- leaving: only those still in the rift are waited for, not anyone who has gone home
+    local function gathered(x, y, leaving)
         for _, h in ipairs(game.party) do
-            if not h.dead and not game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, GATHER) then return false end
+            local hx, hy = GetUnitX(h.unit), GetUnitY(h.unit)
+            if not h.dead and (not leaving or inside(hx, hy)) and not game.near(hx, hy, x, y, GATHER) then
+                return false
+            end
         end
         return true
     end
 
-    local function take(x, y)
+    local function take(x, y, takes)
         DestroyEffect(AddSpecialEffect(FLASH, x, y))
-        game.moveParty(x, y)
+        game.moveParty(x, y, takes)
         DestroyEffect(AddSpecialEffect(FLASH, x, y))
     end
 
     local function home()
         local x, y = at("camp")
-        take(x, y - 200)
+        take(x, y - 200, inside)
     end
 
     local function enter()
@@ -344,7 +348,7 @@ do
         game.standingTorch(ix + 300, iy)
         game.label(ix, iy - 260, "Flee the rift")
         Interact.add(ix, iy - 380, function()
-            if not gathered(ix, iy - 380) then game.say("Gather the whole party before fleeing.") return end
+            if not gathered(ix, iy - 380, true) then game.say("Gather the whole party before fleeing.") return end
             home()
         end)
         local tx, ty = at("riftThrone")

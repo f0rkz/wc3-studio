@@ -20,10 +20,11 @@ do
     local HUSK, SHADE = { "ngh1", 700, 28 }, { "ngh2", 1000, 34 }
     local GHOUL, BRUTE = { "ugho", 450, 26 }, { "uabo", 1400, 38 }
 
-    -- order: the order of this dungeon's gate in layout.json
+    -- order: the order of this dungeon's gate in layout.json; area: its sealed rect there
     local DUNGEONS = {
         {
             key = "crypt", name = "The Barrow Crypt", order = 6, rooms = "crypt",
+            area = { 7232, -30336, 18688, -22272 },
             welcome = "Cold air, old bones, and something awake below.",
             stair = { "cryptNorth", 230, -120 },
             locked = function() return Region.crypts() < 1 end,
@@ -39,6 +40,7 @@ do
         },
         {
             key = "vault", name = "The Sunken Vault", order = 7,
+            area = { -28544, -18176, -18688, -11136 },
             welcome = "Black water to the ankle. The drowned keepers stored their records here.",
             stair = { "chapel", 420, -600 },
             puzzle = "order", spots = { "B", "A", "Cache" }, labels = { "High west chain", "Low chain", "High east chain" },
@@ -54,6 +56,7 @@ do
         },
         {
             key = "roots", name = "The Hollow Roots", order = 8,
+            area = { -28544, 7936, -18688, 14976 },
             welcome = "The wood goes down further than it goes up. Small footprints in the soil.",
             stair = { "witherwood", 600, -200 },
             puzzle = "flame", spots = { "A", "B", "Cache" }, labels = { "Cold brazier", "Cold brazier", "Cold brazier" },
@@ -70,6 +73,7 @@ do
         },
         {
             key = "under", name = "The Undercroft", order = 9,
+            area = { -14464, -30208, -4608, -23168 },
             welcome = "Below Emberfast, a tunnel nobody dug from this side.",
             stair = { "castle", 450, 750 },
             puzzle = "together", spots = { "A", "B" }, labels = { "East winch", "West winch" },
@@ -85,6 +89,7 @@ do
         },
         {
             key = "archive", name = "The Keeper's Archive", order = 10,
+            area = { -5120, 22784, 4736, 29824 },
             welcome = "Shelves to the ceiling, and every lamp still trimmed.",
             stair = { "tower", -700, -300 },
             puzzle = "order", spots = { "A", "B", "Cache" }, labels = { "Tend", "Watch", "Rest" },
@@ -130,12 +135,17 @@ do
         DisplayCineFilter(true)
     end
 
-    local function travel(x, y, line, arrive)
+    local function within(area, x, y)
+        return x >= area[1] and x <= area[3] and y >= area[2] and y <= area[4]
+    end
+
+    -- takes: which spots the move picks heroes up from; nil takes everyone
+    local function travel(x, y, line, arrive, takes)
         if fading then return end
         fading = CreateTimer()
         fade(0, 255, 0.8)
         TimerStart(fading, 0.9, false, function()
-            game.moveParty(x, y)
+            game.moveParty(x, y, takes)
             arrive()
             game.say("|cffffcc00" .. line .. "|r")
             fade(255, 0, 1.2)
@@ -162,24 +172,28 @@ do
         travel(x, y - 150, "Sky again.", function()
             below = false
             if back then game.setCheckpoint(back.x, back.y) end
-        end)
+        end, function(px, py) return within(d.area, px, py) end)
     end
 
-    local function gathered(x, y)
+    -- area: on the way out only those still down there are waited for, not anyone who has gone home
+    local function gathered(x, y, area)
         for _, h in ipairs(game.party) do
-            if not h.dead and not game.near(GetUnitX(h.unit), GetUnitY(h.unit), x, y, GATHER) then return false end
+            local hx, hy = GetUnitX(h.unit), GetUnitY(h.unit)
+            if not h.dead and (not area or within(area, hx, hy)) and not game.near(hx, hy, x, y, GATHER) then
+                return false
+            end
         end
         return true
     end
 
-    -- a stair takes everyone or no one
-    local function stair(x, y, text, go)
+    -- a stair down takes everyone or no one; a stair up, given its area, everyone still below
+    local function stair(x, y, text, go, area)
         game.label(x, y + 130, text)
         local mouth = AddSpecialEffect(CAVE, x, y + 40)
         BlzSetSpecialEffectScale(mouth, 0.6)
         BlzSetSpecialEffectYaw(mouth, 4.712)
         Interact.add(x, y, function()
-            if not gathered(x, y) then game.say("Gather the whole party at the stair first.")
+            if not gathered(x, y, area) then game.say("Gather the whole party at the stair first.")
             else go() end
         end)
     end
@@ -280,7 +294,7 @@ do
         game.say("|cffffcc00" .. d.boss.dead .. " Keeper's boon: " .. BOON_POINTS .. " attribute points and "
             .. BOON_SPELLS .. " spell point (K and B). A stair leads back to the sky.|r")
         local x, y = room(d, "Throne")
-        stair(x, y + 420, "Stair up", function() up(d) end)
+        stair(x, y + 420, "Stair up", function() up(d) end, d.area)
     end
 
     local function tickBoss(d)
@@ -347,7 +361,7 @@ do
                 game.openGate(d.order)
                 Fog.clear(d.key)
                 local x, y = room(d, "Throne")
-                stair(x, y + 420, "Stair up", function() up(d) end)
+                stair(x, y + 420, "Stair up", function() up(d) end, d.area)
             end
         end
     end
@@ -369,7 +383,7 @@ do
                 else down(d) end
             end)
             local ix, iy = room(d, "In")
-            stair(ix, iy - 330, "Stair up", function() up(d) end)
+            stair(ix, iy - 330, "Stair up", function() up(d) end, d.area)
             game.flare(ix, iy, 420)
             game.standingTorch(ix, iy + 320)
 
