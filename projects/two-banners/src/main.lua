@@ -63,6 +63,7 @@ do
             DestroyTimer(GetExpiredTimer())
             world()
             Dice.start()
+            Buffs.start()
             Spells.start()
             Quests.start()
             Creatures.start()

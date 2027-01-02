@@ -5,7 +5,7 @@
     "icon": "BTNTaunt",
     "hotkey": "Q",
     "slot": 0,
-    "order": "holybolt",
+    "order": "thunderclap",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -25,7 +25,7 @@
     "icon": "BTNStormBolt",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "thunderbolt",
     "target": "unit",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 200,
@@ -45,7 +45,7 @@
     "icon": "BTNStrongDrink",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "healingspray",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -57,6 +57,46 @@
     ],
     "tips": [
       "Heals you and allies beside you for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A1F1",
+    "name": "Shove",
+    "icon": "BTNBash",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 200,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Knocks an enemy back. Fortitude resists."
+    ]
+  },
+  {
+    "id": "A1F2",
+    "name": "Guard",
+    "icon": "BTNDefend",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "dispel",
+    "target": "unit",
+    "targets": "friend,ground,air,organic,vuln,invu,notself",
+    "range": 600,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      30
+    ],
+    "tips": [
+      "Take the blows meant for an ally for 10 seconds, while you stay near."
     ]
   },
   {
@@ -85,7 +125,7 @@
     "icon": "BTNHealingSpray",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "friend,self,ground,air,organic,vuln,invu",
     "range": 700,
@@ -106,7 +146,7 @@
     "icon": "BTNHolyBolt",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "shockwave",
     "target": "unit",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -118,6 +158,46 @@
     ],
     "tips": [
       "Harms and stuns for 4 seconds. Will resists and shakes it off."
+    ]
+  },
+  {
+    "id": "A1H1",
+    "name": "Greater Mend",
+    "icon": "BTNResurrection",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "mana": [
+      110
+    ],
+    "cooldown": [
+      20
+    ],
+    "tips": [
+      "Heals one ally, or yourself, for 8d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A1H2",
+    "name": "Blessing",
+    "icon": "BTNInnerFire",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "earthquake",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      40
+    ],
+    "tips": [
+      "You and allies beside you add 1d4 to attack rolls for 20 seconds."
     ]
   },
   {
@@ -146,7 +226,7 @@
     "icon": "BTNBlizzard",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 800,
@@ -167,7 +247,7 @@
     "icon": "BTNSummonWaterElemental",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "healingspray",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -179,6 +259,46 @@
     ],
     "tips": [
       "Summons a companion that fights beside you for a minute."
+    ]
+  },
+  {
+    "id": "A1C1",
+    "name": "Polymorph",
+    "icon": "BTNPolymorph",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      70
+    ],
+    "cooldown": [
+      20
+    ],
+    "tips": [
+      "Turns an enemy into a sheep for 8 seconds. Any harm breaks it. Will resists."
+    ]
+  },
+  {
+    "id": "A1C2",
+    "name": "Blink",
+    "icon": "BTNBlink",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "breathoffire",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      15
+    ],
+    "tips": [
+      "Jump a short way."
     ]
   },
   {
@@ -207,7 +327,7 @@
     "icon": "BTNEnsnare",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -228,7 +348,7 @@
     "icon": "BTNWindWalkOn",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "carrionswarm",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -243,12 +363,53 @@
     ]
   },
   {
+    "id": "A1S1",
+    "name": "Aimed Shot",
+    "icon": "BTNMarksmanship",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 800,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "One heavy shot, rolled with advantage."
+    ]
+  },
+  {
+    "id": "A1S2",
+    "name": "Volley",
+    "icon": "BTNImpalingBolt",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "breathoffire",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 800,
+    "area": 250,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Attack every enemy in a circle."
+    ]
+  },
+  {
     "id": "A0F4",
     "name": "Bellow",
     "icon": "BTNBattleRoar",
     "hotkey": "Q",
     "slot": 0,
-    "order": "holybolt",
+    "order": "thunderclap",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -268,7 +429,7 @@
     "icon": "BTNPulverize",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "thunderbolt",
     "target": "unit",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 200,
@@ -288,7 +449,7 @@
     "icon": "BTNDrum",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "healingspray",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -300,6 +461,46 @@
     ],
     "tips": [
       "Heals you and allies beside you for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A1F3",
+    "name": "Gore",
+    "icon": "BTNImpale",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 200,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Knocks an enemy back. Fortitude resists."
+    ]
+  },
+  {
+    "id": "A1F4",
+    "name": "Blood Bond",
+    "icon": "BTNSpiritLink",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "dispel",
+    "target": "unit",
+    "targets": "friend,ground,air,organic,vuln,invu,notself",
+    "range": 600,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      30
+    ],
+    "tips": [
+      "Take the blows meant for an ally for 10 seconds, while you stay near."
     ]
   },
   {
@@ -328,7 +529,7 @@
     "icon": "BTNHealingWard",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "friend,self,ground,air,organic,vuln,invu",
     "range": 700,
@@ -349,7 +550,7 @@
     "icon": "BTNHex",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "shockwave",
     "target": "unit",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -361,6 +562,46 @@
     ],
     "tips": [
       "Harms and stuns for 4 seconds. Will resists and shakes it off."
+    ]
+  },
+  {
+    "id": "A1H3",
+    "name": "Spirit Surge",
+    "icon": "BTNRejuvenation",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "mana": [
+      110
+    ],
+    "cooldown": [
+      20
+    ],
+    "tips": [
+      "Heals one ally, or yourself, for 8d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A1H4",
+    "name": "Loa's Favor",
+    "icon": "BTNBigBadVoodooSpell",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "earthquake",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      40
+    ],
+    "tips": [
+      "You and allies beside you add 1d4 to attack rolls for 20 seconds."
     ]
   },
   {
@@ -389,7 +630,7 @@
     "icon": "BTNFire",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 800,
@@ -410,7 +651,7 @@
     "icon": "BTNDarkSummoning",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "healingspray",
     "target": "none",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 0,
@@ -422,6 +663,46 @@
     ],
     "tips": [
       "Summons a companion that fights beside you for a minute."
+    ]
+  },
+  {
+    "id": "A1C3",
+    "name": "Fear",
+    "icon": "BTNHowlOfTerror",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      70
+    ],
+    "cooldown": [
+      20
+    ],
+    "tips": [
+      "An enemy flees for 6 seconds, unable to act. Will resists."
+    ]
+  },
+  {
+    "id": "A1C4",
+    "name": "Demon Gate",
+    "icon": "BTNDarkPortal",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "earthquake",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      60
+    ],
+    "cooldown": [
+      20
+    ],
+    "tips": [
+      "Cast to set a mark. Cast again within a minute to return to it."
     ]
   },
   {
@@ -450,7 +731,7 @@
     "icon": "BTNEnsnare",
     "hotkey": "W",
     "slot": 1,
-    "order": "flamestrike",
+    "order": "blizzard",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -471,7 +752,7 @@
     "icon": "BTNWindWalkOn",
     "hotkey": "E",
     "slot": 2,
-    "order": "thunderbolt",
+    "order": "carrionswarm",
     "target": "point",
     "targets": "enemy,neutral,ground,air,organic,vuln",
     "range": 600,
@@ -483,6 +764,46 @@
     ],
     "tips": [
       "Leap to a spot and vanish for 3 seconds."
+    ]
+  },
+  {
+    "id": "A1S3",
+    "name": "Mortal Strike",
+    "icon": "BTNCriticalStrike",
+    "hotkey": "R",
+    "slot": 3,
+    "order": "silence",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 200,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "One heavy blow, rolled with advantage."
+    ]
+  },
+  {
+    "id": "A1S4",
+    "name": "Cleave",
+    "icon": "BTNCleavingAttack",
+    "hotkey": "F",
+    "slot": 4,
+    "order": "earthquake",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Attack every enemy around you."
     ]
   }
 ]

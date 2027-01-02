@@ -25,8 +25,10 @@ do
         local u = CreateUnit(p, FourCC(kit.unit), x + GetRandomReal(-150, 150), y, 270)
         if xp > 0 then SetHeroXP(u, xp, false) end
         for _, s in ipairs(kit.spells) do
-            UnitAddAbility(u, FourCC(s.id))
-            UnitMakeAbilityPermanent(u, true, FourCC(s.id))
+            if s.level == 1 then
+                UnitAddAbility(u, FourCC(s.id))
+                UnitMakeAbilityPermanent(u, true, FourCC(s.id))
+            end
         end
         local h = { unit = u, kit = kit, owner = p, spentAt = 10, foughtAt = 10, value = 0, level = level }
         if kit.resource == "rage" then
@@ -95,10 +97,25 @@ do
         SetUnitState(u, UNIT_STATE_MANA, h.value)
     end
 
+    local function learn(h)
+        if h.four or GetHeroLevel(h.unit) < 4 then return end
+        h.four = true
+        local names = {}
+        for _, s in ipairs(h.kit.spells) do
+            if s.level == 4 then
+                UnitAddAbility(h.unit, FourCC(s.id))
+                UnitMakeAbilityPermanent(h.unit, true, FourCC(s.id))
+                names[#names + 1] = s.name
+            end
+        end
+        T.tell(h.owner, "Level 4: you learn |cffffcc00" .. names[1] .. "|r (R) and |cffffcc00" .. names[2] .. "|r (F).")
+    end
+
     local function tick()
         for id = 0, 7 do
             local h = Game.byPlayer[id]
             if h and T.alive(h.unit) then
+                learn(h)
                 resources(h)
                 if locked[id] and GetLocalPlayer() == Player(id) then
                     SetCameraTargetController(h.unit, 0, 0, false)

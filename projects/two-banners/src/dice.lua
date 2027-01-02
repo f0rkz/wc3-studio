@@ -1,7 +1,7 @@
 
 -- d20 rules. Weapon blows and aimed spells roll against armor class; other spells are saved against.
 -- A natural 20 doubles the dice, a natural 1 misses. -rolls lists every roll.
-Dice = { log = false, marked = {} }
+Dice = { log = false, marked = {}, blessed = {}, wake = {}, guard = {} }
 do
     function Dice.roll(count, sides, plus)
         local total = plus or 0
@@ -48,8 +48,13 @@ do
     end
 
     -- an aimed spell: nil on a miss, else the multiplier for its dice (2 on a natural 20)
-    function Dice.aim(caster, target)
-        local roll, bonus, ac = GetRandomInt(1, 20), Dice.bonus(caster), armor(target)
+    local function blessing(u)
+        return Dice.blessed[u] and GetRandomInt(1, 4) or 0
+    end
+
+    function Dice.aim(caster, target, advantage)
+        local roll, bonus, ac = GetRandomInt(1, 20), Dice.bonus(caster) + blessing(caster), armor(target)
+        if advantage then roll = math.max(roll, GetRandomInt(1, 20)) end
         note("spell attack: d20 " .. roll .. " + " .. bonus .. " vs " .. ac)
         if roll ~= 20 and (roll == 1 or roll + bonus < ac) then
             T.float(target, "|cff909090Miss (" .. (roll + bonus) .. " vs " .. ac .. ")|r")
@@ -74,18 +79,40 @@ do
         T.float(target, "|cff60ff60+" .. amount .. "|r")
     end
 
+    local redirecting = false
+
+    -- harm has reached its target: it wakes a sleeper, and a guardian takes it instead
+    local function land(attacker, target, amount)
+        local wake = Dice.wake[target]
+        if wake then
+            Dice.wake[target] = nil
+            T.after(0, wake)
+        end
+        local guardian = Dice.guard[target]
+        if redirecting or not guardian or not T.alive(guardian) or not T.near(guardian, GetUnitX(target), GetUnitY(target), 700) then
+            return amount
+        end
+        T.after(0, function()
+            redirecting = true
+            Dice.harm(attacker, guardian, amount)
+            redirecting = false
+        end)
+        return 0
+    end
+
     local function onDamage()
         local attacker, target = GetEventDamageSource(), BlzGetEventDamageTarget()
         if not attacker or GetEventDamage() <= 0 then return end
         if not BlzGetEventIsAttack() then
             if Dice.marked[target] then BlzSetEventDamage(GetEventDamage() * 1.34) end
             if dealing then T.float(target, "|cffffcc00" .. math.floor(GetEventDamage()) .. "|r") end
+            BlzSetEventDamage(land(attacker, target, GetEventDamage()))
             return
         end
         local h = Game.heroes[attacker]
         local a = h and h.kit or Creatures.stats(attacker)
         if not a or not (Game.heroes[target] or Creatures.stats(target)) then return end
-        local bonus = h and Dice.bonus(attacker) or a.bonus
+        local bonus = (h and Dice.bonus(attacker) or a.bonus) + blessing(attacker)
         local roll, ac = GetRandomInt(1, 20), armor(target)
         note("attack: d20 " .. roll .. " + " .. bonus .. " vs " .. ac)
         local damage = 0
@@ -100,6 +127,7 @@ do
         end
         BlzSetEventAttackType(ATTACK_TYPE_NORMAL)
         BlzSetEventDamageType(DAMAGE_TYPE_UNIVERSAL)
+        if damage > 0 then damage = land(attacker, target, damage) end
         BlzSetEventDamage(damage)
     end
 
