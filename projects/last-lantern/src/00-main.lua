@@ -702,15 +702,20 @@ do
             saved = function(p, class, level) Quest.saved(p, class, level) end, party = party, places = LAYOUT.places, tick = TICK, LIGHT = LIGHT,
             near = near, say = say, addHero = addHero, label = label, standingTorch = standingTorch,
             openGate = function(i) openGate(i) end,
-            moveParty = function(x, y)
+            -- takes, if given, says from which spots heroes are picked up; the rest stay where they are
+            moveParty = function(x, y, takes)
                 for i, h in ipairs(party) do
-                    if h.dead then
-                        h.x, h.y = x, y
-                        SetTextTagPos(h.tag, x - 60, y, 60)
-                        DestroyEffect(h.grave)
-                        h.grave = AddSpecialEffect(GRAVE, x, y)
-                    else SetUnitPosition(h.unit, x - 250 + 100 * i, y) end
-                    if GetLocalPlayer() == h.owner then PanCameraToTimed(x, y, 0) end
+                    local px, py = h.x, h.y
+                    if not h.dead then px, py = GetUnitX(h.unit), GetUnitY(h.unit) end
+                    if not takes or takes(px, py) then
+                        if h.dead then
+                            h.x, h.y = x, y
+                            SetTextTagPos(h.tag, x - 60, y, 60)
+                            DestroyEffect(h.grave)
+                            h.grave = AddSpecialEffect(GRAVE, x, y)
+                        else SetUnitPosition(h.unit, x - 250 + 100 * i, y) end
+                        if GetLocalPlayer() == h.owner then PanCameraToTimed(x, y, 0) end
+                    end
                 end
                 if not carrier() then placeLantern(x, y + 100) end
             end,
