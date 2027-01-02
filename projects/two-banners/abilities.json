@@ -1,0 +1,488 @@
+[
+  {
+    "id": "A0F1",
+    "name": "Challenge",
+    "icon": "BTNTaunt",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      15
+    ],
+    "tips": [
+      "Enemies nearby must attack you for 4 seconds. Will resists."
+    ]
+  },
+  {
+    "id": "A0F2",
+    "name": "Shield Slam",
+    "icon": "BTNStormBolt",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 200,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      8
+    ],
+    "tips": [
+      "A melee strike that stuns for 3 seconds. Fortitude shakes it off."
+    ]
+  },
+  {
+    "id": "A0F3",
+    "name": "Hearth Ale",
+    "icon": "BTNStrongDrink",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Heals you and allies beside you for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A0H1",
+    "name": "Mend",
+    "icon": "BTNHeal",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "mana": [
+      50
+    ],
+    "cooldown": [
+      6
+    ],
+    "tips": [
+      "Heals one ally, or yourself, for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A0H2",
+    "name": "Vigil",
+    "icon": "BTNHealingSpray",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "area": 300,
+    "mana": [
+      70
+    ],
+    "cooldown": [
+      15
+    ],
+    "tips": [
+      "Allies in the circle heal 1d10 a second for 8 seconds."
+    ]
+  },
+  {
+    "id": "A0H3",
+    "name": "Rebuke",
+    "icon": "BTNHolyBolt",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      55
+    ],
+    "cooldown": [
+      10
+    ],
+    "tips": [
+      "Harms and stuns for 4 seconds. Will resists and shakes it off."
+    ]
+  },
+  {
+    "id": "A0C1",
+    "name": "Frostbolt",
+    "icon": "BTNFrostBolt",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 700,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      4
+    ],
+    "tips": [
+      "A bolt of magic. Rolls to hit against armor class."
+    ]
+  },
+  {
+    "id": "A0C2",
+    "name": "Blizzard",
+    "icon": "BTNBlizzard",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 800,
+    "area": 300,
+    "mana": [
+      75
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Harms every enemy in a circle, four times. Reflex halves it."
+    ]
+  },
+  {
+    "id": "A0C3",
+    "name": "Water Elemental",
+    "icon": "BTNSummonWaterElemental",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      80
+    ],
+    "cooldown": [
+      30
+    ],
+    "tips": [
+      "Summons a companion that fights beside you for a minute."
+    ]
+  },
+  {
+    "id": "A0S1",
+    "name": "Marked Prey",
+    "icon": "BTNSearingArrowsOn",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 700,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      10
+    ],
+    "tips": [
+      "The target takes a third more harm for 10 seconds."
+    ]
+  },
+  {
+    "id": "A0S2",
+    "name": "Snare",
+    "icon": "BTNEnsnare",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "area": 200,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Roots enemies in a small circle for 6 seconds. Reflex resists."
+    ]
+  },
+  {
+    "id": "A0S3",
+    "name": "Shadow Step",
+    "icon": "BTNWindWalkOn",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Leap to a spot and vanish for 3 seconds."
+    ]
+  },
+  {
+    "id": "A0F4",
+    "name": "Bellow",
+    "icon": "BTNBattleRoar",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      15
+    ],
+    "tips": [
+      "Enemies nearby must attack you for 4 seconds. Will resists."
+    ]
+  },
+  {
+    "id": "A0F5",
+    "name": "Totem Smash",
+    "icon": "BTNPulverize",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 200,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      8
+    ],
+    "tips": [
+      "A melee strike that stuns for 3 seconds. Fortitude shakes it off."
+    ]
+  },
+  {
+    "id": "A0F6",
+    "name": "Tribal Drum",
+    "icon": "BTNDrum",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Heals you and allies beside you for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A0H4",
+    "name": "Healing Wave",
+    "icon": "BTNHealingWave",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "mana": [
+      50
+    ],
+    "cooldown": [
+      6
+    ],
+    "tips": [
+      "Heals one ally, or yourself, for 4d10 + your modifier."
+    ]
+  },
+  {
+    "id": "A0H5",
+    "name": "Healing Ward",
+    "icon": "BTNHealingWard",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "friend,self,ground,air,organic,vuln,invu",
+    "range": 700,
+    "area": 300,
+    "mana": [
+      70
+    ],
+    "cooldown": [
+      15
+    ],
+    "tips": [
+      "Allies in the circle heal 1d10 a second for 8 seconds."
+    ]
+  },
+  {
+    "id": "A0H6",
+    "name": "Jinx",
+    "icon": "BTNHex",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      55
+    ],
+    "cooldown": [
+      10
+    ],
+    "tips": [
+      "Harms and stuns for 4 seconds. Will resists and shakes it off."
+    ]
+  },
+  {
+    "id": "A0C4",
+    "name": "Shadow Bolt",
+    "icon": "BTNDeathCoil",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 700,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      4
+    ],
+    "tips": [
+      "A bolt of magic. Rolls to hit against armor class."
+    ]
+  },
+  {
+    "id": "A0C5",
+    "name": "Rain of Fire",
+    "icon": "BTNFire",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 800,
+    "area": 300,
+    "mana": [
+      75
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Harms every enemy in a circle, four times. Reflex halves it."
+    ]
+  },
+  {
+    "id": "A0C6",
+    "name": "Voidwalker",
+    "icon": "BTNDarkSummoning",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "none",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 0,
+    "mana": [
+      80
+    ],
+    "cooldown": [
+      30
+    ],
+    "tips": [
+      "Summons a companion that fights beside you for a minute."
+    ]
+  },
+  {
+    "id": "A0S4",
+    "name": "Blood Brand",
+    "icon": "BTNBloodlust",
+    "hotkey": "Q",
+    "slot": 0,
+    "order": "holybolt",
+    "target": "unit",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 700,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      10
+    ],
+    "tips": [
+      "The target takes a third more harm for 10 seconds."
+    ]
+  },
+  {
+    "id": "A0S5",
+    "name": "Bolas",
+    "icon": "BTNEnsnare",
+    "hotkey": "W",
+    "slot": 1,
+    "order": "flamestrike",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "area": 200,
+    "mana": [
+      20
+    ],
+    "cooldown": [
+      14
+    ],
+    "tips": [
+      "Roots enemies in a small circle for 6 seconds. Reflex resists."
+    ]
+  },
+  {
+    "id": "A0S6",
+    "name": "Wind Walk",
+    "icon": "BTNWindWalkOn",
+    "hotkey": "E",
+    "slot": 2,
+    "order": "thunderbolt",
+    "target": "point",
+    "targets": "enemy,neutral,ground,air,organic,vuln",
+    "range": 600,
+    "mana": [
+      35
+    ],
+    "cooldown": [
+      12
+    ],
+    "tips": [
+      "Leap to a spot and vanish for 3 seconds."
+    ]
+  }
+]

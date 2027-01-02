@@ -1,0 +1,44 @@
+{
+  "id": "two-banners",
+  "title": "Two Banners",
+  "version": "0.1.2",
+  "fileName": "TwoBanners",
+  "players": "1-8 (4v4)",
+  "description": "Alliance against Horde: first slice.",
+  "base": "base/base.w3m",
+  "scriptMarker": "-- Two Banners",
+  "strings": [
+    1,
+    2,
+    3
+  ],
+  "mapDir": "map",
+  "script": [
+    "core.lua",
+    "layout.lua",
+    "kits.lua",
+    "dice.lua",
+    "spells.lua",
+    "heroes.lua",
+    "creatures.lua",
+    "quests.lua",
+    "main.lua"
+  ],
+  "abilities": "abilities.json",
+  "files": {
+    "Units\\CommandFunc.txt": "commandfunc.txt",
+    "war3mapMisc.txt": "gameplay.txt"
+  },
+  "units": {
+    "noHeroAbilities": [
+      "Hmkg",
+      "Hpal",
+      "Hamg",
+      "Hvwd",
+      "Otch",
+      "Oshd",
+      "Ogld",
+      "Obla"
+    ]
+  }
+}
